@@ -1,7 +1,7 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { PageId } from '../data/content';
 import { BRAND_ASSETS } from '../data/images';
-import { Mail, MapPin, Laptop, BookOpen, Gift, Play, X, CheckCircle2, ChevronRight, HelpCircle, Target, Calendar, Sparkles, Compass } from 'lucide-react';
+import { Mail, MapPin, Laptop, BookOpen, Gift, Play, X, CheckCircle2, ChevronRight, HelpCircle, Target, Calendar, Sparkles, Compass, ExternalLink } from 'lucide-react';
 
 interface ViajeRaizPageProps {
   onNavigate: (page: PageId) => void;
@@ -62,6 +62,39 @@ export default function ViajeRaizPage({ onNavigate }: ViajeRaizPageProps) {
   const [isVideoModalOpen, setIsVideoModalOpen] = useState(false);
   const [formSubmitted, setFormSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const videoTriggerRef = useRef<HTMLButtonElement>(null);
+  const videoCloseButtonRef = useRef<HTMLButtonElement>(null);
+
+  const handleCloseVideoModal = useCallback(() => {
+    setIsVideoModalOpen(false);
+    requestAnimationFrame(() => {
+      videoTriggerRef.current?.focus();
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!isVideoModalOpen) return;
+
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const focusTimer = requestAnimationFrame(() => {
+      videoCloseButtonRef.current?.focus();
+    });
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        handleCloseVideoModal();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      cancelAnimationFrame(focusTimer);
+      document.body.style.overflow = originalOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isVideoModalOpen, handleCloseVideoModal]);
 
   // Estado del configurador adaptado exclusivamente a los 3 servicios:
   // 1. Plan Base: US$1,200 (marcado por defecto con 12 sesiones)
@@ -242,13 +275,13 @@ export default function ViajeRaizPage({ onNavigate }: ViajeRaizPageProps) {
               <span className="font-mono text-base font-bold text-[#222918] select-none rotate-12">/</span>
             </div>
 
-            {/* Título con pill rosa 2 MINUTOS */}
+            {/* Título con pill rosa 2:27 */}
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight uppercase text-[#222918] leading-tight">
-              CONOCE VIAJE RAÍZ<br />
+              Conoce el Viaje RAÍZ<br />
               <span className="inline-flex items-center gap-2.5 mt-1 justify-center flex-wrap">
-                <span>EN</span>
-                <span className="inline-block bg-[#FFD6E8] text-[#222918] px-5 py-1 rounded-full font-black text-2xl sm:text-3xl md:text-4xl align-middle shadow-2xs">
-                  2 MINUTOS
+                <span>por dentro</span>
+                <span className="inline-block bg-[#FFD6E8] text-[#222918] px-5 py-1 rounded-full font-black text-2xl sm:text-3xl md:text-4xl align-middle shadow-2xs tabular-nums">
+                  2:27
                 </span>
               </span>
             </h2>
@@ -256,15 +289,12 @@ export default function ViajeRaizPage({ onNavigate }: ViajeRaizPageProps) {
 
           {/* Card de Video interactivo con Chispas laterales */}
           <div className="relative max-w-2xl mx-auto my-4">
-            <div
+            <button
+              ref={videoTriggerRef}
+              type="button"
               onClick={() => setIsVideoModalOpen(true)}
-              className="group relative rounded-3xl overflow-hidden shadow-lg border border-[#363D28]/10 cursor-pointer bg-[#363D28] transition-transform hover:scale-[1.01]"
-              role="button"
-              tabIndex={0}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') setIsVideoModalOpen(true);
-              }}
-              aria-label="Reproducir video de presentación de Viaje RAÍZ"
+              className="w-full text-left block group relative rounded-3xl overflow-hidden shadow-lg border border-[#363D28]/10 cursor-pointer bg-[#363D28] transition-transform hover:scale-[1.01] focus:outline-none focus:ring-2 focus:ring-[#5A6836] focus:ring-offset-4 focus:ring-offset-[#FAF7F2]"
+              aria-label="Ver video: Conoce el Viaje RAÍZ por dentro, 2 minutos y 27 segundos"
             >
               {/* Imagen de preview de Anatolia con chin on hand */}
               <img
@@ -283,11 +313,11 @@ export default function ViajeRaizPage({ onNavigate }: ViajeRaizPageProps) {
 
               {/* Tag de click para ver */}
               <div className="absolute bottom-4 left-4 right-4 text-center">
-                <span className="bg-[#222918]/85 text-[#FAF7F2] text-xs font-semibold px-4 py-1.5 rounded-full backdrop-blur-xs">
-                  Haz click para reproducir el video (2 min)
+                <span className="bg-[#222918]/85 text-[#FAF7F2] text-xs font-semibold px-4 py-1.5 rounded-full backdrop-blur-xs tabular-nums">
+                  Ver video · 2:27
                 </span>
               </div>
-            </div>
+            </button>
 
             {/* Chispas decorativas a la derecha del video (//) */}
             <div className="hidden sm:block absolute -right-8 bottom-10 text-[#222918] text-xl font-mono tracking-tighter select-none font-black opacity-80">
@@ -963,65 +993,84 @@ export default function ViajeRaizPage({ onNavigate }: ViajeRaizPageProps) {
       </section>
 
       {/* ------------------------------------------------------------- */}
-      {/* MODAL DE VIDEO PRESENTACIÓN DE VIAJE RAÍZ */}
+      {/* MODAL DE VIDEO PRESENTACIÓN DE VIAJE RAÍZ (9:16 · 2:27) */}
       {/* ------------------------------------------------------------- */}
       {isVideoModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xs">
-          <div className="relative w-full max-w-3xl bg-[#FAF5EE] rounded-3xl overflow-hidden shadow-2xl border border-[#363D28]/20">
-            {/* Header del Modal */}
-            <div className="flex items-center justify-between p-4 px-6 border-b border-[#363D28]/10 bg-[#F6F0E8]">
-              <div className="flex items-center gap-2">
-                <span className="bg-[#D8E488] text-[#222918] text-xs font-bold px-3 py-1 rounded-full uppercase">
-                  PRESENTACIÓN EN VIDEO
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center p-2.5 sm:p-4 bg-black/80 backdrop-blur-xs"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="viaje-video-modal-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) handleCloseVideoModal();
+          }}
+        >
+          <div className="relative w-full max-w-md sm:max-w-lg max-h-[94dvh] flex flex-col bg-[#FAF5EE] rounded-3xl overflow-hidden shadow-2xl border border-[#363D28]/20">
+            {/* Header del Modal (siempre visible y al alcance) */}
+            <div className="flex items-center justify-between gap-3 p-3.5 sm:p-4 px-5 sm:px-6 border-b border-[#363D28]/10 bg-[#F6F0E8] shrink-0">
+              <div className="flex items-center gap-2 flex-wrap min-w-0">
+                <h2
+                  id="viaje-video-modal-title"
+                  className="text-sm sm:text-base font-black text-[#222918] tracking-tight leading-snug"
+                >
+                  Conoce el Viaje RAÍZ por dentro
+                </h2>
+                <span className="bg-[#FFD6E8] text-[#222918] text-xs font-bold px-2.5 py-0.5 rounded-full uppercase tabular-nums shrink-0">
+                  2:27
                 </span>
-                <span className="text-sm font-bold text-[#222918]">Conoce Viaje RAÍZ (2 min)</span>
               </div>
               <button
+                ref={videoCloseButtonRef}
                 type="button"
-                onClick={() => setIsVideoModalOpen(false)}
-                className="w-9 h-9 rounded-full bg-[#363D28]/10 hover:bg-[#363D28]/20 flex items-center justify-center text-[#222918] transition-all"
+                onClick={handleCloseVideoModal}
+                className="w-9 h-9 rounded-full bg-[#363D28]/10 hover:bg-[#363D28]/20 flex items-center justify-center text-[#222918] transition-all shrink-0 focus:outline-none focus:ring-2 focus:ring-[#5A6836]"
                 aria-label="Cerrar video"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            {/* Contenido del Video */}
-            <div className="p-6 sm:p-8 text-center space-y-6">
-              <div className="relative rounded-2xl overflow-hidden bg-[#222918] aspect-video flex items-center justify-center shadow-inner">
-                <img
-                  src={BRAND_ASSETS.anatoliaSplitCard}
-                  alt="Anatolia Zapata"
-                  className="w-full h-full object-cover opacity-60"
-                />
-                <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-white space-y-3">
-                  <div className="w-16 h-16 bg-[#D8E488] rounded-full flex items-center justify-center text-[#222918] shadow-lg">
-                    <Play className="w-8 h-8 fill-[#222918] ml-1" />
-                  </div>
-                  <p className="text-base sm:text-lg font-bold max-w-md">
-                    «Creo que desarrollarte y cuidar a quienes amas no deberían ser caminos opuestos.»
-                  </p>
-                  <p className="text-xs text-white/80 font-mono">
-                    Anatolia Zapata · Creadora del Método RAÍZ
-                  </p>
+            {/* Contenido del Video Vertical 9:16 centrado y adaptado a la altura disponible */}
+            <div className="p-4 sm:p-6 text-center space-y-4 overflow-y-auto flex-1">
+              <div className="flex justify-center">
+                <div className="relative rounded-2xl overflow-hidden bg-[#222918] aspect-[9/16] w-full max-w-[min(100%,340px,33.75dvh)] sm:max-w-[min(100%,380px,36dvh)] shadow-inner">
+                  <iframe
+                    className="w-full h-full border-0"
+                    src="https://www.youtube.com/embed/7L5fM4O1euY"
+                    title="Conoce el Viaje RAÍZ por dentro - Video vertical con Anatolia Zapata"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowFullScreen
+                    referrerPolicy="strict-origin-when-cross-origin"
+                  />
                 </div>
               </div>
 
-              <div className="text-center space-y-3 max-w-xl mx-auto">
-                <p className="text-sm text-[#363D28]/90 font-normal leading-relaxed">
-                  En este breve video de 2 minutos, Anatolia comparte cómo nació el programa Viaje RAÍZ y por qué está diseñado especialmente para mujeres que deciden dejar de vivir reaccionando y empezar a elegir conscientemente su camino.
+              <div className="text-center space-y-3.5 max-w-md mx-auto">
+                <p className="text-xs sm:text-sm text-[#363D28]/90 font-normal leading-relaxed">
+                  En este video de 2 minutos y 27 segundos, Anatolia comparte cómo nació el programa Viaje RAÍZ y por qué está diseñado para mujeres que deciden empezar a elegir conscientemente su camino.
                 </p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsVideoModalOpen(false);
-                    handleCtaClick();
-                  }}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#5A6836] text-[#FAF7F2] font-bold text-xs uppercase tracking-wider hover:bg-[#222719] transition-all"
-                >
-                  <span>Conversar sobre Viaje RAÍZ</span>
-                  <ChevronRight className="w-4 h-4" />
-                </button>
+                <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      handleCloseVideoModal();
+                      handleCtaClick();
+                    }}
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#5A6836] text-[#FAF7F2] font-bold text-xs uppercase tracking-wider hover:bg-[#222719] transition-all"
+                  >
+                    <span>Conversar sobre Viaje RAÍZ</span>
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                  <a
+                    href="https://youtube.com/shorts/7L5fM4O1euY"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#363D28]/75 hover:text-[#222918] underline underline-offset-4 transition-colors"
+                  >
+                    <span>Ver en YouTube</span>
+                    <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                  </a>
+                </div>
               </div>
             </div>
           </div>

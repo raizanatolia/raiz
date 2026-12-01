@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { PageId } from '../data/content';
 import { BRAND_ASSETS } from '../data/images';
-import { Play, X, Compass, Heart, Sun, BarChart3, Sprout, ChevronRight } from 'lucide-react';
+import { Play, X, Compass, Heart, Sun, BarChart3, Sprout, ChevronRight, ExternalLink } from 'lucide-react';
 
 interface MetodoRaizPageProps {
   onNavigate: (page: PageId) => void;
@@ -9,6 +9,39 @@ interface MetodoRaizPageProps {
 
 export default function MetodoRaizPage({ onNavigate }: MetodoRaizPageProps) {
   const [isVideoOpen, setIsVideoOpen] = useState(false);
+  const triggerButtonRef = useRef<HTMLButtonElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+
+  const handleCloseVideo = useCallback(() => {
+    setIsVideoOpen(false);
+    requestAnimationFrame(() => {
+      triggerButtonRef.current?.focus();
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!isVideoOpen) return;
+
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const focusTimer = requestAnimationFrame(() => {
+      closeButtonRef.current?.focus();
+    });
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        handleCloseVideo();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      cancelAnimationFrame(focusTimer);
+      document.body.style.overflow = originalOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isVideoOpen, handleCloseVideo]);
 
   const handleNavigateMapa = () => {
     window.location.hash = '#/mapa-raiz';
@@ -50,15 +83,12 @@ export default function MetodoRaizPage({ onNavigate }: MetodoRaizPageProps) {
 
         {/* Card de Video Central con Foto de Anatolia Zapata */}
         <div className="relative max-w-2xl mx-auto">
-          <div
+          <button
+            ref={triggerButtonRef}
+            type="button"
             onClick={() => setIsVideoOpen(true)}
-            className="group relative rounded-3xl overflow-hidden shadow-md border border-[#363D28]/12 cursor-pointer bg-[#363D28] transition-transform hover:scale-[1.01]"
-            role="button"
-            tabIndex={0}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') setIsVideoOpen(true);
-            }}
-            aria-label="Reproducir video explicativo del Método RAÍZ en 3 minutos"
+            className="w-full text-left block group relative rounded-3xl overflow-hidden shadow-md border border-[#363D28]/12 cursor-pointer bg-[#363D28] transition-transform hover:scale-[1.01] focus:outline-none focus:ring-2 focus:ring-[#5A6836] focus:ring-offset-4 focus:ring-offset-[#FAF5EE]"
+            aria-label="Ver el video del Método RAÍZ, 4 minutos y 51 segundos"
           >
             {/* Imagen de vista previa de Anatolia */}
             <img
@@ -68,18 +98,23 @@ export default function MetodoRaizPage({ onNavigate }: MetodoRaizPageProps) {
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
 
-            {/* Botón Play central */}
+            {/* Botón Play central junto a duración 4:51 */}
             <div className="absolute inset-0 flex items-center justify-center">
-              <div className="w-16 h-16 sm:w-20 sm:h-20 bg-[#5A6836]/90 group-hover:bg-[#5A6836] text-white rounded-full flex items-center justify-center shadow-xl group-hover:scale-110 transition-transform">
-                <Play className="w-7 h-7 sm:w-9 sm:h-9 fill-white ml-1" />
+              <div className="flex items-center gap-3">
+                <div className="w-16 h-16 sm:w-20 sm:h-20 bg-[#5A6836]/95 group-hover:bg-[#5A6836] text-white rounded-full flex items-center justify-center shadow-xl group-hover:scale-110 transition-transform">
+                  <Play className="w-7 h-7 sm:w-9 sm:h-9 fill-white ml-1" />
+                </div>
+                <span className="bg-[#222918]/85 text-[#FAF7F2] text-xs sm:text-sm font-bold px-3.5 py-1.5 rounded-full shadow-lg backdrop-blur-xs border border-white/15 tabular-nums">
+                  4:51
+                </span>
               </div>
             </div>
-          </div>
+          </button>
 
           {/* Texto explicativo debajo del video */}
           <div className="relative mt-4 sm:mt-6 text-center max-w-xl mx-auto px-4">
             <p className="text-sm sm:text-base md:text-lg text-[#363D28] font-medium leading-snug">
-              Entiende el Método RAÍZ en 3 minutos y descubre cómo comprender lo que influye en tus decisiones para elegir con mayor conciencia.
+              Anatolia te cuenta cómo nació el Método RAÍZ y qué puedes observar en tu vida para tomar decisiones más conscientes.
             </p>
             {/* Chispas a la derecha del texto */}
             <div className="hidden sm:block absolute -right-6 bottom-0 text-[#222918] text-lg font-mono tracking-tighter opacity-80 select-none font-bold">
@@ -221,22 +256,37 @@ export default function MetodoRaizPage({ onNavigate }: MetodoRaizPageProps) {
       </section>
 
       {/* ------------------------------------------------------------- */}
-      {/* MODAL VIDEO EXPLICATIVO (3 MIN) */}
+      {/* MODAL VIDEO EXPLICATIVO (4:51 · FORMATO 16:9) */}
       {/* ------------------------------------------------------------- */}
       {isVideoOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xs">
-          <div className="relative w-full max-w-3xl bg-[#FAF5EE] rounded-3xl overflow-hidden shadow-2xl border border-[#363D28]/20">
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-xs"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="metodo-video-modal-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) handleCloseVideo();
+          }}
+        >
+          <div className="relative w-full max-w-3xl max-h-[92dvh] flex flex-col bg-[#FAF5EE] rounded-3xl overflow-hidden shadow-2xl border border-[#363D28]/20">
             {/* Header del Modal */}
-            <div className="flex items-center justify-between p-4 px-6 border-b border-[#363D28]/10 bg-[#F6F0E8]">
-              <div className="flex items-center gap-2">
-                <span className="bg-[#D3E07C] text-[#222918] text-xs font-bold px-3 py-1 rounded-full uppercase">
-                  MÉTODO RAÍZ EN 3 MINUTOS
+            <div className="flex items-center justify-between gap-3 p-4 px-5 sm:px-6 border-b border-[#363D28]/10 bg-[#F6F0E8] shrink-0">
+              <div className="flex items-center gap-2.5 flex-wrap">
+                <h2
+                  id="metodo-video-modal-title"
+                  className="text-base sm:text-lg font-black text-[#222918] tracking-tight"
+                >
+                  Conoce el Método RAÍZ
+                </h2>
+                <span className="bg-[#D3E07C] text-[#222918] text-xs font-bold px-2.5 py-0.5 rounded-full uppercase tabular-nums">
+                  4:51
                 </span>
               </div>
               <button
+                ref={closeButtonRef}
                 type="button"
-                onClick={() => setIsVideoOpen(false)}
-                className="w-9 h-9 rounded-full bg-[#363D28]/10 hover:bg-[#363D28]/20 flex items-center justify-center text-[#222918] transition-all"
+                onClick={handleCloseVideo}
+                className="w-9 h-9 rounded-full bg-[#363D28]/10 hover:bg-[#363D28]/20 flex items-center justify-center text-[#222918] transition-all shrink-0 focus:outline-none focus:ring-2 focus:ring-[#5A6836]"
                 aria-label="Cerrar video"
               >
                 <X className="w-5 h-5" />
@@ -244,41 +294,44 @@ export default function MetodoRaizPage({ onNavigate }: MetodoRaizPageProps) {
             </div>
 
             {/* Contenido del Video */}
-            <div className="p-6 sm:p-8 text-center space-y-6">
-              <div className="relative rounded-2xl overflow-hidden bg-[#222918] aspect-video flex items-center justify-center shadow-inner">
-                <img
-                  src={BRAND_ASSETS.anatoliaHeroHorizontal}
-                  alt="Anatolia Zapata"
-                  className="w-full h-full object-cover opacity-60"
+            <div className="p-4 sm:p-6 md:p-8 text-center space-y-5 overflow-y-auto">
+              <div className="relative rounded-2xl overflow-hidden bg-[#222918] aspect-video w-full shadow-inner">
+                <iframe
+                  className="w-full h-full border-0"
+                  src="https://www.youtube.com/embed/7dv1oYh9EEM"
+                  title="Conoce el Método RAÍZ - Video explicativo con Anatolia Zapata"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allowFullScreen
+                  referrerPolicy="strict-origin-when-cross-origin"
                 />
-                <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-white space-y-3">
-                  <div className="w-16 h-16 bg-[#D3E07C] rounded-full flex items-center justify-center text-[#222918] shadow-lg">
-                    <Play className="w-8 h-8 fill-[#222918] ml-1" />
-                  </div>
-                  <p className="text-base sm:text-lg font-bold max-w-md">
-                    «Comprender lo que influye en tus decisiones para elegir con mayor conciencia.»
-                  </p>
-                  <p className="text-xs text-white/80 font-mono">
-                    Anatolia Zapata · Creadora del Método RAÍZ
-                  </p>
-                </div>
               </div>
 
-              <div className="text-center space-y-3 max-w-xl mx-auto">
+              <div className="text-center space-y-4 max-w-xl mx-auto">
                 <p className="text-sm text-[#363D28]/90 font-normal leading-relaxed">
-                  Descubre cómo el Método RAÍZ te brinda claridad para reconocer tus 5 recursos esenciales y tomar decisiones cotidianas en verdadera coherencia contigo.
+                  Anatolia te cuenta cómo nació el Método RAÍZ y qué puedes observar en tu vida para tomar decisiones más conscientes.
                 </p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsVideoOpen(false);
-                    handleNavigateMapa();
-                  }}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#5A6836] text-[#FAF7F2] font-bold text-xs uppercase tracking-wider hover:bg-[#222719] transition-all"
-                >
-                  <span>Realizar mi Mapa RAÍZ</span>
-                  <ChevronRight className="w-4 h-4" />
-                </button>
+                <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      handleCloseVideo();
+                      handleNavigateMapa();
+                    }}
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#5A6836] text-[#FAF7F2] font-bold text-xs uppercase tracking-wider hover:bg-[#222719] transition-all"
+                  >
+                    <span>Realizar mi Mapa RAÍZ</span>
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                  <a
+                    href="https://youtu.be/7dv1oYh9EEM"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#363D28]/75 hover:text-[#222918] underline underline-offset-4 transition-colors"
+                  >
+                    <span>Ver en YouTube</span>
+                    <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                  </a>
+                </div>
               </div>
             </div>
           </div>
