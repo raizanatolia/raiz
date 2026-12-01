@@ -1,6 +1,7 @@
 import { PageId, CONTACT } from '../data/content';
 import { BRAND_ASSETS } from '../data/images';
 import { Instagram, Linkedin, Youtube } from 'lucide-react';
+import { ScrollReveal, ScrollParallax } from './ScrollMotion';
 
 interface HeroProps {
   onNavigate: (page: PageId) => void;
@@ -16,94 +17,102 @@ export default function Hero({ onNavigate }: HeroProps) {
 
       <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center z-10">
         {/* Main H1 Headline */}
-        <h1 className="font-sans font-black tracking-tight text-[#222918] text-3xl sm:text-5xl md:text-6xl lg:text-[4.15rem] leading-[1.08] uppercase mb-4 sm:mb-6">
-          <span className="block">Tus Decisiones</span>
-          <span className="inline-flex items-center justify-center flex-wrap gap-x-2 sm:gap-x-3.5 mt-1 sm:mt-2">
-            <span>También tienen</span>
-            {/* Highlighter badge around RAÍZ. with 3 radiating accent sparks */}
-            <span className="relative inline-block align-middle my-1">
-              <span className="relative inline-block bg-[#D3E07C] text-[#222918] px-3.5 sm:px-5 py-0.5 sm:py-1 rounded-xl sm:rounded-2xl -rotate-1 shadow-xs">
-                RAÍZ.
-              </span>
-              {/* Radiating 3 accent sparks at top-right of RAÍZ */}
-              <span
-                className="absolute -top-3.5 -right-5 sm:-top-5 sm:-right-7 pointer-events-none text-[#5A6836]"
-                aria-hidden="true"
-              >
-                <svg
-                  className="w-5 h-5 sm:w-7 sm:h-7"
-                  viewBox="0 0 28 28"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.75"
-                  strokeLinecap="round"
+        <ScrollReveal immediate delay={0.04} distance={18}>
+          <h1 className="font-sans font-black tracking-tight text-[#222918] text-3xl sm:text-5xl md:text-6xl lg:text-[4.15rem] leading-[1.08] uppercase mb-4 sm:mb-6">
+            <span className="block">Tus Decisiones</span>
+            <span className="inline-flex items-center justify-center flex-wrap gap-x-2 sm:gap-x-3.5 mt-1 sm:mt-2">
+              <span>También tienen</span>
+              {/* Highlighter badge around RAÍZ. with 3 radiating accent sparks */}
+              <span className="relative inline-block align-middle my-1">
+                <span className="relative inline-block bg-[#D3E07C] text-[#222918] px-3.5 sm:px-5 py-0.5 sm:py-1 rounded-xl sm:rounded-2xl -rotate-1 shadow-xs">
+                  RAÍZ.
+                </span>
+                {/* Radiating 3 accent sparks at top-right of RAÍZ */}
+                <span
+                  className="absolute -top-3.5 -right-5 sm:-top-5 sm:-right-7 pointer-events-none text-[#5A6836]"
+                  aria-hidden="true"
                 >
-                  <line x1="6" y1="22" x2="11" y2="7" />
-                  <line x1="13" y1="22" x2="18" y2="4" />
-                  <line x1="20" y1="22" x2="26" y2="9" />
-                </svg>
+                  <svg
+                    className="w-5 h-5 sm:w-7 sm:h-7"
+                    viewBox="0 0 28 28"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.75"
+                    strokeLinecap="round"
+                  >
+                    <line x1="6" y1="22" x2="11" y2="7" />
+                    <line x1="13" y1="22" x2="18" y2="4" />
+                    <line x1="20" y1="22" x2="26" y2="9" />
+                  </svg>
+                </span>
               </span>
             </span>
-          </span>
-        </h1>
+          </h1>
+        </ScrollReveal>
 
-        {/* Central Anatolia Zapata Portrait Photo (Horizontal Cutout integrated with premium radiance) */}
-        <div className="relative my-3 sm:my-5 max-w-[420px] sm:max-w-[540px] md:max-w-[620px] lg:max-w-[680px] mx-auto">
-          {/* Subtle warm backlight radiance to give it a high-end luxury portrait feel */}
-          <div
-            className="absolute inset-x-8 -bottom-3 top-6 bg-radial from-[#D4DF86]/35 via-[#EAE2D2]/25 to-transparent blur-3xl pointer-events-none -z-10"
-            aria-hidden="true"
-          />
-          <img
-            src={photoUrl}
-            alt="Anatolia Zapata · Creadora del Método RAÍZ"
-            className="w-full h-auto object-contain mx-auto drop-shadow-[0_12px_28px_rgba(34,41,24,0.12)] select-none"
-            loading="eager"
-          />
-        </div>
+        {/* Central Anatolia Zapata Portrait Photo (Horizontal Cutout integrated with premium radiance & scroll depth) */}
+        <ScrollReveal immediate variant="scale" delay={0.14} duration={0.75}>
+          <ScrollParallax offset={16} className="relative my-3 sm:my-5 max-w-[420px] sm:max-w-[540px] md:max-w-[620px] lg:max-w-[680px] mx-auto">
+            {/* Subtle warm backlight radiance to give it a high-end luxury portrait feel */}
+            <div
+              className="absolute inset-x-8 -bottom-3 top-6 bg-radial from-[#D4DF86]/35 via-[#EAE2D2]/25 to-transparent blur-3xl pointer-events-none -z-10"
+              aria-hidden="true"
+            />
+            <img
+              src={photoUrl}
+              alt="Anatolia Zapata · Creadora del Método RAÍZ"
+              className="w-full h-auto object-contain mx-auto drop-shadow-[0_12px_28px_rgba(34,41,24,0.12)] select-none"
+              loading="eager"
+            />
+          </ScrollParallax>
+        </ScrollReveal>
 
         {/* Subtitle */}
-        <p className="text-sm sm:text-base md:text-lg font-sans font-medium text-[#2E3622]/90 leading-relaxed max-w-xl mx-auto mb-6 sm:mb-8">
-          Descubre qué influye en tus decisiones<br className="hidden sm:inline" />
-          {' '}y empieza a construir lo que sí quieres.
-        </p>
+        <ScrollReveal immediate delay={0.22} distance={14}>
+          <p className="text-sm sm:text-base md:text-lg font-sans font-medium text-[#2E3622]/90 leading-relaxed max-w-xl mx-auto mb-6 sm:mb-8">
+            Descubre qué influye en tus decisiones<br className="hidden sm:inline" />
+            {' '}y empieza a construir lo que sí quieres.
+          </p>
+        </ScrollReveal>
 
         {/* CTA Button: MAPA RAÍZ → with 3 radiating accent sparks */}
-        <div className="inline-flex items-center justify-center relative mb-14 sm:mb-16">
-          <button
-            type="button"
-            onClick={() => {
-              onNavigate('mapa-raiz');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-            className="inline-flex items-center justify-center gap-2 px-8 sm:px-9 py-3.5 sm:py-4 rounded-full text-xs sm:text-sm font-bold tracking-wider uppercase bg-[#5A6836] hover:bg-[#4A572B] text-[#FAF7F2] transition-all duration-200 shadow-md hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5A6836] cursor-pointer"
-          >
-            <span>MAPA RAÍZ</span>
-            <span aria-hidden="true">→</span>
-          </button>
-
-          {/* 3 radiating accent sparks to the right of the button */}
-          <span
-            className="absolute left-[calc(100%+8px)] sm:left-[calc(100%+12px)] top-1/2 -translate-y-1/2 text-[#5A6836] pointer-events-none"
-            aria-hidden="true"
-          >
-            <svg
-              className="w-5 h-5 sm:w-6 sm:h-6"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
+        <ScrollReveal immediate delay={0.28} distance={14}>
+          <div className="inline-flex items-center justify-center relative mb-14 sm:mb-16">
+            <button
+              type="button"
+              onClick={() => {
+                onNavigate('mapa-raiz');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className="inline-flex items-center justify-center gap-2 px-8 sm:px-9 py-3.5 sm:py-4 rounded-full text-xs sm:text-sm font-bold tracking-wider uppercase bg-[#5A6836] hover:bg-[#4A572B] text-[#FAF7F2] transition-all duration-200 shadow-md hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5A6836] cursor-pointer"
             >
-              <line x1="3" y1="6" x2="18" y2="3" />
-              <line x1="3" y1="12" x2="21" y2="12" />
-              <line x1="3" y1="18" x2="18" y2="21" />
-            </svg>
-          </span>
-        </div>
+              <span>MAPA RAÍZ</span>
+              <span aria-hidden="true">→</span>
+            </button>
+
+            {/* 3 radiating accent sparks to the right of the button */}
+            <span
+              className="absolute left-[calc(100%+8px)] sm:left-[calc(100%+12px)] top-1/2 -translate-y-1/2 text-[#5A6836] pointer-events-none"
+              aria-hidden="true"
+            >
+              <svg
+                className="w-5 h-5 sm:w-6 sm:h-6"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+              >
+                <line x1="3" y1="6" x2="18" y2="3" />
+                <line x1="3" y1="12" x2="21" y2="12" />
+                <line x1="3" y1="18" x2="18" y2="21" />
+              </svg>
+            </span>
+          </div>
+        </ScrollReveal>
 
         {/* Strip: SÍGUEME EN REDES */}
-        <div className="pt-8 sm:pt-10 border-t border-[#363D28]/12 max-w-2xl mx-auto">
+        <ScrollReveal delay={0.05} distance={18} className="pt-8 sm:pt-10 border-t border-[#363D28]/12 max-w-2xl mx-auto">
           {/* Header with sparks on both sides */}
           <div className="inline-flex items-center justify-center gap-3 mb-5">
             {/* Left 3 sparks */}
@@ -206,7 +215,7 @@ export default function Hero({ onNavigate }: HeroProps) {
               <span>LinkedIn</span>
             </a>
           </div>
-        </div>
+        </ScrollReveal>
       </div>
     </section>
   );

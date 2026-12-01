@@ -2,6 +2,12 @@ import { PageId } from '../data/content';
 import { BRAND_ASSETS } from '../data/images';
 import { ArrowRight, Compass, Sparkles, BookOpen, Mail } from 'lucide-react';
 import LeadContactForm from '../components/LeadContactForm';
+import {
+  ScrollReveal,
+  ScrollStaggerGroup,
+  ScrollStaggerItem,
+  ScrollParallax,
+} from '../components/ScrollMotion';
 
 interface PersonasPageProps {
   onNavigate: (page: PageId) => void;
@@ -47,14 +53,16 @@ export default function PersonasPage({ onNavigate }: PersonasPageProps) {
           {/* Base marfil */}
           <div className="absolute inset-0 bg-[#F2EBDD]" />
 
-          {/* Fotografía de fondo de Personas con encuadre prioritario en parte superior / rostro */}
-          <img
-            src={BRAND_ASSETS.heroPersonasBackground}
-            alt=""
-            aria-hidden="true"
-            className="absolute inset-0 w-full h-full object-cover object-[right_top] md:object-[right_top] pointer-events-none"
-            style={{ objectPosition: 'right top' }}
-          />
+          {/* Fotografía de fondo de Personas con profundidad sutil al hacer scroll */}
+          <ScrollParallax offset={20} scaleRange={[1.03, 1.09]} className="absolute inset-0">
+            <img
+              src={BRAND_ASSETS.heroPersonasBackground}
+              alt=""
+              aria-hidden="true"
+              className="w-full h-full object-cover object-[right_top] md:object-[right_top] pointer-events-none"
+              style={{ objectPosition: 'right top' }}
+            />
+          </ScrollParallax>
 
           {/* Capita marfil súper suave para armonizar con la paleta editorial y asegurar legibilidad sin opacar la fotografía */}
           <div className="absolute inset-0 bg-[#F2EBDD]/20 pointer-events-none" />
@@ -64,7 +72,7 @@ export default function PersonasPage({ onNavigate }: PersonasPageProps) {
 
         {/* Contenido Hero */}
         <div className="relative max-w-6xl mx-auto px-5 sm:px-8 w-full z-10">
-          <div className="max-w-3xl">
+          <ScrollReveal immediate delay={0.05} distance={20} className="max-w-3xl">
             <div className="flex items-center gap-2.5 mb-3.5">
               <span className="w-6 h-[1.5px] bg-[#A18347]" aria-hidden="true" />
               <span className="text-xs font-sans tracking-[0.24em] uppercase text-[#363D28]/90 font-semibold">
@@ -104,25 +112,25 @@ export default function PersonasPage({ onNavigate }: PersonasPageProps) {
                 <span>Iniciar conversación</span>
               </button>
             </div>
-          </div>
+          </ScrollReveal>
         </div>
       </section>
 
       {/* Sección de identificación */}
       <section className="py-20 bg-[#FAF7F2] border-y border-[#363D28]/10 mb-20 md:mb-28">
         <div className="max-w-5xl mx-auto px-5 sm:px-8">
-          <div className="max-w-2xl mb-14">
+          <ScrollReveal distance={20} className="max-w-2xl mb-14">
             <span className="text-xs font-sans tracking-[0.24em] uppercase text-[#A18347] font-semibold block mb-2">
               RECONOCER TU MOMENTO
             </span>
             <h2 className="text-3xl sm:text-4xl font-serif font-normal text-[#363D28] leading-tight">
               Tal vez te encuentras en uno de estos momentos.
             </h2>
-          </div>
+          </ScrollReveal>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <ScrollStaggerGroup staggerDelay={0.09} className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {PERSONAS_SITUATIONS.map((item) => (
-              <div
+              <ScrollStaggerItem
                 key={item.number}
                 className="p-8 rounded-2xl bg-[#F2EBDD] border border-[#363D28]/10 flex flex-col justify-between"
               >
@@ -137,15 +145,15 @@ export default function PersonasPage({ onNavigate }: PersonasPageProps) {
                     {item.description}
                   </p>
                 </div>
-              </div>
+              </ScrollStaggerItem>
             ))}
-          </div>
+          </ScrollStaggerGroup>
         </div>
       </section>
 
       {/* Sección de acompañamiento: Mapa, Viaje y Bitácora */}
       <section className="max-w-6xl mx-auto px-5 sm:px-8 mb-16 md:mb-20">
-        <div className="max-w-2xl mb-14">
+        <ScrollReveal distance={20} className="max-w-2xl mb-14">
           <span className="text-xs font-sans tracking-[0.24em] uppercase text-[#A18347] font-semibold block mb-2">
             EL RECORRIDO DE ACOMPAÑAMIENTO
           </span>
@@ -155,11 +163,11 @@ export default function PersonasPage({ onNavigate }: PersonasPageProps) {
           <p className="text-base font-sans text-[#363D28]/80 font-light">
             Distinguimos claramente el rol de cada una para que elijas con libertad lo que necesitas hoy.
           </p>
-        </div>
+        </ScrollReveal>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-14">
+        <ScrollStaggerGroup staggerDelay={0.1} className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-14">
           {/* Mapa RAÍZ */}
-          <div className="p-8 rounded-3xl bg-[#FAF7F2] border border-[#363D28]/15 flex flex-col justify-between">
+          <ScrollStaggerItem className="p-8 rounded-3xl bg-[#FAF7F2] border border-[#363D28]/15 flex flex-col justify-between">
             <div>
               <div className="w-10 h-10 rounded-full bg-[#363D28]/5 flex items-center justify-center text-[#363D28] mb-5">
                 <Compass className="w-5 h-5 stroke-[1.6]" />
@@ -186,10 +194,10 @@ export default function PersonasPage({ onNavigate }: PersonasPageProps) {
               <span>Conocer el Mapa</span>
               <ArrowRight className="w-4 h-4" />
             </button>
-          </div>
+          </ScrollStaggerItem>
 
           {/* Viaje RAÍZ */}
-          <div className="p-8 rounded-3xl bg-[#EAE2D2] border border-[#363D28]/20 flex flex-col justify-between">
+          <ScrollStaggerItem className="p-8 rounded-3xl bg-[#EAE2D2] border border-[#363D28]/20 flex flex-col justify-between">
             <div>
               <div className="w-10 h-10 rounded-full bg-[#363D28] flex items-center justify-center text-[#F2EBDD] mb-5">
                 <Sparkles className="w-5 h-5 stroke-[1.8]" />
@@ -216,10 +224,10 @@ export default function PersonasPage({ onNavigate }: PersonasPageProps) {
               <span>Explorar el Viaje</span>
               <ArrowRight className="w-4 h-4" />
             </button>
-          </div>
+          </ScrollStaggerItem>
 
           {/* Bitácora RAÍZ */}
-          <div className="p-8 rounded-3xl bg-[#FAF7F2] border border-[#363D28]/15 flex flex-col justify-between">
+          <ScrollStaggerItem className="p-8 rounded-3xl bg-[#FAF7F2] border border-[#363D28]/15 flex flex-col justify-between">
             <div>
               <div className="w-10 h-10 rounded-full bg-[#363D28]/5 flex items-center justify-center text-[#363D28] mb-5">
                 <BookOpen className="w-5 h-5 stroke-[1.6]" />
@@ -249,10 +257,11 @@ export default function PersonasPage({ onNavigate }: PersonasPageProps) {
               <span>Ver detalles de Viaje</span>
               <ArrowRight className="w-4 h-4" />
             </button>
-          </div>
-        </div>
+          </ScrollStaggerItem>
+        </ScrollStaggerGroup>
 
         {/* Dual CTA: Conversar y Explorar Mapa */}
+        <ScrollReveal distance={20}>
         <div className="p-8 sm:p-10 rounded-3xl bg-[#FAF7F2] border border-[#363D28]/10 flex flex-col sm:flex-row items-center justify-between gap-6">
           <div>
             <h3 className="text-2xl font-serif text-[#363D28] mb-2">
@@ -286,10 +295,13 @@ export default function PersonasPage({ onNavigate }: PersonasPageProps) {
             </button>
           </div>
         </div>
+        </ScrollReveal>
       </section>
 
       {/* Formulario de Acompañamiento Individual: Un Primer Paso */}
-      <LeadContactForm variant="persona" id="formulario-personas" onNavigate={onNavigate} />
+      <ScrollReveal distance={22}>
+        <LeadContactForm variant="persona" id="formulario-personas" onNavigate={onNavigate} />
+      </ScrollReveal>
     </div>
   );
 }

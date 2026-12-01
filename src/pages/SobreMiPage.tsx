@@ -3,6 +3,7 @@ import { PageId } from '../data/content';
 import { IMAGES, BRAND_ASSETS, getImageUrl } from '../data/images';
 import { ArrowRight, Mail } from 'lucide-react';
 import OrganicTrace from '../components/OrganicTrace';
+import { ScrollReveal, ScrollParallax } from '../components/ScrollMotion';
 
 interface SobreMiPageProps {
   onNavigate: (page: PageId) => void;
@@ -35,14 +36,17 @@ export default function SobreMiPage({ onNavigate }: SobreMiPageProps) {
           BLOQUE 1: HERO "YO SOY ANATOLIA" (Fiel a Imagen 2)
           ======================================================== */}
       <section className="max-w-6xl mx-auto px-5 sm:px-8 mb-16 md:mb-24">
+        <ScrollReveal immediate delay={0.04} distance={20}>
         <div className="grid grid-cols-1 lg:grid-cols-12 rounded-3xl overflow-hidden shadow-xl border border-[#363D28]/10 bg-[#5A6836]">
           {/* Lado Izquierdo: Fotografía de Anatolia */}
-          <div className="lg:col-span-5 relative bg-[#F6F0E8] min-h-[360px] sm:min-h-[440px] lg:min-h-full">
-            <img
-              src={BRAND_ASSETS.anatoliaHeroHorizontal}
-              alt="Anatolia Zapata · Creadora del Método RAÍZ"
-              className="w-full h-full object-cover object-top"
-            />
+          <div className="lg:col-span-5 relative bg-[#F6F0E8] min-h-[360px] sm:min-h-[440px] lg:min-h-full overflow-hidden">
+            <ScrollParallax offset={16} scaleRange={[1.03, 1.08]} className="w-full h-full">
+              <img
+                src={BRAND_ASSETS.anatoliaHeroHorizontal}
+                alt="Anatolia Zapata · Creadora del Método RAÍZ"
+                className="w-full h-full object-cover object-top"
+              />
+            </ScrollParallax>
           </div>
 
           {/* Lado Derecho: Bloque Verde Oliva con Texto */}
@@ -81,6 +85,7 @@ export default function SobreMiPage({ onNavigate }: SobreMiPageProps) {
             </div>
           </div>
         </div>
+        </ScrollReveal>
       </section>
 
       {/* ========================================================
@@ -89,17 +94,19 @@ export default function SobreMiPage({ onNavigate }: SobreMiPageProps) {
           ======================================================== */}
       <section className="max-w-4xl mx-auto px-5 sm:px-8 mb-20 md:mb-28">
         <div className="pt-12 border-t border-[#363D28]/10 max-w-3xl mx-auto">
-          <div className="flex items-center gap-2 mb-2">
-            <span className="w-4 h-[1px] bg-[#A18347]" aria-hidden="true" />
-            <span className="text-xs font-sans uppercase tracking-widest text-[#A18347] font-semibold block">
-              INTEGRACIÓN Y PROPÓSITO
-            </span>
-          </div>
-          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-serif text-[#363D28] mb-6 leading-tight">
-            Así comenzó el camino hacia RAÍZ
-          </h2>
+          <ScrollReveal distance={18}>
+            <div className="flex items-center gap-2 mb-2">
+              <span className="w-4 h-[1px] bg-[#A18347]" aria-hidden="true" />
+              <span className="text-xs font-sans uppercase tracking-widest text-[#A18347] font-semibold block">
+                INTEGRACIÓN Y PROPÓSITO
+              </span>
+            </div>
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-serif text-[#363D28] mb-6 leading-tight">
+              Así comenzó el camino hacia RAÍZ
+            </h2>
+          </ScrollReveal>
 
-          <div className="space-y-5 text-base sm:text-lg font-sans text-[#363D28]/85 font-light leading-relaxed">
+          <ScrollReveal delay={0.08} distance={18} className="space-y-5 text-base sm:text-lg font-sans text-[#363D28]/85 font-light leading-relaxed">
             <p>
               Integré mi formación como ingeniera industrial con herramientas de coaching, programación neurolingüística y una mirada de género y desarrollo. Empecé a comprender que nuestras decisiones no nacen de la nada: están influidas por nuestra historia, nuestras creencias, nuestras emociones y también por las condiciones en las que vivimos.
             </p>
@@ -109,10 +116,10 @@ export default function SobreMiPage({ onNavigate }: SobreMiPageProps) {
             <p>
               Porque detrás de cada decisión hay una historia. Y cuando aprendemos a mirarla desde nuevas perspectivas, podemos dejar de repetir ciertos patrones y abrirnos a otras posibilidades.
             </p>
-          </div>
+          </ScrollReveal>
 
           {/* Destacado Editorial */}
-          <div className="my-10 p-6 sm:p-8 rounded-2xl bg-[#FAF7F2] border border-[#A18347]/30 shadow-xs relative">
+          <ScrollReveal variant="scale" delay={0.08} className="my-10 p-6 sm:p-8 rounded-2xl bg-[#FAF7F2] border border-[#A18347]/30 shadow-xs relative">
             <div
               className="w-1.5 h-full absolute left-0 top-0 bottom-0 rounded-l-2xl bg-[#A18347]"
               aria-hidden="true"
@@ -120,16 +127,16 @@ export default function SobreMiPage({ onNavigate }: SobreMiPageProps) {
             <p className="text-lg sm:text-xl md:text-2xl font-serif italic text-[#363D28] leading-relaxed">
               «Hoy sé que nuestra historia influye en nuestras decisiones, pero no tiene por qué decidir nuestro futuro.»
             </p>
-          </div>
+          </ScrollReveal>
 
-          <div className="space-y-5 text-base sm:text-lg font-sans text-[#363D28]/85 font-light leading-relaxed">
+          <ScrollReveal delay={0.08} distance={18} className="space-y-5 text-base sm:text-lg font-sans text-[#363D28]/85 font-light leading-relaxed">
             <p>
               RAÍZ nació de una búsqueda personal, pero hoy acompaña a mujeres que atraviesan transiciones personales o profesionales y a organizaciones que quieren construir entornos más humanos y conscientes.
             </p>
             <p>
               Mi convicción es que nuestro desarrollo no tiene por qué competir con el cuidado de quienes amamos, y que transformar nuestra manera de decidir puede generar cambios que van más allá de nosotros: en nuestras relaciones, nuestras familias, nuestras organizaciones y las generaciones que vienen.
             </p>
-          </div>
+          </ScrollReveal>
         </div>
       </section>
 
@@ -137,7 +144,7 @@ export default function SobreMiPage({ onNavigate }: SobreMiPageProps) {
           BLOQUE 4: MI PROPÓSITO (Fondo oliva profundo #363D28)
           ======================================================== */}
       <section className="py-20 md:py-24 bg-[#363D28] text-[#F2EBDD] relative overflow-hidden">
-        <div className="max-w-4xl mx-auto px-5 sm:px-8 text-center relative z-10">
+        <ScrollReveal distance={22} className="max-w-4xl mx-auto px-5 sm:px-8 text-center relative z-10">
           <div className="inline-flex items-center gap-2 mb-6 px-3.5 py-1.5 rounded-full border border-[#F2EBDD]/20 bg-[#F2EBDD]/5">
             <span className="w-2 h-2 rounded-full bg-[#A18347]" aria-hidden="true" />
             <span className="text-xs font-sans tracking-[0.22em] uppercase text-[#F2EBDD]/90 font-medium">
@@ -154,14 +161,14 @@ export default function SobreMiPage({ onNavigate }: SobreMiPageProps) {
           <p className="text-base sm:text-lg font-serif italic text-[#A18347]">
             Por eso existe RAÍZ.
           </p>
-        </div>
+        </ScrollReveal>
       </section>
 
       {/* ========================================================
           BLOQUE 5: CIERRE & LLAMADA A LA ACCIÓN
           ======================================================== */}
       <section className="py-20 bg-[#FAF7F2] border-t border-[#363D28]/10 text-center">
-        <div className="max-w-3xl mx-auto px-5 sm:px-8">
+        <ScrollReveal distance={20} className="max-w-3xl mx-auto px-5 sm:px-8">
           <OrganicTrace variant="vertical" className="mb-6" />
 
           <h3 className="text-2xl sm:text-3xl font-serif text-[#363D28] mb-8 font-normal leading-snug">
@@ -218,7 +225,7 @@ export default function SobreMiPage({ onNavigate }: SobreMiPageProps) {
               })}
             </div>
           </div>
-        </div>
+        </ScrollReveal>
       </section>
     </div>
   );

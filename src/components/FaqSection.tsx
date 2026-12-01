@@ -1,6 +1,8 @@
 import { useState } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import { FAQ_ITEMS } from '../data/content';
 import { ChevronDown, ChevronUp, HelpCircle } from 'lucide-react';
+import { ScrollReveal, BOTANICAL_EASE } from './ScrollMotion';
 
 export default function FaqSection() {
   const [isSectionExpanded, setIsSectionExpanded] = useState(false);
@@ -11,11 +13,11 @@ export default function FaqSection() {
   };
 
   return (
-    <section className="py-14 sm:py-20 bg-[#F5EFEB] border-t border-[#363D28]/10 relative transition-all duration-300">
+    <section id="faqs" className="py-14 sm:py-20 bg-[#F5EFEB] border-t border-[#363D28]/10 relative transition-all duration-300">
       <div className="max-w-4xl mx-auto px-5 sm:px-8">
         
         {/* Compact Header / Toggle Block */}
-        <div className="text-center max-w-2xl mx-auto">
+        <ScrollReveal distance={20} className="text-center max-w-2xl mx-auto">
           <div className="inline-flex items-center justify-center gap-2 mb-2">
             <HelpCircle className="w-4 h-4 text-[#A18347]" />
             <span className="text-xs font-sans tracking-[0.2em] uppercase text-[#A18347] font-semibold">
@@ -45,13 +47,18 @@ export default function FaqSection() {
               <ChevronDown className="w-4 h-4 transition-transform duration-200" />
             )}
           </button>
-        </div>
+        </ScrollReveal>
 
         {/* Expandable Accordion List */}
+        <AnimatePresence initial={false}>
         {isSectionExpanded && (
-          <div
+          <motion.div
             id="faq-accordion-list"
-            className="mt-10 sm:mt-12 pt-8 border-t border-[#363D28]/12 divide-y divide-[#363D28]/12 animate-fadeIn"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.35, ease: BOTANICAL_EASE }}
+            className="mt-10 sm:mt-12 pt-8 border-t border-[#363D28]/12 divide-y divide-[#363D28]/12"
           >
             {FAQ_ITEMS.map((item, index) => {
               const isOpen = openIndex === index;
@@ -118,8 +125,9 @@ export default function FaqSection() {
                 <ChevronUp className="w-3.5 h-3.5" />
               </button>
             </div>
-          </div>
+          </motion.div>
         )}
+        </AnimatePresence>
 
       </div>
     </section>

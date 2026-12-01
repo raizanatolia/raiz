@@ -1,5 +1,11 @@
 import { PageId } from '../data/content';
 import { Package, Laptop, Sprout } from 'lucide-react';
+import {
+  ScrollReveal,
+  ScrollStaggerGroup,
+  ScrollStaggerItem,
+  ScrollBrushStroke,
+} from '../components/ScrollMotion';
 
 interface BitacoraRaizPageProps {
   onNavigate: (page: PageId) => void;
@@ -17,6 +23,7 @@ export default function BitacoraRaizPage({ onNavigate }: BitacoraRaizPageProps) 
       {/* ------------------------------------------------------------- */}
       <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 mb-12 sm:mb-16">
         {/* Contenedor Superior Blanco/Marfil con Borde y Barra Oliva pegada al pie */}
+        <ScrollReveal immediate delay={0.04} distance={20}>
         <div className="bg-white rounded-3xl sm:rounded-[2.5rem] border border-[#222918]/10 shadow-lg overflow-hidden">
           <div className="p-6 sm:p-10 lg:p-12 text-center">
             {/* Eyebrow Pill */}
@@ -128,30 +135,35 @@ export default function BitacoraRaizPage({ onNavigate }: BitacoraRaizPageProps) 
               Empieza por ti.{' '}
               <span className="relative inline-block ml-1">
                 Una página a la vez.
-                <svg className="absolute -bottom-1 left-0 w-full h-2 text-[#D3E07C]" viewBox="0 0 100 8" preserveAspectRatio="none" fill="none">
-                  <path d="M0 6 Q 50 1, 100 6" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-                </svg>
+                <ScrollBrushStroke
+                  d="M0 6 Q 50 1, 100 6"
+                  viewBox="0 0 100 8"
+                  strokeWidth={2.5}
+                  delay={0.2}
+                  className="absolute -bottom-1 left-0 w-full h-2 text-[#D3E07C]"
+                />
               </span>
             </p>
           </div>
         </div>
+        </ScrollReveal>
 
         {/* Card Manifiesto Inferior (Segunda caja en Imagen 3 de Referencia) */}
-        <div className="mt-8 bg-white p-6 sm:p-8 md:p-10 rounded-2xl sm:rounded-3xl border border-[#222918]/10 shadow-sm space-y-4 text-left">
+        <ScrollReveal delay={0.1} distance={20} className="mt-8 bg-white p-6 sm:p-8 md:p-10 rounded-2xl sm:rounded-3xl border border-[#222918]/10 shadow-sm space-y-4 text-left">
           <p className="text-base sm:text-lg text-[#222918] font-normal leading-relaxed">
             No necesitas tener todas las respuestas. Necesitas un espacio para escucharte, comprender tu historia y reconocer qué quieres construir.
           </p>
           <p className="text-base sm:text-lg text-[#222918] font-normal leading-relaxed">
             La <strong className="font-bold">Bitácora RAÍZ</strong> es una herramienta de escritura y reflexión personal que te invita a hacer una pausa, conectar contigo y transformar tus pensamientos en decisiones más conscientes.
           </p>
-        </div>
+        </ScrollReveal>
       </section>
 
       {/* ------------------------------------------------------------- */}
       {/* SECCIÓN DETALLES: ¿QUÉ INCLUYE LA BITÁCORA? */}
       {/* ------------------------------------------------------------- */}
       <section className="max-w-5xl mx-auto px-5 sm:px-8 py-16 md:py-24 space-y-12">
-        <div className="text-center space-y-3 max-w-2xl mx-auto">
+        <ScrollReveal distance={20} className="text-center space-y-3 max-w-2xl mx-auto">
           <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#5A6836]">
             CONTENIDO EXCLUSIVO
           </span>
@@ -161,10 +173,10 @@ export default function BitacoraRaizPage({ onNavigate }: BitacoraRaizPageProps) 
           <p className="text-sm sm:text-base text-[#363D28]/85 font-normal">
             Estructurada para ayudarte a ordenar el ruido mental y aterrizar tus reflexiones en compromisos cotidianos.
           </p>
-        </div>
+        </ScrollReveal>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="bg-[#F6F0E8] p-6 rounded-3xl border border-[#363D28]/10 space-y-3">
+        <ScrollStaggerGroup staggerDelay={0.1} className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <ScrollStaggerItem className="bg-[#F6F0E8] p-6 rounded-3xl border border-[#363D28]/10 space-y-3">
             <div className="w-10 h-10 rounded-full bg-[#D3E07C] flex items-center justify-center text-[#222918] font-black text-sm">
               01
             </div>
@@ -172,9 +184,9 @@ export default function BitacoraRaizPage({ onNavigate }: BitacoraRaizPageProps) 
             <p className="text-sm text-[#363D28]/85 leading-relaxed font-normal">
               Preguntas detonantes diseñadas para salir de la reacción automática y observar qué emoción o mandato está guiando tu día.
             </p>
-          </div>
+          </ScrollStaggerItem>
 
-          <div className="bg-[#F6F0E8] p-6 rounded-3xl border border-[#363D28]/10 space-y-3">
+          <ScrollStaggerItem className="bg-[#F6F0E8] p-6 rounded-3xl border border-[#363D28]/10 space-y-3">
             <div className="w-10 h-10 rounded-full bg-[#D3E07C] flex items-center justify-center text-[#222918] font-black text-sm">
               02
             </div>
@@ -182,9 +194,9 @@ export default function BitacoraRaizPage({ onNavigate }: BitacoraRaizPageProps) 
             <p className="text-sm text-[#363D28]/85 leading-relaxed font-normal">
               Espacio para evaluar periódicamente tu perspectiva, gestión emocional, dirección, energía vital y acción consistente.
             </p>
-          </div>
+          </ScrollStaggerItem>
 
-          <div className="bg-[#F6F0E8] p-6 rounded-3xl border border-[#363D28]/10 space-y-3">
+          <ScrollStaggerItem className="bg-[#F6F0E8] p-6 rounded-3xl border border-[#363D28]/10 space-y-3">
             <div className="w-10 h-10 rounded-full bg-[#D3E07C] flex items-center justify-center text-[#222918] font-black text-sm">
               03
             </div>
@@ -192,8 +204,8 @@ export default function BitacoraRaizPage({ onNavigate }: BitacoraRaizPageProps) 
             <p className="text-sm text-[#363D28]/85 leading-relaxed font-normal">
               Plantillas simples para convertir tus descubrimientos en acuerdos pequeños, sin sobrecargarte ni caer en el perfeccionismo.
             </p>
-          </div>
-        </div>
+          </ScrollStaggerItem>
+        </ScrollStaggerGroup>
       </section>
     </div>
   );

@@ -1,16 +1,18 @@
-import React, { useState } from 'react';
 import { CONTACT, PageId } from '../data/content';
 import { BRAND_ASSETS } from '../data/images';
 import {
-  User,
-  Mail,
   ArrowRight,
   ArrowUpRight,
   CheckCircle2,
   AlertCircle,
-  Loader2,
   Sparkles,
 } from 'lucide-react';
+import {
+  ScrollReveal,
+  ScrollStaggerGroup,
+  ScrollStaggerItem,
+  ScrollParallax,
+} from '../components/ScrollMotion';
 
 interface MapaRaizPageProps {
   onNavigate: (page: PageId) => void;
@@ -27,71 +29,6 @@ interface ResourceCardData {
 
 export default function MapaRaizPage({ onNavigate }: MapaRaizPageProps) {
   const heroBgImage = BRAND_ASSETS.heroMapaRaizBackground;
-
-  // Lead card form state
-  const [nombre, setNombre] = useState('');
-  const [email, setEmail] = useState('');
-  const [privacyConsent, setPrivacyConsent] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSuccess, setIsSuccess] = useState(false);
-  const [errorMessage, setErrorMessage] = useState('');
-
-  const scrollToLeadCard = () => {
-    const el = document.getElementById('registro-mapa-raiz');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
-    } else {
-      window.open(CONTACT.mapUrl, '_blank', 'noopener,noreferrer');
-    }
-  };
-
-  const scrollToResources = () => {
-    const el = document.getElementById('los-5-recursos');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setErrorMessage('');
-
-    if (!nombre.trim()) {
-      setErrorMessage('Por favor, ingresa tu nombre.');
-      return;
-    }
-    if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      setErrorMessage('Por favor, ingresa un correo electrónico válido.');
-      return;
-    }
-    if (!privacyConsent) {
-      setErrorMessage('Es necesario aceptar la política de privacidad para recibir tu Mapa.');
-      return;
-    }
-
-    setIsSubmitting(true);
-    try {
-      const formData = new FormData();
-      formData.append('nombre', nombre.trim());
-      formData.append('email', email.trim());
-      formData.append('_subject', 'RAÍZ | Registro en Descubre tu Mapa RAÍZ');
-      formData.append('_template', 'table');
-      formData.append('_captcha', 'false');
-
-      await fetch('https://formsubmit.co/ajax/raizanatolia@gmail.com', {
-        method: 'POST',
-        body: formData,
-        headers: { Accept: 'application/json' },
-      });
-
-      setIsSuccess(true);
-    } catch {
-      // Gracefully continue so user can still access the map
-      setIsSuccess(true);
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
 
   const resources: ResourceCardData[] = [
     {
@@ -150,11 +87,13 @@ export default function MapaRaizPage({ onNavigate }: MapaRaizPageProps) {
       {/*  único botón CTA para enfocar la acción del usuario)     */}
       {/* ======================================================== */}
       <section className="w-full relative overflow-hidden min-h-[540px] sm:min-h-[600px] md:min-h-[660px] flex items-center bg-[#FAF7F2] pt-28 sm:pt-36 md:pt-40 pb-16 sm:pb-24 mb-16 md:mb-24 border-b border-[#222918]/10">
-        {/* Imagen de fondo oficial del hero (Cloudinary bg-conoce-tu-mapa-raiz) */}
-        <div
-          className="absolute inset-0 bg-cover bg-right md:bg-center transition-transform duration-1000 scale-[1.01]"
-          style={{ backgroundImage: `url(${heroBgImage})` }}
-        />
+        {/* Imagen de fondo oficial del hero con profundidad sutil al hacer scroll */}
+        <ScrollParallax offset={22} scaleRange={[1.03, 1.09]} className="absolute inset-0">
+          <div
+            className="w-full h-full bg-cover bg-right md:bg-center"
+            style={{ backgroundImage: `url(${heroBgImage})` }}
+          />
+        </ScrollParallax>
 
         {/* Capas sutiles que aseguran legibilidad perfecta del texto sin tapar la textura original */}
         <div className="absolute inset-0 bg-gradient-to-r from-[#FAF7F2] via-[#FAF7F2]/85 to-transparent md:to-transparent" />
@@ -162,7 +101,7 @@ export default function MapaRaizPage({ onNavigate }: MapaRaizPageProps) {
 
         {/* Contenido en primer plano dentro del contenedor de navegación */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full relative z-10">
-          <div className="max-w-2xl lg:max-w-3xl text-left space-y-6">
+          <ScrollReveal immediate delay={0.05} distance={20} className="max-w-2xl lg:max-w-3xl text-left space-y-6">
             {/* Pill Badge marfil con verde oliva */}
             <div className="inline-flex items-center gap-2 bg-white/80 backdrop-blur-xs text-[#363D28] text-xs font-bold uppercase tracking-widest px-4 py-2 rounded-full border border-[#363D28]/15 shadow-xs transition-all">
               <Sparkles className="w-3.5 h-3.5 text-[#54662E]" />
@@ -181,16 +120,17 @@ export default function MapaRaizPage({ onNavigate }: MapaRaizPageProps) {
               <span className="text-[#1E2415] font-semibold">El Mapa RAÍZ</span> te ayuda a reconocer tu punto de partida y los recursos que puedes fortalecer.
             </p>
 
-            {/* Único botón de acción para incitar el clic sin distracciones */}
+            {/* Único botón de acción directo hacia la plataforma del Mapa RAÍZ */}
             <div className="pt-2 flex items-center">
-              <button
-                type="button"
-                onClick={scrollToLeadCard}
+              <a
+                href={CONTACT.mapUrl}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-3 px-8 sm:px-10 py-4 sm:py-4.5 rounded-full text-sm sm:text-base font-sans font-bold tracking-wider uppercase bg-[#54662E] hover:bg-[#363D28] text-white hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 shadow-lg hover:shadow-xl cursor-pointer"
               >
                 <span>QUIERO MI MAPA RAÍZ</span>
                 <ArrowRight className="w-5 h-5 text-white" />
-              </button>
+              </a>
             </div>
 
             {/* Microcopy de confianza */}
@@ -198,7 +138,7 @@ export default function MapaRaizPage({ onNavigate }: MapaRaizPageProps) {
               <span className="text-[#54662E]">✦</span>
               <span>Herramienta de autoconocimiento confidencial · Evaluación guiada en 10 minutos.</span>
             </p>
-          </div>
+          </ScrollReveal>
         </div>
       </section>
 
@@ -207,7 +147,7 @@ export default function MapaRaizPage({ onNavigate }: MapaRaizPageProps) {
       {/* (Inspirado exactamente en la imagen 2 de referencia)       */}
       {/* ======================================================== */}
       <section id="los-5-recursos" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-20 md:mb-28">
-        <div className="text-center max-w-2xl mx-auto mb-12 sm:mb-16 space-y-3">
+        <ScrollReveal distance={20} className="text-center max-w-2xl mx-auto mb-12 sm:mb-16 space-y-3">
           <span className="text-xs font-bold uppercase tracking-widest text-[#5A6836]">
             Cinco Dimensiones Clave
           </span>
@@ -217,15 +157,20 @@ export default function MapaRaizPage({ onNavigate }: MapaRaizPageProps) {
           <p className="text-sm sm:text-base text-[#363D28]/85 font-normal leading-relaxed">
             Cada recurso evalúa una dimensión fundamental de tu forma de decidir, sentir y actuar en tu vida cotidiana.
           </p>
-        </div>
+        </ScrollReveal>
 
         {/* Grid de Cards estilo imagen 2 (3 columnas en desktop) */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+        <ScrollStaggerGroup staggerDelay={0.08} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
           {resources.map((item) => (
-            <div
+            <ScrollStaggerItem
               key={item.id}
-              onClick={scrollToLeadCard}
-              className="bg-white p-5 sm:p-6 rounded-3xl border border-[#222918]/10 shadow-2xs hover:shadow-xl hover:border-[#5A6836]/40 transition-all duration-300 flex flex-col justify-between group cursor-pointer"
+              className="flex flex-col"
+            >
+            <a
+              href={CONTACT.mapUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bg-white p-5 sm:p-6 rounded-3xl border border-[#222918]/10 shadow-2xs hover:shadow-xl hover:border-[#5A6836]/40 transition-all duration-300 flex flex-col justify-between flex-1 group cursor-pointer"
             >
               <div>
                 {/* Visual superior con notch cóncavo y botón circular en esquina inferior derecha */}
@@ -272,13 +217,17 @@ export default function MapaRaizPage({ onNavigate }: MapaRaizPageProps) {
                   </span>
                 ))}
               </div>
-            </div>
+            </a>
+            </ScrollStaggerItem>
           ))}
 
           {/* Tarjeta 6 de Cierre / Síntesis integrada (completa la cuadrícula de 6 simétrica) */}
-          <div
-            onClick={scrollToLeadCard}
-            className="bg-[#F6F0E8] p-5 sm:p-6 rounded-3xl border border-[#5A6836]/25 shadow-2xs hover:shadow-xl hover:border-[#5A6836]/60 transition-all duration-300 flex flex-col justify-between group cursor-pointer"
+          <ScrollStaggerItem className="flex flex-col">
+          <a
+            href={CONTACT.mapUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="bg-[#F6F0E8] p-5 sm:p-6 rounded-3xl border border-[#5A6836]/25 shadow-2xs hover:shadow-xl hover:border-[#5A6836]/60 transition-all duration-300 flex flex-col justify-between flex-1 group cursor-pointer"
           >
             <div>
               {/* Visual superior */}
@@ -326,10 +275,12 @@ export default function MapaRaizPage({ onNavigate }: MapaRaizPageProps) {
                 GRATUITO
               </span>
             </div>
-          </div>
-        </div>
+          </a>
+          </ScrollStaggerItem>
+        </ScrollStaggerGroup>
 
         {/* Banner: ¿Qué te llevas? */}
+        <ScrollReveal distance={18}>
         <div className="mt-12 sm:mt-16 bg-[#FAF5EE] rounded-2xl sm:rounded-full px-6 sm:px-8 py-4 sm:py-5 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-6 max-w-4xl mx-auto text-center sm:text-left shadow-2xs border border-[#222918]/10">
           <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
             <span className="font-sans font-extrabold text-sm sm:text-base text-[#222918] shrink-0">
@@ -343,20 +294,23 @@ export default function MapaRaizPage({ onNavigate }: MapaRaizPageProps) {
             </span>
           </div>
 
-          <button
-            type="button"
-            onClick={scrollToLeadCard}
+          <a
+            href={CONTACT.mapUrl}
+            target="_blank"
+            rel="noopener noreferrer"
             className="shrink-0 text-xs font-bold uppercase tracking-wider text-[#54662E] hover:text-[#222918] underline underline-offset-4 cursor-pointer"
           >
             Comenzar ahora →
-          </button>
+          </a>
         </div>
+        </ScrollReveal>
       </section>
 
       {/* ======================================================== */}
       {/* 03. FORMULARIO ELEVADO: Descubre tu punto de partida    */}
       {/* ======================================================== */}
       <section id="registro-mapa-raiz" className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 mb-20 md:mb-28">
+        <ScrollReveal distance={22}>
         <div className="bg-[#FAF5EE] rounded-3xl p-7 sm:p-11 md:p-14 border border-[#222918]/12 shadow-sm grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-center">
           {/* Columna Izquierda: Ícono botánico, título y explicación */}
           <div className="md:col-span-6 flex flex-col justify-center space-y-4">
@@ -388,116 +342,56 @@ export default function MapaRaizPage({ onNavigate }: MapaRaizPageProps) {
             </p>
           </div>
 
-          {/* Columna Derecha: Formulario estilo Pill */}
+          {/* Columna Derecha: Acceso directo a la plataforma del Mapa RAÍZ */}
           <div className="md:col-span-6 md:pl-8 md:border-l md:border-[#222918]/12 flex flex-col justify-center">
-            {!isSuccess ? (
-              <form onSubmit={handleSubmit} className="space-y-4">
-                {/* Input 1: Tu nombre */}
-                <div className="relative">
-                  <User className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-5 sm:h-5 text-gray-400 pointer-events-none" />
-                  <input
-                    type="text"
-                    required
-                    value={nombre}
-                    onChange={(e) => setNombre(e.target.value)}
-                    placeholder="Tu nombre completo"
-                    className="w-full bg-white text-[#222918] placeholder:text-gray-400 pl-12 pr-5 py-3.5 sm:py-4 rounded-full border border-gray-300 font-sans text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-[#363D28] transition-all shadow-2xs"
-                  />
+            <div className="p-6 sm:p-8 rounded-2xl bg-[#EFE9DF] border border-[#363D28]/15 space-y-5">
+              <div className="space-y-2.5 text-xs sm:text-sm font-sans text-[#222918]/85">
+                <div className="flex items-center gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-[#54662E] shrink-0" />
+                  <span>Evaluación guiada en ~10 minutos.</span>
                 </div>
-
-                {/* Input 2: Tu correo electrónico */}
-                <div className="relative">
-                  <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-5 sm:h-5 text-gray-400 pointer-events-none" />
-                  <input
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="Tu correo electrónico"
-                    className="w-full bg-white text-[#222918] placeholder:text-gray-400 pl-12 pr-5 py-3.5 sm:py-4 rounded-full border border-gray-300 font-sans text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-[#363D28] transition-all shadow-2xs"
-                  />
+                <div className="flex items-center gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-[#54662E] shrink-0" />
+                  <span>Acceso directo, gratuito y 100% confidencial.</span>
                 </div>
-
-                {/* Consent checkbox: Ley 29733 */}
-                <div className="flex items-start gap-2 pt-0.5">
-                  <input
-                    type="checkbox"
-                    id="map-privacy-consent"
-                    checked={privacyConsent}
-                    onChange={(e) => setPrivacyConsent(e.target.checked)}
-                    className="mt-1 w-4 h-4 rounded border-gray-300 text-[#363D28] focus:ring-[#363D28] accent-[#363D28] cursor-pointer"
-                  />
-                  <label htmlFor="map-privacy-consent" className="text-xs text-[#222918]/70 cursor-pointer select-none">
-                    Acepto la{' '}
-                    <a
-                      href="/politica-de-privacidad/"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        onNavigate('politica-de-privacidad');
-                        window.scrollTo({ top: 0, behavior: 'smooth' });
-                      }}
-                      className="underline underline-offset-2 hover:text-[#222918]"
-                    >
-                      política de privacidad
-                    </a>{' '}
-                    para recibir el acceso a mi Mapa RAÍZ.
-                  </label>
+                <div className="flex items-center gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-[#54662E] shrink-0" />
+                  <span>Lectura inmediata de tus 5 recursos personales.</span>
                 </div>
-
-                {/* Error banner */}
-                {errorMessage && (
-                  <div className="flex items-center gap-2 text-xs text-red-600 font-medium py-1">
-                    <AlertCircle className="w-4 h-4 shrink-0" />
-                    <span>{errorMessage}</span>
-                  </div>
-                )}
-
-                {/* Submit Button */}
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="w-full py-4 px-6 rounded-full font-sans font-black text-xs sm:text-sm uppercase tracking-wider bg-[#54662E] hover:bg-[#3D4C1F] text-[#FAF7F2] transition-all duration-200 shadow-md hover:shadow-lg flex items-center justify-center gap-2 cursor-pointer disabled:opacity-70 mt-2 active:scale-[0.99]"
-                >
-                  {isSubmitting ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>PROCESANDO...</span>
-                    </>
-                  ) : (
-                    <>
-                      <span>QUIERO DESCUBRIR MI MAPA RAÍZ</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </>
-                  )}
-                </button>
-              </form>
-            ) : (
-              /* Success Feedback */
-              <div className="p-6 sm:p-8 rounded-2xl bg-[#EFE9DF] border border-[#363D28]/20 space-y-4">
-                <div className="flex items-center gap-2.5 text-[#363D28]">
-                  <CheckCircle2 className="w-6 h-6 text-[#5A6836]" />
-                  <h4 className="font-sans font-bold text-lg text-[#222918]">
-                    ¡Excelente, {nombre}!
-                  </h4>
-                </div>
-                <p className="text-xs sm:text-sm font-sans text-[#222918]/85 leading-relaxed">
-                  Tu acceso ha sido confirmado con éxito. Puedes ingresar directamente a la plataforma de exploración.
-                </p>
-                <a
-                  href={CONTACT.mapUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 px-6 py-4 rounded-full text-xs sm:text-sm font-black uppercase tracking-wider bg-[#54662E] text-[#FAF7F2] hover:bg-[#3D4C1F] transition-all w-full text-center shadow-md hover:shadow-lg"
-                >
-                  <span>Comenzar mi Mapa RAÍZ ahora</span>
-                  <ArrowRight className="w-4 h-4" />
-                </a>
               </div>
-            )}
+
+              <a
+                href={CONTACT.mapUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full py-4 px-6 rounded-full font-sans font-black text-xs sm:text-sm uppercase tracking-wider bg-[#54662E] hover:bg-[#3D4C1F] text-[#FAF7F2] transition-all duration-200 shadow-md hover:shadow-lg flex items-center justify-center gap-2 active:scale-[0.99]"
+              >
+                <span>QUIERO DESCUBRIR MI MAPA RAÍZ</span>
+                <ArrowRight className="w-4 h-4" />
+              </a>
+
+              <p className="text-[11px] sm:text-xs font-sans text-[#222918]/70 leading-relaxed text-center">
+                Ingresa directamente al cuestionario oficial. Revisa nuestra{' '}
+                <a
+                  href="/politica-de-privacidad/"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate('politica-de-privacidad');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                  className="underline underline-offset-2 hover:text-[#222918]"
+                >
+                  política de privacidad
+                </a>
+                .
+              </p>
+            </div>
           </div>
         </div>
+        </ScrollReveal>
 
         {/* Nota de rigor y transparencia ética */}
+        <ScrollReveal delay={0.1} distance={16}>
         <div className="mt-10 p-6 sm:p-7 rounded-2xl bg-white border border-[#222918]/10 flex items-start gap-3.5 max-w-4xl mx-auto shadow-2xs">
           <AlertCircle className="w-5 h-5 text-[#5A6836] shrink-0 mt-0.5" />
           <div className="text-xs sm:text-[13px] font-sans text-[#222918]/80 leading-relaxed">
@@ -509,6 +403,7 @@ export default function MapaRaizPage({ onNavigate }: MapaRaizPageProps) {
             es servir como punto de partida para una conversación sincera contigo misma y reconocer tus recursos.
           </div>
         </div>
+        </ScrollReveal>
       </section>
     </div>
   );

@@ -1,7 +1,17 @@
 import React, { useState } from 'react';
 import { PageId, CONTACT } from '../data/content';
-import { FORMSUBMIT_CONFIG } from '../config/forms';
-import { Mail, Send, CheckCircle2, User, Building2, Loader2, AlertCircle, ArrowLeft, RefreshCw, Clock, ArrowRight } from 'lucide-react';
+import {
+  FORMSUBMIT_CONFIG,
+  submitToFormSubmit,
+  buildMailtoFallbackUrl,
+  buildWhatsAppFallbackUrl,
+} from '../config/forms';
+import { Mail, Send, CheckCircle2, User, Building2, Loader2, AlertCircle, ArrowLeft, RefreshCw, Clock, ArrowRight, MessageCircle } from 'lucide-react';
+import {
+  ScrollReveal,
+  ScrollStaggerGroup,
+  ScrollStaggerItem,
+} from '../components/ScrollMotion';
 
 interface ContactoPageProps {
   onNavigate: (page: PageId) => void;
@@ -101,54 +111,39 @@ export default function ContactoPage({ onNavigate }: ContactoPageProps) {
       Mensaje: message.trim(),
     };
 
-    try {
-      const response = await fetch(FORMSUBMIT_CONFIG.endpoint, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
-        body: JSON.stringify(payload),
-      });
+    const result = await submitToFormSubmit(payload);
 
-      const data = await response.json().catch(() => null);
-
-      if (response.ok && (data?.success === 'true' || data?.success === true)) {
-        setStatus('success');
-        // Clear fields strictly on confirmed success
-        setName('');
-        setEmail('');
-        setMessage('');
-        setHoney('');
-        setPrivacyConsent(false);
-        setTouched({});
-        setErrors({});
-      } else if (
-        data &&
-        typeof data.message === 'string' &&
-        (data.message.toLowerCase().includes('activate') ||
-          data.message.toLowerCase().includes('activar') ||
-          data.message.toLowerCase().includes('confirm'))
-      ) {
-        setStatus('activation_pending');
-      } else {
-        setStatus('error');
-        setErrorMessage(
-          (data && data.message) ||
-            'No se pudo completar el envío en este momento. Por favor verifica tu conexión o contáctanos a ' +
-              FORMSUBMIT_CONFIG.recipientEmail +
-              '.'
-        );
-      }
-    } catch {
+    if (result.ok) {
+      setStatus('success');
+      // Clear fields strictly on confirmed success
+      setName('');
+      setEmail('');
+      setMessage('');
+      setHoney('');
+      setPrivacyConsent(false);
+      setTouched({});
+      setErrors({});
+    } else if (result.activationPending) {
+      setStatus('activation_pending');
+    } else {
       setStatus('error');
       setErrorMessage(
-        'Hubo un problema de conexión al enviar el formulario. Por favor inténtalo nuevamente o escribe directamente a ' +
-          FORMSUBMIT_CONFIG.recipientEmail +
-          '.'
+        `${result.message || 'No se pudo completar el envío automático.'} Puedes enviar tu mensaje directamente en un clic aquí abajo:`
       );
     }
   };
+
+  const fallbackLines: Array<[string, string]> = [
+    ['Nombre', name],
+    ['Correo', email],
+    ['Tipo de consulta', inquiryType === 'persona' ? 'Proceso Personal' : 'Organización / Equipo'],
+    ['Mensaje', message],
+  ];
+  const fallbackMailto = buildMailtoFallbackUrl(FORMSUBMIT_CONFIG.subjects.contacto, fallbackLines);
+  const fallbackWhatsApp = buildWhatsAppFallbackUrl(
+    'Hola Anatolia, te escribo desde la web de RAÍZ:',
+    fallbackLines
+  );
 
   const handleReset = () => {
     setName('');
@@ -170,7 +165,7 @@ export default function ContactoPage({ onNavigate }: ContactoPageProps) {
     <div className="pt-28 pb-20 md:pt-36 md:pb-28">
       {/* Encabezado Principal */}
       <section className="max-w-5xl mx-auto px-5 sm:px-8 mb-16 md:mb-20">
-        <div className="max-w-3xl">
+        <ScrollReveal immediate delay={0.04} distance={18} className="max-w-3xl">
           <div className="flex items-center gap-2.5 mb-4">
             <span className="w-6 h-[1.5px] bg-[#A18347]" aria-hidden="true" />
             <span className="text-xs font-sans tracking-[0.24em] uppercase text-[#363D28]/90 font-semibold">
@@ -186,16 +181,17 @@ export default function ContactoPage({ onNavigate }: ContactoPageProps) {
             Si quieres explorar cómo puedo acompañarte, de manera individual o con tu organización, será un gusto
             conocerte y orientar tu punto de partida.
           </p>
-        </div>
+        </ScrollReveal>
       </section>
 
       {/* Dos Opciones Principales: Personas vs Organizaciones */}
       <section className="max-w-5xl mx-auto px-5 sm:px-8 mb-16 md:mb-20">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <ScrollStaggerGroup staggerDelay={0.1} className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Opción Personas */}
+          <ScrollStaggerItem>
           <div
             onClick={() => scrollToForm('persona')}
-            className={`cursor-pointer p-8 rounded-3xl border transition-all ${
+            className={`h-full cursor-pointer p-8 rounded-3xl border transition-all ${
               inquiryType === 'persona'
                 ? 'bg-[#FAF7F2] border-[#363D28] shadow-xs'
                 : 'bg-[#F2EBDD] border-[#363D28]/15 hover:border-[#363D28]/40'
@@ -225,11 +221,13 @@ export default function ContactoPage({ onNavigate }: ContactoPageProps) {
               <span>Escribir por proceso personal</span>
             </button>
           </div>
+          </ScrollStaggerItem>
 
           {/* Opción Organizaciones */}
+          <ScrollStaggerItem>
           <div
             onClick={() => scrollToForm('organizacion')}
-            className={`cursor-pointer p-8 rounded-3xl border transition-all ${
+            className={`h-full cursor-pointer p-8 rounded-3xl border transition-all ${
               inquiryType === 'organizacion'
                 ? 'bg-[#FAF7F2] border-[#363D28] shadow-xs'
                 : 'bg-[#F2EBDD] border-[#363D28]/15 hover:border-[#363D28]/40'
@@ -259,11 +257,13 @@ export default function ContactoPage({ onNavigate }: ContactoPageProps) {
               <span>Solicitar propuesta de equipo</span>
             </button>
           </div>
-        </div>
+          </ScrollStaggerItem>
+        </ScrollStaggerGroup>
       </section>
 
       {/* Formulario de Mensaje Directo con FormSubmit.co */}
       <section id="formulario-mensaje" className="scroll-mt-28 max-w-3xl mx-auto px-5 sm:px-8 mb-20 md:mb-28">
+        <ScrollReveal distance={22}>
         <div className="bg-[#FAF7F2] p-8 sm:p-12 rounded-3xl border border-[#363D28]/15">
           <div className="mb-8">
             <span className="text-xs font-sans uppercase tracking-widest text-[#A18347] font-semibold block mb-2">
@@ -357,16 +357,36 @@ export default function ContactoPage({ onNavigate }: ContactoPageProps) {
                 />
               </div>
 
-              {/* Mensaje de Error (conserva campos completados) */}
+              {/* Mensaje de Error con canales directos inmediatos */}
               {status === 'error' && (
                 <div
                   role="alert"
-                  className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-900 text-xs sm:text-sm font-sans flex items-start gap-3 animate-in fade-in"
+                  className="p-4 rounded-xl bg-amber-50 border border-amber-300 text-[#222918] text-xs sm:text-sm font-sans space-y-3 animate-in fade-in"
                 >
-                  <AlertCircle className="w-5 h-5 text-red-700 shrink-0 mt-0.5" />
-                  <div>
-                    <p className="font-medium mb-0.5">No se pudo procesar tu mensaje</p>
-                    <p className="text-red-800/90 font-light text-xs">{errorMessage}</p>
+                  <div className="flex items-start gap-3">
+                    <AlertCircle className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
+                    <div>
+                      <p className="font-semibold mb-0.5">El envío automático no respondió a tiempo</p>
+                      <p className="text-[#363D28]/85 font-light text-xs leading-relaxed">{errorMessage}</p>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap gap-2 pl-8">
+                    <a
+                      href={fallbackWhatsApp}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold uppercase tracking-wider bg-[#363D28] text-[#FAF7F2] hover:bg-[#222719] transition-colors"
+                    >
+                      <MessageCircle className="w-3.5 h-3.5" />
+                      <span>Enviar por WhatsApp</span>
+                    </a>
+                    <a
+                      href={fallbackMailto}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold uppercase tracking-wider border border-[#363D28]/30 text-[#363D28] hover:bg-[#363D28]/10 transition-colors"
+                    >
+                      <Mail className="w-3.5 h-3.5" />
+                      <span>Abrir en mi correo</span>
+                    </a>
                   </div>
                 </div>
               )}
@@ -567,10 +587,12 @@ export default function ContactoPage({ onNavigate }: ContactoPageProps) {
             </form>
           )}
         </div>
+        </ScrollReveal>
       </section>
 
       {/* Datos Directos Oficiales */}
       <section className="max-w-3xl mx-auto px-5 sm:px-8 text-center">
+        <ScrollReveal distance={18}>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <a
             href={`mailto:${CONTACT.email}`}
@@ -603,6 +625,7 @@ export default function ContactoPage({ onNavigate }: ContactoPageProps) {
             </div>
           </div>
         </div>
+        </ScrollReveal>
       </section>
     </div>
   );

@@ -1,19 +1,14 @@
-import React, { useState } from 'react';
+import type React from 'react';
 import { PageId, CONTACT } from '../data/content';
 import { BRAND_ASSETS } from '../data/images';
 import {
-  User,
-  Mail,
-  ArrowRight,
   ArrowUp,
-  CheckCircle2,
   Instagram,
   Linkedin,
   Youtube,
-  AlertCircle,
-  Loader2,
 } from 'lucide-react';
 import { TikTokIcon } from './SocialIcons';
+import { ScrollReveal } from './ScrollMotion';
 
 interface FooterProps {
   onNavigate: (page: PageId) => void;
@@ -22,15 +17,6 @@ interface FooterProps {
 
 export default function Footer({ onNavigate, currentPage = 'home' }: FooterProps) {
   const isHome = currentPage === 'home';
-
-  // Lead capture form state
-  const [nombre, setNombre] = useState('');
-  const [apellido, setApellido] = useState('');
-  const [email, setEmail] = useState('');
-  const [privacyConsent, setPrivacyConsent] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSuccess, setIsSuccess] = useState(false);
-  const [errorMessage, setErrorMessage] = useState('');
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -60,48 +46,6 @@ export default function Footer({ onNavigate, currentPage = 'home' }: FooterProps
     }, 150);
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setErrorMessage('');
-
-    if (!nombre.trim()) {
-      setErrorMessage('Por favor, ingresa tu nombre.');
-      return;
-    }
-    if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      setErrorMessage('Por favor, ingresa un correo electrónico válido.');
-      return;
-    }
-    if (!privacyConsent) {
-      setErrorMessage('Es necesario aceptar la política de privacidad para recibir tu Mapa.');
-      return;
-    }
-
-    setIsSubmitting(true);
-    try {
-      const formData = new FormData();
-      formData.append('nombre', nombre.trim());
-      formData.append('apellido', apellido.trim());
-      formData.append('email', email.trim());
-      formData.append('_subject', 'RAÍZ | Nueva solicitud de Mapa RAÍZ desde formulario de Inicio');
-      formData.append('_template', 'table');
-      formData.append('_captcha', 'false');
-
-      await fetch('https://formsubmit.co/ajax/raizanatolia@gmail.com', {
-        method: 'POST',
-        body: formData,
-        headers: { Accept: 'application/json' },
-      });
-
-      setIsSuccess(true);
-    } catch {
-      // Gracefully continue so user can still access the map
-      setIsSuccess(true);
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
   return (
     <footer className="bg-[#242A1A] text-[#F5EFEB] pt-14 sm:pt-16 pb-10 border-t border-[#363D28] relative overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -112,7 +56,7 @@ export default function Footer({ onNavigate, currentPage = 'home' }: FooterProps
           {/* ======================================================== */}
           {/* LEFT COLUMN: BRANDING, LINKS & SOCIALS                   */}
           {/* ======================================================== */}
-          <div className="lg:col-span-5 flex flex-col justify-between h-full">
+          <ScrollReveal distance={18} className="lg:col-span-5 flex flex-col justify-between h-full">
             <div>
               {/* Cloudinary Official Horizontal Logo */}
               <a
@@ -236,12 +180,12 @@ export default function Footer({ onNavigate, currentPage = 'home' }: FooterProps
                 <Youtube className="w-4 h-4" />
               </a>
             </div>
-          </div>
+          </ScrollReveal>
 
           {/* ======================================================== */}
           {/* RIGHT COLUMN: LEAD FORM (HOME) OR COMPACT CTA (SUBPAGES) */}
           {/* ======================================================== */}
-          <div className="lg:col-span-7 lg:pl-10 lg:border-l lg:border-[#F5EFEB]/15 flex flex-col justify-center">
+          <ScrollReveal delay={0.1} distance={18} className="lg:col-span-7 lg:pl-10 lg:border-l lg:border-[#F5EFEB]/15 flex flex-col justify-center">
             
             {/* VARIANT 1: FULL LEAD FORM (AS IN TOP MOCKUP) */}
             {isHome ? (
@@ -280,148 +224,48 @@ export default function Footer({ onNavigate, currentPage = 'home' }: FooterProps
                   Descubre desde dónde estás tomando tus decisiones y conoce tus principales recursos para seguir avanzando.
                 </p>
 
-                {/* Form or Success State */}
-                {!isSuccess ? (
-                  <form onSubmit={handleSubmit} className="space-y-3.5 max-w-xl">
-                    {/* Row 1: Nombre y Apellido */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                      <div className="relative">
-                        <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-5 sm:h-5 text-[#222918]/45 pointer-events-none" />
-                        <input
-                          type="text"
-                          required
-                          value={nombre}
-                          onChange={(e) => setNombre(e.target.value)}
-                          placeholder="Nombre"
-                          className="w-full bg-white text-[#222918] placeholder:text-[#222918]/50 pl-11 pr-4 py-3 sm:py-3.5 rounded-xl font-sans text-sm focus:outline-none focus:ring-2 focus:ring-[#D4DF86] transition-all shadow-xs"
-                        />
-                      </div>
+                {/* Direct CTA to Mapa RAÍZ Zite platform + Info subpage link */}
+                <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-6 pt-2">
+                  <a
+                    href={CONTACT.mapUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-2 px-8 py-3.5 sm:py-4 rounded-full text-xs sm:text-sm font-sans font-bold tracking-wider uppercase bg-[#E5EDAC] hover:bg-[#D6E095] text-[#222918] transition-all duration-200 shadow-md hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E5EDAC] cursor-pointer"
+                  >
+                    <span>QUIERO MI MAPA RAÍZ</span>
+                    <span aria-hidden="true">→</span>
+                  </a>
 
-                      <div className="relative">
-                        <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-5 sm:h-5 text-[#222918]/45 pointer-events-none" />
-                        <input
-                          type="text"
-                          value={apellido}
-                          onChange={(e) => setApellido(e.target.value)}
-                          placeholder="Apellido"
-                          className="w-full bg-white text-[#222918] placeholder:text-[#222918]/50 pl-11 pr-4 py-3 sm:py-3.5 rounded-xl font-sans text-sm focus:outline-none focus:ring-2 focus:ring-[#D4DF86] transition-all shadow-xs"
-                        />
-                      </div>
-                    </div>
-
-                    {/* Row 2: Correo electrónico */}
-                    <div className="relative">
-                      <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-5 sm:h-5 text-[#222918]/45 pointer-events-none" />
-                      <input
-                        type="email"
-                        required
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        placeholder="Correo electrónico"
-                        className="w-full bg-white text-[#222918] placeholder:text-[#222918]/50 pl-11 pr-4 py-3 sm:py-3.5 rounded-xl font-sans text-sm focus:outline-none focus:ring-2 focus:ring-[#D4DF86] transition-all shadow-xs"
-                      />
-                    </div>
-
-                    {/* Consent Checkbox: Ley 29733 */}
-                    <div className="flex items-start gap-2 pt-1">
-                      <input
-                        type="checkbox"
-                        id="footer-privacy-consent"
-                        checked={privacyConsent}
-                        onChange={(e) => setPrivacyConsent(e.target.checked)}
-                        className="mt-1 w-4 h-4 rounded border-[#F5EFEB]/30 text-[#D4DF86] focus:ring-[#D4DF86] accent-[#D4DF86] cursor-pointer"
-                      />
-                      <label htmlFor="footer-privacy-consent" className="text-xs text-[#F5EFEB]/70 cursor-pointer select-none">
-                        Acepto la{' '}
-                        <a
-                          href="/politica-de-privacidad/"
-                          onClick={(e) => handleLink('/politica-de-privacidad/', e)}
-                          className="underline underline-offset-2 hover:text-white"
-                        >
-                          política de privacidad
-                        </a>{' '}
-                        para recibir el acceso a mi Mapa RAÍZ.
-                      </label>
-                    </div>
-
-                    {/* Error message */}
-                    {errorMessage && (
-                      <div className="flex items-center gap-2 text-xs text-amber-300 font-medium py-1">
-                        <AlertCircle className="w-4 h-4 shrink-0" />
-                        <span>{errorMessage}</span>
-                      </div>
-                    )}
-
-                    {/* Action Row: Pill Submit Button + Divider + Leaf Icon & Microcopy */}
-                    <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-6 pt-3">
-                      <button
-                        type="submit"
-                        disabled={isSubmitting}
-                        className="inline-flex items-center justify-center gap-2 px-8 py-3.5 sm:py-4 rounded-full text-xs sm:text-sm font-sans font-bold tracking-wider uppercase bg-[#E5EDAC] hover:bg-[#D6E095] text-[#222918] transition-all duration-200 shadow-md hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E5EDAC] cursor-pointer disabled:opacity-70"
-                      >
-                        {isSubmitting ? (
-                          <>
-                            <Loader2 className="w-4 h-4 animate-spin" />
-                            <span>ENVIANDO...</span>
-                          </>
-                        ) : (
-                          <>
-                            <span>QUIERO MI MAPA RAÍZ</span>
-                            <span aria-hidden="true">→</span>
-                          </>
-                        )}
-                      </button>
-
-                      {/* Divider & Leaf Microcopy */}
-                      <div className="flex items-center gap-3 text-xs font-sans text-[#F5EFEB]/75">
-                        <span className="text-[#F5EFEB]/30 font-light hidden sm:inline select-none" aria-hidden="true">
-                          |
-                        </span>
-                        {/* Botanical Leaf SVG */}
-                        <svg
-                          className="w-6 h-6 text-[#A2BD54] shrink-0"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          aria-hidden="true"
-                        >
-                          <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 3.5 1 9.2A7 7 0 0 1 11 20z" />
-                          <path d="m2 21 7-7" />
-                        </svg>
-                        <span className="max-w-[210px] leading-snug">
-                          Una herramienta gratuita para tu autoconocimiento.
-                        </span>
-                      </div>
-                    </div>
-                  </form>
-                ) : (
-                  /* Success Confirmation Block */
-                  <div className="p-6 rounded-2xl bg-[#F5EFEB]/10 border border-[#D4DF86]/30 max-w-xl">
-                    <div className="flex items-center gap-3 text-[#D4DF86] mb-3">
-                      <CheckCircle2 className="w-6 h-6" />
-                      <h4 className="font-sans font-bold text-base sm:text-lg text-white">
-                        ¡Listo, {nombre}! Tu solicitud ha sido registrada.
-                      </h4>
-                    </div>
-                    <p className="text-sm font-sans text-[#F5EFEB]/85 leading-relaxed mb-5">
-                      Hemos enviado las instrucciones a <strong className="text-white">{email}</strong>. Puedes comenzar a explorar tu Mapa RAÍZ inmediatamente.
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        onNavigate('mapa-raiz');
-                        window.scrollTo({ top: 0, behavior: 'smooth' });
-                      }}
-                      className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-xs sm:text-sm font-bold uppercase bg-[#E5EDAC] text-[#222918] hover:bg-[#D6E095] transition-all cursor-pointer"
+                  {/* Divider & Leaf Microcopy */}
+                  <div className="flex items-center gap-3 text-xs font-sans text-[#F5EFEB]/75">
+                    <span className="text-[#F5EFEB]/30 font-light hidden sm:inline select-none" aria-hidden="true">
+                      |
+                    </span>
+                    <svg
+                      className="w-6 h-6 text-[#A2BD54] shrink-0"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
                     >
-                      <span>Abrir mi Mapa RAÍZ ahora</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </button>
+                      <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 3.5 1 9.2A7 7 0 0 1 11 20z" />
+                      <path d="m2 21 7-7" />
+                    </svg>
+                    <span className="max-w-[230px] leading-snug">
+                      Herramienta gratuita de acceso inmediato.{' '}
+                      <a
+                        href="/mapa-raiz/"
+                        onClick={(e) => handleLink('/mapa-raiz/', e)}
+                        className="underline underline-offset-2 text-[#D4DF86] hover:text-white"
+                      >
+                        Conocer los 5 recursos
+                      </a>
+                    </span>
                   </div>
-                )}
+                </div>
               </div>
             ) : (
               /* VARIANT 2: COMPACT CARD FOR SUBPAGES (AS IN BOTTOM MOCKUP) */
@@ -460,7 +304,7 @@ export default function Footer({ onNavigate, currentPage = 'home' }: FooterProps
               </div>
             )}
 
-          </div>
+          </ScrollReveal>
 
         </div>
 

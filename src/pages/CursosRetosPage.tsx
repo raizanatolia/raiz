@@ -1,7 +1,16 @@
 import { useState, useMemo } from 'react';
+import { motion } from 'motion/react';
 import { PageId } from '../data/content';
 import { BRAND_ASSETS } from '../data/images';
 import { Play, X, Search, Sparkles, ExternalLink, Sprout, ArrowUpRight, Youtube, CheckCircle2 } from 'lucide-react';
+import {
+  ScrollReveal,
+  ScrollStaggerGroup,
+  ScrollStaggerItem,
+  ScrollParallax,
+  BOTANICAL_EASE,
+  DEFAULT_VIEWPORT,
+} from '../components/ScrollMotion';
 
 interface CursosRetosPageProps {
   onNavigate: (page: PageId) => void;
@@ -175,18 +184,20 @@ export default function CursosRetosPage({ onNavigate }: CursosRetosPageProps) {
       {/* ------------------------------------------------------------- */}
       <section className="max-w-6xl mx-auto px-5 sm:px-8 mb-12 md:mb-16">
         <div className="relative rounded-[32px] overflow-hidden min-h-[460px] sm:min-h-[520px] md:min-h-[560px] flex items-center shadow-lg border border-[#222918]/15 bg-[#FAF7F2]">
-          {/* Foto como background cubriendo el hero */}
-          <div
-            className="absolute inset-0 bg-cover bg-right md:bg-center transition-transform duration-1000"
-            style={{ backgroundImage: `url(${BRAND_ASSETS.heroCursosBackground})` }}
-          />
+          {/* Foto como background cubriendo el hero con profundidad sutil */}
+          <ScrollParallax offset={20} scaleRange={[1.04, 1.1]} className="absolute inset-0">
+            <div
+              className="w-full h-full bg-cover bg-right md:bg-center"
+              style={{ backgroundImage: `url(${BRAND_ASSETS.heroCursosBackground})` }}
+            />
+          </ScrollParallax>
 
           {/* Degradado marfil premium superpuesto para máxima legibilidad del texto en el lado izquierdo */}
           <div className="absolute inset-0 bg-gradient-to-r from-[#FAF5EE] via-[#FAF5EE]/95 via-50% to-[#FAF5EE]/30 md:to-transparent" />
           <div className="absolute inset-0 bg-gradient-to-t from-[#FAF5EE]/80 via-transparent to-transparent md:hidden" />
 
           {/* Contenido principal en el lado izquierdo */}
-          <div className="relative z-10 p-6 sm:p-10 md:p-14 lg:p-16 max-w-2xl text-left space-y-5">
+          <ScrollReveal immediate delay={0.05} distance={20} className="relative z-10 p-6 sm:p-10 md:p-14 lg:p-16 max-w-2xl text-left space-y-5">
             {/* Badge */}
             <div className="inline-block bg-[#D3E07C] text-[#222918] text-xs font-black px-4 py-1.5 rounded-full uppercase tracking-wider shadow-2xs">
               APRENDE A TU RITMO
@@ -219,7 +230,7 @@ export default function CursosRetosPage({ onNavigate }: CursosRetosPageProps) {
                 <span aria-hidden="true">↓</span>
               </a>
             </div>
-          </div>
+          </ScrollReveal>
         </div>
       </section>
 
@@ -228,7 +239,7 @@ export default function CursosRetosPage({ onNavigate }: CursosRetosPageProps) {
       {/* ------------------------------------------------------------- */}
       <section className="max-w-6xl mx-auto px-5 sm:px-8 mb-16 md:mb-20 space-y-8">
         {/* Titulo con chispas */}
-        <div className="text-center space-y-2">
+        <ScrollReveal distance={20} className="text-center space-y-2">
           <div className="relative inline-flex items-center justify-center">
             <h2 className="text-2xl sm:text-4xl font-black uppercase text-[#222918] tracking-tight">
               Empieza por aquí
@@ -237,12 +248,12 @@ export default function CursosRetosPage({ onNavigate }: CursosRetosPageProps) {
               ///
             </div>
           </div>
-        </div>
+        </ScrollReveal>
 
         {/* Grid de 3 Tarjetas */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
+        <ScrollStaggerGroup staggerDelay={0.1} className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
           {/* Card 1: MINI CURSO EN YOUTUBE */}
-          <div className="bg-[#FAF5EE] rounded-3xl p-6 sm:p-8 border border-[#363D28]/12 shadow-xs hover:border-[#363D28]/30 transition-all flex flex-col justify-between space-y-6">
+          <ScrollStaggerItem className="bg-[#FAF5EE] rounded-3xl p-6 sm:p-8 border border-[#363D28]/12 shadow-xs hover:border-[#363D28]/30 transition-all flex flex-col justify-between space-y-6">
             <div className="space-y-4">
               <div className="rounded-2xl overflow-hidden aspect-video bg-[#363D28] relative group cursor-pointer" onClick={() => handleFilterCategory('disciplina')}>
                 <img
@@ -281,10 +292,10 @@ export default function CursosRetosPage({ onNavigate }: CursosRetosPageProps) {
                 <ArrowUpRight className="w-4 h-4" />
               </button>
             </div>
-          </div>
+          </ScrollStaggerItem>
 
           {/* Card 2: VIDEOS GRATUITOS */}
-          <div className="bg-[#FAF5EE] rounded-3xl p-6 sm:p-8 border border-[#363D28]/12 shadow-xs hover:border-[#363D28]/30 transition-all flex flex-col justify-between space-y-6">
+          <ScrollStaggerItem className="bg-[#FAF5EE] rounded-3xl p-6 sm:p-8 border border-[#363D28]/12 shadow-xs hover:border-[#363D28]/30 transition-all flex flex-col justify-between space-y-6">
             <div className="space-y-4">
               <div className="rounded-2xl overflow-hidden aspect-video bg-[#363D28] relative group cursor-pointer" onClick={() => handleFilterCategory('herramientas')}>
                 <img
@@ -323,10 +334,10 @@ export default function CursosRetosPage({ onNavigate }: CursosRetosPageProps) {
                 <ArrowUpRight className="w-4 h-4" />
               </button>
             </div>
-          </div>
+          </ScrollStaggerItem>
 
           {/* Card 3: RETO GRATUITO · 6 DÍAS */}
-          <div className="bg-[#FAF5EE] rounded-3xl p-6 sm:p-8 border border-[#363D28]/12 shadow-xs hover:border-[#363D28]/30 transition-all flex flex-col justify-between space-y-6">
+          <ScrollStaggerItem className="bg-[#FAF5EE] rounded-3xl p-6 sm:p-8 border border-[#363D28]/12 shadow-xs hover:border-[#363D28]/30 transition-all flex flex-col justify-between space-y-6">
             <div className="space-y-4">
               <div className="rounded-2xl overflow-hidden aspect-video bg-[#363D28] relative group cursor-pointer" onClick={() => handleFilterCategory('reto')}>
                 <img
@@ -365,15 +376,15 @@ export default function CursosRetosPage({ onNavigate }: CursosRetosPageProps) {
                 <ArrowUpRight className="w-4 h-4" />
               </button>
             </div>
-          </div>
-        </div>
+          </ScrollStaggerItem>
+        </ScrollStaggerGroup>
       </section>
 
       {/* ------------------------------------------------------------- */}
       {/* BANNER INTERMEDIO VERDE OLIVA */}
       {/* ------------------------------------------------------------- */}
       <section className="bg-[#5A6836] text-[#FAF7F2] py-8 sm:py-10 px-5 sm:px-8">
-        <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+        <ScrollReveal distance={18} className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="flex items-center gap-4 text-left">
             <div className="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center shrink-0">
               <Sprout className="w-7 h-7 text-[#D3E07C]" />
@@ -399,14 +410,14 @@ export default function CursosRetosPage({ onNavigate }: CursosRetosPageProps) {
               ///
             </div>
           </div>
-        </div>
+        </ScrollReveal>
       </section>
 
       {/* ------------------------------------------------------------- */}
       {/* GALERÍA COMPLETA DE VIDEOS EN YOUTUBE */}
       {/* ------------------------------------------------------------- */}
       <section id="galeria-youtube" className="max-w-6xl mx-auto px-5 sm:px-8 py-16 md:py-24 space-y-10">
-        <div className="text-center space-y-3 max-w-2xl mx-auto">
+        <ScrollReveal distance={20} className="text-center space-y-3 max-w-2xl mx-auto">
           <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#5A6836]">
             CANAL OFICIAL ANATOLIA ZAPATA
           </span>
@@ -416,7 +427,7 @@ export default function CursosRetosPage({ onNavigate }: CursosRetosPageProps) {
           <p className="text-sm sm:text-base text-[#363D28]/85 font-normal">
             Haz clic en cualquier video para reproducirlo directamente sin salir de la página.
           </p>
-        </div>
+        </ScrollReveal>
 
         {/* Filtros y Buscador */}
         <div className="space-y-4">
@@ -508,9 +519,17 @@ export default function CursosRetosPage({ onNavigate }: CursosRetosPageProps) {
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-            {filteredVideos.map((video) => (
-              <div
+            {filteredVideos.map((video, idx) => (
+              <motion.div
                 key={video.id}
+                initial={{ opacity: 0, y: 18 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={DEFAULT_VIEWPORT}
+                transition={{
+                  duration: 0.5,
+                  delay: Math.min((idx % 3) * 0.08, 0.24),
+                  ease: BOTANICAL_EASE,
+                }}
                 onClick={() => setSelectedVideo(video)}
                 className="group bg-[#FAF5EE] rounded-3xl overflow-hidden border border-[#363D28]/12 shadow-xs hover:shadow-md hover:border-[#363D28]/30 transition-all cursor-pointer flex flex-col justify-between"
               >
@@ -563,7 +582,7 @@ export default function CursosRetosPage({ onNavigate }: CursosRetosPageProps) {
                     <Play className="w-3 h-3 fill-current" />
                   </span>
                 </div>
-              </div>
+              </motion.div>
             ))}
           </div>
         )}

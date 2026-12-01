@@ -1,7 +1,20 @@
 import { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { PageId } from '../data/content';
 import { BRAND_ASSETS } from '../data/images';
-import { Mail, MapPin, Laptop, BookOpen, Gift, Play, X, CheckCircle2, ChevronRight, HelpCircle, Target, Calendar, Sparkles, Compass, ExternalLink } from 'lucide-react';
+import {
+  submitToFormSubmit,
+  buildMailtoFallbackUrl,
+  buildWhatsAppFallbackUrl,
+  FORMSUBMIT_CONFIG,
+} from '../config/forms';
+import { Mail, MapPin, Laptop, BookOpen, Gift, Play, X, CheckCircle2, ChevronRight, HelpCircle, Target, Calendar, Sparkles, Compass, ExternalLink, AlertCircle, MessageCircle } from 'lucide-react';
+import {
+  ScrollReveal,
+  ScrollStaggerGroup,
+  ScrollStaggerItem,
+  ScrollParallax,
+  ScrollLineDraw,
+} from '../components/ScrollMotion';
 
 interface ViajeRaizPageProps {
   onNavigate: (page: PageId) => void;
@@ -64,6 +77,8 @@ export default function ViajeRaizPage({ onNavigate }: ViajeRaizPageProps) {
   const [thumbQuality, setThumbQuality] = useState<'maxresdefault' | 'hqdefault'>('maxresdefault');
   const [formSubmitted, setFormSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [formError, setFormError] = useState('');
+  const [lastSubmissionLines, setLastSubmissionLines] = useState<Array<[string, string]>>([]);
   const videoTriggerRef = useRef<HTMLButtonElement>(null);
   const videoCloseButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -185,24 +200,41 @@ export default function ViajeRaizPage({ onNavigate }: ViajeRaizPageProps) {
 
   const whatsAppCheckoutUrl = `https://wa.me/51940497864?text=${encodeURIComponent(currentPlan.whatsAppMessage)}`;
 
-  const handleFormSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleFormSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setFormError('');
     setIsSubmitting(true);
-    const formData = new FormData(e.currentTarget);
 
-    fetch('https://formsubmit.co/ajax/raizanatolia@gmail.com', {
-      method: 'POST',
-      body: formData,
-    })
-      .then((res) => res.json())
-      .then(() => {
-        setIsSubmitting(false);
-        setFormSubmitted(true);
-      })
-      .catch(() => {
-        setIsSubmitting(false);
-        setFormSubmitted(true);
-      });
+    const formData = new FormData(e.currentTarget);
+    const nombreVal = String(formData.get('nombre') || '').trim();
+    const emailVal = String(formData.get('email') || '').trim();
+    const mensajeVal = String(formData.get('mensaje') || '').trim();
+
+    setLastSubmissionLines([
+      ['Nombre', nombreVal],
+      ['Correo', emailVal],
+      ['Origen', 'Viaje RAÍZ'],
+      ['Mensaje', mensajeVal],
+    ]);
+
+    const result = await submitToFormSubmit({
+      _subject: 'Nueva consulta de Viaje RAÍZ desde la web',
+      _template: FORMSUBMIT_CONFIG.template,
+      _captcha: FORMSUBMIT_CONFIG.captcha,
+      origen: 'Viaje RAÍZ Sublanding Page',
+      Nombre: nombreVal,
+      email: emailVal,
+      Mensaje: mensajeVal,
+    });
+
+    setIsSubmitting(false);
+    if (result.ok) {
+      setFormSubmitted(true);
+    } else {
+      setFormError(
+        `${result.message || 'No se pudo enviar automáticamente.'} Usa cualquiera de estas opciones directas para enviar tu consulta de inmediato:`
+      );
+    }
   };
 
   const handleCtaClick = () => {
@@ -220,7 +252,7 @@ export default function ViajeRaizPage({ onNavigate }: ViajeRaizPageProps) {
       <section className="relative pt-28 pb-8 md:pt-36 md:pb-0 px-5 sm:px-8 max-w-7xl mx-auto overflow-hidden">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-8 items-end">
           {/* Columna Izquierda: Textos y titulares */}
-          <div className="md:col-span-6 lg:col-span-6 space-y-5 text-left pb-4 md:pb-12">
+          <ScrollReveal immediate delay={0.04} distance={20} className="md:col-span-6 lg:col-span-6 space-y-5 text-left pb-4 md:pb-12">
             {/* Eyebrow */}
             <div className="inline-block">
               <span className="text-xs sm:text-sm font-sans font-semibold tracking-[0.2em] uppercase text-[#363D28] block mb-1">
@@ -252,18 +284,18 @@ export default function ViajeRaizPage({ onNavigate }: ViajeRaizPageProps) {
             <div className="inline-block bg-[#D3E07C] text-[#222918] font-bold text-base sm:text-lg p-4 sm:p-5 rounded-2xl shadow-2xs leading-snug max-w-xl">
               Pero nadie te dijo que la adultez venía con cero manual, ¿verdad?
             </div>
-          </div>
+          </ScrollReveal>
 
           {/* Columna Derecha: Foto de Anatolia Zapata integrada en gran tamaño */}
-          <div className="md:col-span-6 lg:col-span-6 flex justify-center md:justify-end items-end self-end">
-            <div className="relative w-full max-w-lg sm:max-w-xl md:max-w-none flex justify-center md:justify-end">
+          <ScrollReveal immediate variant="scale" delay={0.14} duration={0.75} className="md:col-span-6 lg:col-span-6 flex justify-center md:justify-end items-end self-end">
+            <ScrollParallax offset={16} className="relative w-full max-w-lg sm:max-w-xl md:max-w-none flex justify-center md:justify-end">
               <img
                 src={BRAND_ASSETS.heroViajeRaizImage}
                 alt="Anatolia Zapata · Creadora del Método RAÍZ"
                 className="w-full max-h-[520px] sm:max-h-[600px] lg:max-h-[660px] object-contain object-bottom select-none drop-shadow-sm scale-100 sm:scale-105 md:scale-110 lg:scale-115 origin-bottom"
               />
-            </div>
-          </div>
+            </ScrollParallax>
+          </ScrollReveal>
         </div>
       </section>
 
@@ -273,7 +305,7 @@ export default function ViajeRaizPage({ onNavigate }: ViajeRaizPageProps) {
       <section className="py-14 md:py-20 px-5 sm:px-8 bg-[#FAF7F2] border-t border-[#363D28]/10">
         <div className="max-w-4xl mx-auto text-center space-y-8">
           {/* Header del Video con Badge \ VIDEO / y chispas */}
-          <div className="space-y-3">
+          <ScrollReveal distance={20} className="space-y-3">
             {/* Pill de \ VIDEO / */}
             <div className="inline-flex items-center gap-2">
               <span className="font-mono text-base font-bold text-[#222918] select-none -rotate-12">\</span>
@@ -293,10 +325,10 @@ export default function ViajeRaizPage({ onNavigate }: ViajeRaizPageProps) {
                 </span>
               </span>
             </h2>
-          </div>
+          </ScrollReveal>
 
           {/* Card de Video vertical 9:16 centrado con portada real de YouTube */}
-          <div className="relative max-w-[300px] sm:max-w-[340px] md:max-w-[360px] mx-auto my-4">
+          <ScrollReveal variant="scale" delay={0.08} className="relative max-w-[300px] sm:max-w-[340px] md:max-w-[360px] mx-auto my-4">
             <button
               ref={videoTriggerRef}
               type="button"
@@ -332,10 +364,10 @@ export default function ViajeRaizPage({ onNavigate }: ViajeRaizPageProps) {
             <div className="hidden sm:block absolute -right-8 bottom-10 text-[#222918] text-xl font-mono tracking-tighter select-none font-black opacity-80">
               //
             </div>
-          </div>
+          </ScrollReveal>
 
           {/* Manifiesto y Reflexión */}
-          <div className="pt-2 max-w-2xl mx-auto space-y-4">
+          <ScrollReveal delay={0.1} distance={20} className="pt-2 max-w-2xl mx-auto space-y-4">
             {/* Destacado Verde Lima */}
             <div className="bg-[#D3E07C] text-[#222918] font-bold text-base sm:text-lg md:text-xl py-3 px-6 rounded-2xl md:rounded-full inline-block text-center shadow-2xs leading-snug">
               Creo que desarrollarte y cuidar a quienes amas no deberían ser caminos opuestos.
@@ -352,7 +384,7 @@ export default function ViajeRaizPage({ onNavigate }: ViajeRaizPageProps) {
                 <span className="text-[#222918] font-mono font-bold text-sm select-none">//</span>
               </div>
             </div>
-          </div>
+          </ScrollReveal>
         </div>
       </section>
 
@@ -362,7 +394,7 @@ export default function ViajeRaizPage({ onNavigate }: ViajeRaizPageProps) {
       <section className="py-16 md:py-24 px-5 sm:px-8 max-w-6xl mx-auto border-t border-[#363D28]/10">
         <div className="text-center space-y-12">
           {/* Header de la sección con chispas */}
-          <div className="relative inline-block text-center">
+          <ScrollReveal distance={20} className="relative inline-block text-center">
             {/* ¿QUE PASA EN con chispas a la derecha */}
             <div className="relative inline-flex items-center justify-center">
               <h2 className="text-3xl sm:text-4xl md:text-5xl font-black uppercase text-[#222918] tracking-tight">
@@ -382,14 +414,17 @@ export default function ViajeRaizPage({ onNavigate }: ViajeRaizPageProps) {
                 </span>
               </div>
               {/* Línea curva sutil de brocha debajo */}
-              <div className="w-4/5 mx-auto h-[3px] bg-[#D3E07C] rounded-full mt-1.5 opacity-90" />
+              <ScrollLineDraw className="w-4/5 mx-auto h-[3px] bg-[#D3E07C] rounded-full mt-1.5 opacity-90" delay={0.2} />
             </div>
-          </div>
+          </ScrollReveal>
 
           {/* 3 Columnas continuas con divisores verticales (sin tarjetas cerradas) */}
-          <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#363D28]/15 pt-4 max-w-5xl mx-auto items-stretch">
+          <ScrollStaggerGroup
+            staggerDelay={0.12}
+            className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#363D28]/15 pt-4 max-w-5xl mx-auto items-stretch"
+          >
             {/* Columna 1: 12 SESIONES ONLINE */}
-            <div className="flex flex-col items-center justify-between text-center px-4 sm:px-6 md:px-8 py-8 md:py-2 space-y-6">
+            <ScrollStaggerItem className="flex flex-col items-center justify-between text-center px-4 sm:px-6 md:px-8 py-8 md:py-2 space-y-6">
               <div className="space-y-5 flex flex-col items-center w-full">
                 {/* Icono circular con chispas a la izquierda */}
                 <div className="relative">
@@ -434,10 +469,10 @@ export default function ViajeRaizPage({ onNavigate }: ViajeRaizPageProps) {
                 </span>
                 <span className="leading-snug">Si estás en Lima: 1 sesión de inicio y cierre presencial (Surco o Miraflores).</span>
               </div>
-            </div>
+            </ScrollStaggerItem>
 
             {/* Columna 2: TU BITÁCORA. TU HISTORIA. */}
-            <div className="flex flex-col items-center justify-between text-center px-4 sm:px-6 md:px-8 py-8 md:py-2 space-y-6">
+            <ScrollStaggerItem className="flex flex-col items-center justify-between text-center px-4 sm:px-6 md:px-8 py-8 md:py-2 space-y-6">
               <div className="space-y-5 flex flex-col items-center w-full">
                 {/* Icono circular */}
                 <div className="w-20 h-20 sm:w-22 sm:h-22 rounded-full bg-[#D3E07C] flex items-center justify-center shadow-xs">
@@ -496,10 +531,10 @@ export default function ViajeRaizPage({ onNavigate }: ViajeRaizPageProps) {
               <div className="w-full max-w-xs bg-[#F5EEE4] text-[#363D28] text-xs font-medium py-2.5 px-4 rounded-full text-center shadow-xs border border-[#363D28]/10 leading-snug">
                 Perú: versión física.<br className="hidden sm:inline" /> Fuera de Perú: versión virtual.
               </div>
-            </div>
+            </ScrollStaggerItem>
 
             {/* Columna 3: TU KIT DE BIENVENIDA. */}
-            <div className="flex flex-col items-center justify-between text-center px-4 sm:px-6 md:px-8 py-8 md:py-2 space-y-6">
+            <ScrollStaggerItem className="flex flex-col items-center justify-between text-center px-4 sm:px-6 md:px-8 py-8 md:py-2 space-y-6">
               <div className="space-y-5 flex flex-col items-center w-full">
                 {/* Icono circular */}
                 <div className="w-20 h-20 sm:w-22 sm:h-22 rounded-full bg-[#D3E07C] flex items-center justify-center shadow-xs">
@@ -540,11 +575,11 @@ export default function ViajeRaizPage({ onNavigate }: ViajeRaizPageProps) {
                 </span>
                 <span>Solo en Perú.</span>
               </div>
-            </div>
-          </div>
+            </ScrollStaggerItem>
+          </ScrollStaggerGroup>
 
           {/* Botón CTA inferior con Chispas */}
-          <div className="relative inline-block pt-6">
+          <ScrollReveal delay={0.12} className="relative inline-block pt-6">
             <button
               type="button"
               onClick={handleCtaClick}
@@ -557,7 +592,7 @@ export default function ViajeRaizPage({ onNavigate }: ViajeRaizPageProps) {
             <div className="hidden sm:block absolute -top-4 -right-9 text-[#222918] font-mono text-lg sm:text-xl tracking-tighter opacity-80 select-none font-bold">
               ///
             </div>
-          </div>
+          </ScrollReveal>
         </div>
       </section>
 
@@ -566,7 +601,7 @@ export default function ViajeRaizPage({ onNavigate }: ViajeRaizPageProps) {
       {/* ------------------------------------------------------------- */}
       <section id="opciones-inversion" className="py-16 md:py-24 px-5 sm:px-8 max-w-6xl mx-auto scroll-mt-12">
         {/* Encabezado Principal fiel a Referencia */}
-        <div className="text-center max-w-2xl mx-auto space-y-4 mb-12 sm:mb-16">
+        <ScrollReveal distance={20} className="text-center max-w-2xl mx-auto space-y-4 mb-12 sm:mb-16">
           <div className="inline-block bg-[#EAE4D7] text-[#363D28] text-xs font-bold uppercase tracking-[0.18em] px-4 py-1.5 rounded-full shadow-2xs">
             Arma tu experiencia
           </div>
@@ -616,12 +651,12 @@ export default function ViajeRaizPage({ onNavigate }: ViajeRaizPageProps) {
               Viaje Continuidad (US$1,600)
             </button>
           </div>
-        </div>
+        </ScrollReveal>
 
         {/* Layout en 2 Columnas fiel a image_3a0f40b8.png adaptado a los 3 servicios */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
           {/* Columna Izquierda: Los 3 Servicios con Switch Interactivo */}
-          <div className="lg:col-span-7 space-y-4">
+          <ScrollReveal distance={22} className="lg:col-span-7 space-y-4">
             <div className="mb-4">
               <h3 className="text-xl sm:text-2xl font-bold text-[#222918] tracking-tight">
                 Servicios del programa
@@ -794,10 +829,11 @@ export default function ViajeRaizPage({ onNavigate }: ViajeRaizPageProps) {
                 </div>
               </div>
             </div>
-          </div>
+          </ScrollReveal>
 
-          {/* Columna Derecha: Tarjeta de Resumen en Tiempo Real */}
+          {/* Columna Derecha: Tarjeta de Resumen en Tiempo Real (sticky sin transform en ancestro) */}
           <div className="lg:col-span-5 lg:sticky lg:top-24">
+            <ScrollReveal delay={0.1} distance={22}>
             <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#222918]/15 shadow-md space-y-6">
               {/* Encabezado del Resumen */}
               <div className="space-y-1.5 border-b border-[#222918]/10 pb-4">
@@ -865,6 +901,7 @@ export default function ViajeRaizPage({ onNavigate }: ViajeRaizPageProps) {
                 </ul>
               </div>
             </div>
+            </ScrollReveal>
           </div>
         </div>
       </section>
@@ -874,6 +911,7 @@ export default function ViajeRaizPage({ onNavigate }: ViajeRaizPageProps) {
       {/* ------------------------------------------------------------- */}
       <section id="contacto-viaje" className="py-16 md:py-24 px-5 sm:px-8 max-w-5xl mx-auto space-y-16">
         {/* Formulario de Consulta Directa */}
+        <ScrollReveal distance={24}>
         <div className="bg-[#222918] text-[#FAF7F2] rounded-3xl p-8 sm:p-12 shadow-xl relative overflow-hidden">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center relative z-10">
             {/* Texto de invitación */}
@@ -905,6 +943,39 @@ export default function ViajeRaizPage({ onNavigate }: ViajeRaizPageProps) {
                 <form onSubmit={handleFormSubmit} className="space-y-4">
                   <input type="hidden" name="_subject" value="Nueva consulta de Viaje RAÍZ desde la web" />
                   <input type="hidden" name="origen" value="Viaje RAÍZ Sublanding Page" />
+
+                  {formError && (
+                    <div
+                      role="alert"
+                      className="p-4 rounded-xl bg-amber-50 border border-amber-300 text-[#222918] text-xs font-sans space-y-2.5"
+                    >
+                      <div className="flex items-start gap-2.5">
+                        <AlertCircle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+                        <div>
+                          <p className="font-bold">El envío automático no respondió a tiempo</p>
+                          <p className="text-[#363D28]/85 mt-0.5 leading-relaxed">{formError}</p>
+                        </div>
+                      </div>
+                      <div className="flex flex-wrap gap-2 pl-6.5">
+                        <a
+                          href={buildWhatsAppFallbackUrl('Hola Anatolia, te escribo sobre Viaje RAÍZ:', lastSubmissionLines)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold uppercase tracking-wider bg-[#363D28] text-[#FAF7F2] hover:bg-[#222719] transition-colors"
+                        >
+                          <MessageCircle className="w-3.5 h-3.5" />
+                          <span>Enviar por WhatsApp</span>
+                        </a>
+                        <a
+                          href={buildMailtoFallbackUrl('Consulta sobre Viaje RAÍZ', lastSubmissionLines)}
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold uppercase tracking-wider border border-[#363D28]/30 text-[#363D28] hover:bg-[#363D28]/10 transition-colors"
+                        >
+                          <Mail className="w-3.5 h-3.5" />
+                          <span>Abrir en mi correo</span>
+                        </a>
+                      </div>
+                    </div>
+                  )}
 
                   <div>
                     <label htmlFor="nombre" className="block text-xs font-bold uppercase tracking-wider text-[#363D28] mb-1">
@@ -967,21 +1038,22 @@ export default function ViajeRaizPage({ onNavigate }: ViajeRaizPageProps) {
             </div>
           </div>
         </div>
+        </ScrollReveal>
 
         {/* FAQs */}
         <div className="space-y-8 pt-6">
-          <div className="text-center space-y-2">
+          <ScrollReveal distance={18} className="text-center space-y-2">
             <h3 className="text-2xl sm:text-3xl font-black uppercase text-[#222918]">
               Preguntas Frecuentes
             </h3>
             <p className="text-sm text-[#363D28]/80">
               Respuestas claras para tomar la decisión con tranquilidad.
             </p>
-          </div>
+          </ScrollReveal>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <ScrollStaggerGroup staggerDelay={0.08} className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {VIAJE_FAQS.map((faq, idx) => (
-              <div
+              <ScrollStaggerItem
                 key={idx}
                 className="bg-[#FAF5EE] p-6 rounded-2xl border border-[#363D28]/12 space-y-2"
               >
@@ -994,9 +1066,9 @@ export default function ViajeRaizPage({ onNavigate }: ViajeRaizPageProps) {
                 <p className="text-sm text-[#363D28]/85 leading-relaxed font-normal pl-7">
                   {faq.answer}
                 </p>
-              </div>
+              </ScrollStaggerItem>
             ))}
-          </div>
+          </ScrollStaggerGroup>
         </div>
       </section>
 

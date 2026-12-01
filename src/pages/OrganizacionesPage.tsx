@@ -1,6 +1,12 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { PageId } from '../data/content';
 import { BRAND_ASSETS } from '../data/images';
+import {
+  submitToFormSubmit,
+  buildMailtoFallbackUrl,
+  buildWhatsAppFallbackUrl,
+  FORMSUBMIT_CONFIG,
+} from '../config/forms';
 import {
   Users,
   Sprout,
@@ -12,7 +18,17 @@ import {
   Zap,
   ArrowRight,
   CheckCircle2,
+  AlertCircle,
+  MessageCircle,
+  Mail,
 } from 'lucide-react';
+import {
+  ScrollReveal,
+  ScrollStaggerGroup,
+  ScrollStaggerItem,
+  ScrollParallax,
+  ScrollLineDraw,
+} from '../components/ScrollMotion';
 
 interface OrganizacionesPageProps {
   onNavigate: (page: PageId) => void;
@@ -72,6 +88,8 @@ function SketchBurst() {
 export default function OrganizacionesPage({ onNavigate: _onNavigate }: OrganizacionesPageProps) {
   const [formSubmitted, setFormSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [formError, setFormError] = useState('');
+  const [lastSubmissionLines, setLastSubmissionLines] = useState<Array<[string, string]>>([]);
 
   const scrollToForm = () => {
     const el = document.getElementById('formulario-organizaciones');
@@ -80,24 +98,46 @@ export default function OrganizacionesPage({ onNavigate: _onNavigate }: Organiza
     }
   };
 
-  const handleFormSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleFormSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setFormError('');
     setIsSubmitting(true);
-    const formData = new FormData(e.currentTarget);
 
-    fetch('https://formsubmit.co/ajax/raizanatolia@gmail.com', {
-      method: 'POST',
-      body: formData,
-    })
-      .then((res) => res.json())
-      .then(() => {
-        setIsSubmitting(false);
-        setFormSubmitted(true);
-      })
-      .catch(() => {
-        setIsSubmitting(false);
-        setFormSubmitted(true);
-      });
+    const formData = new FormData(e.currentTarget);
+    const nombreVal = String(formData.get('nombre') || '').trim();
+    const orgVal = String(formData.get('organizacion') || '').trim();
+    const emailVal = String(formData.get('email') || '').trim();
+    const expVal = String(formData.get('experiencia') || '').trim();
+    const msgVal = String(formData.get('mensaje') || '').trim();
+
+    setLastSubmissionLines([
+      ['Nombre', nombreVal],
+      ['Organización', orgVal],
+      ['Correo', emailVal],
+      ['Experiencia', expVal],
+      ['Mensaje', msgVal],
+    ]);
+
+    const result = await submitToFormSubmit({
+      _subject: 'Nueva solicitud corporativa desde RAÍZ Organizaciones',
+      _template: FORMSUBMIT_CONFIG.template,
+      _captcha: FORMSUBMIT_CONFIG.captcha,
+      origen: 'Landing Organizaciones',
+      Nombre: nombreVal,
+      Organización: orgVal,
+      email: emailVal,
+      Experiencia: expVal,
+      Mensaje: msgVal || 'Sin notas adicionales',
+    });
+
+    setIsSubmitting(false);
+    if (result.ok) {
+      setFormSubmitted(true);
+    } else {
+      setFormError(
+        `${result.message || 'No se pudo enviar automáticamente.'} Usa cualquiera de estas opciones directas para enviarnos tu solicitud:`
+      );
+    }
   };
 
   return (
@@ -109,18 +149,20 @@ export default function OrganizacionesPage({ onNavigate: _onNavigate }: Organiza
         {/*    TODO EL HERO CON DEGRADADO EDITORIAL ELEGANTE              */}
         {/* ============================================================= */}
         <section className="relative rounded-[32px] overflow-hidden min-h-[520px] sm:min-h-[580px] md:min-h-[640px] flex items-center shadow-lg border border-[#222918]/15 bg-[#FAF7F2]">
-          {/* Foto como background cubriendo el 100% del hero */}
-          <div
-            className="absolute inset-0 bg-cover bg-center md:bg-[center_top_18%] transition-transform duration-1000"
-            style={{ backgroundImage: `url(${BRAND_ASSETS.heroOrganizacionesBackground})` }}
-          />
+          {/* Foto como background cubriendo el 100% del hero con profundidad scroll */}
+          <ScrollParallax offset={20} scaleRange={[1.04, 1.1]} className="absolute inset-0">
+            <div
+              className="w-full h-full bg-cover bg-center md:bg-[center_top_18%]"
+              style={{ backgroundImage: `url(${BRAND_ASSETS.heroOrganizacionesBackground})` }}
+            />
+          </ScrollParallax>
 
           {/* Degradado marfil premium superpuesto para máxima legibilidad del texto sin opacar la foto */}
           <div className="absolute inset-0 bg-gradient-to-r from-[#FAF5EE] via-[#FAF5EE]/90 via-55% to-[#FAF5EE]/20 md:to-transparent" />
           <div className="absolute inset-0 bg-gradient-to-t from-[#FAF5EE]/70 via-transparent to-transparent md:hidden" />
 
           {/* Contenido principal en el lado izquierdo con tipografía nítida */}
-          <div className="relative z-10 p-6 sm:p-10 md:p-14 lg:p-16 max-w-2xl text-left space-y-5">
+          <ScrollReveal immediate delay={0.05} distance={20} className="relative z-10 p-6 sm:p-10 md:p-14 lg:p-16 max-w-2xl text-left space-y-5">
             {/* Badge superior */}
             <span className="inline-block bg-[#EAE2D0] text-[#3D4726] text-[11px] font-bold tracking-wider uppercase px-3.5 py-1 rounded-full shadow-2xs">
               PARA ORGANIZACIONES
@@ -151,16 +193,16 @@ export default function OrganizacionesPage({ onNavigate: _onNavigate }: Organiza
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>
-          </div>
+          </ScrollReveal>
         </section>
 
         {/* ============================================================= */}
         {/* 2. TRES PILARES DE IMPACTO                                    */}
         {/* ============================================================= */}
         <section className="px-2">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-0 md:divide-x md:divide-[#222918]/12">
+          <ScrollStaggerGroup staggerDelay={0.1} className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-0 md:divide-x md:divide-[#222918]/12">
             {/* Pilar 1: Liderazgo consciente */}
-            <div className="flex flex-col items-center text-center px-4 space-y-3">
+            <ScrollStaggerItem className="flex flex-col items-center text-center px-4 space-y-3">
               <div className="w-14 h-14 rounded-full bg-[#EAE2D0]/80 flex items-center justify-center text-[#52632C] mb-1">
                 <Users className="w-6 h-6 stroke-[1.75]" />
               </div>
@@ -170,10 +212,10 @@ export default function OrganizacionesPage({ onNavigate: _onNavigate }: Organiza
               <p className="text-xs sm:text-sm text-[#4A533B] font-normal leading-relaxed max-w-xs">
                 Líderes que inspiran, escuchan y movilizan.
               </p>
-            </div>
+            </ScrollStaggerItem>
 
             {/* Pilar 2: Desarrollo de equipos */}
-            <div className="flex flex-col items-center text-center px-4 space-y-3">
+            <ScrollStaggerItem className="flex flex-col items-center text-center px-4 space-y-3">
               <div className="w-14 h-14 rounded-full bg-[#EAE2D0]/80 flex items-center justify-center text-[#52632C] mb-1">
                 <Sprout className="w-6 h-6 stroke-[1.75]" />
               </div>
@@ -183,10 +225,10 @@ export default function OrganizacionesPage({ onNavigate: _onNavigate }: Organiza
               <p className="text-xs sm:text-sm text-[#4A533B] font-normal leading-relaxed max-w-xs">
                 Equipos más conectados, con confianza y foco.
               </p>
-            </div>
+            </ScrollStaggerItem>
 
             {/* Pilar 3: Bienestar y cultura de cuidado */}
-            <div className="flex flex-col items-center text-center px-4 space-y-3">
+            <ScrollStaggerItem className="flex flex-col items-center text-center px-4 space-y-3">
               <div className="w-14 h-14 rounded-full bg-[#EAE2D0]/80 flex items-center justify-center text-[#52632C] mb-1">
                 <Heart className="w-6 h-6 stroke-[1.75]" />
               </div>
@@ -196,15 +238,15 @@ export default function OrganizacionesPage({ onNavigate: _onNavigate }: Organiza
               <p className="text-xs sm:text-sm text-[#4A533B] font-normal leading-relaxed max-w-xs">
                 Entornos laborales más saludables, inclusivos y sostenibles.
               </p>
-            </div>
-          </div>
+            </ScrollStaggerItem>
+          </ScrollStaggerGroup>
         </section>
 
         {/* ============================================================= */}
         {/* 3. FORMATOS Y EXPERIENCIAS                                    */}
         {/* ============================================================= */}
         <section className="bg-[#FAF7F2] rounded-[28px] border border-[#222918]/10 p-8 sm:p-12 md:p-14 shadow-xs text-center space-y-10">
-          <div className="space-y-3 max-w-2xl mx-auto">
+          <ScrollReveal distance={20} className="space-y-3 max-w-2xl mx-auto">
             <span className="inline-block bg-[#EAE2D0] text-[#3D4726] text-[11px] font-bold tracking-wider uppercase px-3.5 py-1 rounded-full">
               FORMATOS Y EXPERIENCIAS
             </span>
@@ -212,12 +254,12 @@ export default function OrganizacionesPage({ onNavigate: _onNavigate }: Organiza
               ¿Cómo podemos trabajar juntos?
               <SketchBurst />
             </h2>
-          </div>
+          </ScrollReveal>
 
           {/* 3 Tarjetas Blancas */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-left">
+          <ScrollStaggerGroup staggerDelay={0.1} className="grid grid-cols-1 md:grid-cols-3 gap-6 text-left">
             {/* Tarjeta 1: Talleres prácticos */}
-            <div className="bg-white rounded-2xl p-7 border border-[#222918]/10 shadow-xs flex flex-col items-start space-y-3.5">
+            <ScrollStaggerItem className="bg-white rounded-2xl p-7 border border-[#222918]/10 shadow-xs flex flex-col items-start space-y-3.5">
               <div className="w-12 h-12 rounded-full bg-[#EAE2D0]/70 flex items-center justify-center text-[#52632C]">
                 <Users className="w-6 h-6 stroke-[1.75]" />
               </div>
@@ -227,10 +269,10 @@ export default function OrganizacionesPage({ onNavigate: _onNavigate }: Organiza
               <p className="text-xs sm:text-sm text-[#4A533B] leading-relaxed">
                 Dinámicas participativas para reflexionar, aplicar herramientas y generar acuerdos.
               </p>
-            </div>
+            </ScrollStaggerItem>
 
             {/* Tarjeta 2: Conferencias */}
-            <div className="bg-white rounded-2xl p-7 border border-[#222918]/10 shadow-xs flex flex-col items-start space-y-3.5">
+            <ScrollStaggerItem className="bg-white rounded-2xl p-7 border border-[#222918]/10 shadow-xs flex flex-col items-start space-y-3.5">
               <div className="w-12 h-12 rounded-full bg-[#EAE2D0]/70 flex items-center justify-center text-[#52632C]">
                 <Mic className="w-6 h-6 stroke-[1.75]" />
               </div>
@@ -240,10 +282,10 @@ export default function OrganizacionesPage({ onNavigate: _onNavigate }: Organiza
               <p className="text-xs sm:text-sm text-[#4A533B] leading-relaxed">
                 Ideas que abren conversaciones sobre liderazgo, bienestar y decisiones conscientes.
               </p>
-            </div>
+            </ScrollStaggerItem>
 
             {/* Tarjeta 3: Programas de acompañamiento */}
-            <div className="bg-white rounded-2xl p-7 border border-[#222918]/10 shadow-xs flex flex-col items-start space-y-3.5">
+            <ScrollStaggerItem className="bg-white rounded-2xl p-7 border border-[#222918]/10 shadow-xs flex flex-col items-start space-y-3.5">
               <div className="w-12 h-12 rounded-full bg-[#EAE2D0]/70 flex items-center justify-center text-[#52632C]">
                 <Layers className="w-6 h-6 stroke-[1.75]" />
               </div>
@@ -253,15 +295,15 @@ export default function OrganizacionesPage({ onNavigate: _onNavigate }: Organiza
               <p className="text-xs sm:text-sm text-[#4A533B] leading-relaxed">
                 Procesos para fortalecer hábitos, comunicación y colaboración en los equipos.
               </p>
-            </div>
-          </div>
+            </ScrollStaggerItem>
+          </ScrollStaggerGroup>
         </section>
 
         {/* ============================================================= */}
         {/* 4. NUESTRA FORMA DE TRABAJAR                                  */}
         {/* ============================================================= */}
         <section className="text-center space-y-10">
-          <div className="space-y-3 max-w-2xl mx-auto">
+          <ScrollReveal distance={20} className="space-y-3 max-w-2xl mx-auto">
             <span className="inline-block bg-[#EAE2D0] text-[#3D4726] text-[11px] font-bold tracking-wider uppercase px-3.5 py-1 rounded-full">
               NUESTRA FORMA DE TRABAJAR
             </span>
@@ -269,16 +311,16 @@ export default function OrganizacionesPage({ onNavigate: _onNavigate }: Organiza
               Un proceso pensado para tu equipo
               <SketchBurst />
             </h2>
-          </div>
+          </ScrollReveal>
 
           {/* 4 Pasos Horizontales */}
           <div className="relative">
-            {/* Línea conectora horizontal sutil en desktop */}
-            <div className="hidden lg:block absolute top-5 left-[12%] right-[12%] h-[1.5px] bg-[#222918]/15 -z-0" />
+            {/* Línea conectora horizontal que se dibuja al entrar en pantalla */}
+            <ScrollLineDraw className="hidden lg:block absolute top-5 left-[12%] right-[12%] h-[1.5px] bg-[#222918]/15 -z-0" delay={0.15} duration={0.9} />
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-4 relative z-10">
+            <ScrollStaggerGroup staggerDelay={0.11} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-4 relative z-10">
               {/* Paso 01 */}
-              <div className="flex flex-col items-center text-center space-y-2.5 px-3">
+              <ScrollStaggerItem className="flex flex-col items-center text-center space-y-2.5 px-3">
                 <div className="w-10 h-10 rounded-full bg-[#D3E07C] text-[#222918] font-bold text-sm flex items-center justify-center shadow-xs">
                   01
                 </div>
@@ -288,10 +330,10 @@ export default function OrganizacionesPage({ onNavigate: _onNavigate }: Organiza
                 <p className="text-xs sm:text-sm text-[#4A533B] leading-snug max-w-[210px]">
                   Entendemos el contexto y los desafíos.
                 </p>
-              </div>
+              </ScrollStaggerItem>
 
               {/* Paso 02 */}
-              <div className="flex flex-col items-center text-center space-y-2.5 px-3">
+              <ScrollStaggerItem className="flex flex-col items-center text-center space-y-2.5 px-3">
                 <div className="w-10 h-10 rounded-full bg-[#D3E07C] text-[#222918] font-bold text-sm flex items-center justify-center shadow-xs">
                   02
                 </div>
@@ -301,10 +343,10 @@ export default function OrganizacionesPage({ onNavigate: _onNavigate }: Organiza
                 <p className="text-xs sm:text-sm text-[#4A533B] leading-snug max-w-[210px]">
                   Adaptamos la propuesta a tus objetivos.
                 </p>
-              </div>
+              </ScrollStaggerItem>
 
               {/* Paso 03 */}
-              <div className="flex flex-col items-center text-center space-y-2.5 px-3">
+              <ScrollStaggerItem className="flex flex-col items-center text-center space-y-2.5 px-3">
                 <div className="w-10 h-10 rounded-full bg-[#D3E07C] text-[#222918] font-bold text-sm flex items-center justify-center shadow-xs">
                   03
                 </div>
@@ -314,10 +356,10 @@ export default function OrganizacionesPage({ onNavigate: _onNavigate }: Organiza
                 <p className="text-xs sm:text-sm text-[#4A533B] leading-snug max-w-[210px]">
                   Creamos una experiencia participativa.
                 </p>
-              </div>
+              </ScrollStaggerItem>
 
               {/* Paso 04 */}
-              <div className="flex flex-col items-center text-center space-y-2.5 px-3">
+              <ScrollStaggerItem className="flex flex-col items-center text-center space-y-2.5 px-3">
                 <div className="w-10 h-10 rounded-full bg-[#D3E07C] text-[#222918] font-bold text-sm flex items-center justify-center shadow-xs">
                   04
                 </div>
@@ -327,8 +369,8 @@ export default function OrganizacionesPage({ onNavigate: _onNavigate }: Organiza
                 <p className="text-xs sm:text-sm text-[#4A533B] leading-snug max-w-[210px]">
                   Revisamos aprendizajes y próximos pasos, según el alcance.
                 </p>
-              </div>
-            </div>
+              </ScrollStaggerItem>
+            </ScrollStaggerGroup>
           </div>
         </section>
 
@@ -338,7 +380,7 @@ export default function OrganizacionesPage({ onNavigate: _onNavigate }: Organiza
         <section id="formulario-organizaciones" className="pt-4">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 md:gap-12 items-start">
             {/* Lado Izquierdo: Titular, bajada y 3 badges */}
-            <div className="lg:col-span-5 space-y-6">
+            <ScrollReveal distance={20} className="lg:col-span-5 space-y-6">
               <div className="space-y-3">
                 <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#222918] leading-[1.18] tracking-tight">
                   Cada organización tiene una historia. Conversemos sobre la tuya.
@@ -371,10 +413,10 @@ export default function OrganizacionesPage({ onNavigate: _onNavigate }: Organiza
                   </span>
                 </div>
               </div>
-            </div>
+            </ScrollReveal>
 
             {/* Lado Derecho: Formulario en tarjeta blanca */}
-            <div className="lg:col-span-7 bg-white p-6 sm:p-8 rounded-2xl border border-[#222918]/10 shadow-xs">
+            <ScrollReveal delay={0.1} distance={20} className="lg:col-span-7 bg-white p-6 sm:p-8 rounded-2xl border border-[#222918]/10 shadow-xs">
               {formSubmitted ? (
                 <div className="text-center py-10 space-y-4">
                   <div className="w-14 h-14 bg-[#52632C]/10 rounded-full flex items-center justify-center mx-auto text-[#52632C]">
@@ -391,6 +433,39 @@ export default function OrganizacionesPage({ onNavigate: _onNavigate }: Organiza
                 <form onSubmit={handleFormSubmit} className="space-y-4">
                   <input type="hidden" name="_subject" value="Nueva solicitud corporativa desde RAÍZ Organizaciones" />
                   <input type="hidden" name="origen" value="Landing Organizaciones" />
+
+                  {formError && (
+                    <div
+                      role="alert"
+                      className="p-4 rounded-xl bg-amber-50 border border-amber-300 text-[#222918] text-xs font-sans space-y-2.5"
+                    >
+                      <div className="flex items-start gap-2.5">
+                        <AlertCircle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+                        <div>
+                          <p className="font-bold">El envío automático no respondió a tiempo</p>
+                          <p className="text-[#363D28]/85 mt-0.5 leading-relaxed">{formError}</p>
+                        </div>
+                      </div>
+                      <div className="flex flex-wrap gap-2 pl-6.5">
+                        <a
+                          href={buildWhatsAppFallbackUrl('Hola Anatolia, te escribo desde RAÍZ Organizaciones:', lastSubmissionLines)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold uppercase tracking-wider bg-[#363D28] text-[#FAF7F2] hover:bg-[#222719] transition-colors"
+                        >
+                          <MessageCircle className="w-3.5 h-3.5" />
+                          <span>Enviar por WhatsApp</span>
+                        </a>
+                        <a
+                          href={buildMailtoFallbackUrl('Solicitud corporativa RAÍZ Organizaciones', lastSubmissionLines)}
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold uppercase tracking-wider border border-[#363D28]/30 text-[#363D28] hover:bg-[#363D28]/10 transition-colors"
+                        >
+                          <Mail className="w-3.5 h-3.5" />
+                          <span>Abrir en mi correo</span>
+                        </a>
+                      </div>
+                    </div>
+                  )}
 
                   {/* Fila 1: Nombre y Empresa */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -486,13 +561,14 @@ export default function OrganizacionesPage({ onNavigate: _onNavigate }: Organiza
                   </button>
                 </form>
               )}
-            </div>
+            </ScrollReveal>
           </div>
         </section>
 
         {/* ============================================================= */}
         {/* 6. CLIENT LOGOS: CARRUSEL INFINITO SIN SUPERPOSICIONES       */}
         {/* ============================================================= */}
+        <ScrollReveal distance={22}>
         <section className="bg-white rounded-3xl border border-[#222918]/10 p-6 sm:p-8 md:p-10 shadow-xs space-y-6 overflow-hidden">
           {/* Encabezado */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#222918]/10 pb-4">
@@ -528,6 +604,7 @@ export default function OrganizacionesPage({ onNavigate: _onNavigate }: Organiza
             </div>
           </div>
         </section>
+        </ScrollReveal>
 
       </div>
     </div>

@@ -1,4 +1,10 @@
 import { PageId } from '../data/content';
+import {
+  ScrollReveal,
+  ScrollStaggerGroup,
+  ScrollStaggerItem,
+  ScrollBrushStroke,
+} from './ScrollMotion';
 
 interface OfferSectionProps {
   onNavigate: (page: PageId) => void;
@@ -49,7 +55,7 @@ export default function OfferSection({ onNavigate }: OfferSectionProps) {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Header: Sparks on both sides + EXPLORA RAÍZ with brush underline + Subtitle */}
-        <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-14">
+        <ScrollReveal distance={20} className="text-center max-w-2xl mx-auto mb-10 sm:mb-14">
           <div className="inline-flex items-center justify-center gap-3 sm:gap-4 mb-2">
             {/* Left 3 radiating sparks */}
             <span className="text-[#222918] pointer-events-none" aria-hidden="true">
@@ -72,20 +78,13 @@ export default function OfferSection({ onNavigate }: OfferSectionProps) {
               <span>EXPLORA</span>
               <span className="relative inline-block">
                 <span>RAÍZ</span>
-                <svg
-                  className="absolute -bottom-2 sm:-bottom-2.5 left-0 w-full h-3 sm:h-3.5 text-[#C8D674] pointer-events-none"
+                <ScrollBrushStroke
+                  d="M2 7 C 30 12, 70 2, 98 7"
                   viewBox="0 0 100 12"
-                  fill="none"
-                  preserveAspectRatio="none"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M2 7 C 30 12, 70 2, 98 7"
-                    stroke="currentColor"
-                    strokeWidth="4.5"
-                    strokeLinecap="round"
-                  />
-                </svg>
+                  strokeWidth={4.5}
+                  delay={0.22}
+                  className="absolute -bottom-2 sm:-bottom-2.5 left-0 w-full h-3 sm:h-3.5 text-[#C8D674] pointer-events-none"
+                />
               </span>
             </h2>
 
@@ -110,42 +109,46 @@ export default function OfferSection({ onNavigate }: OfferSectionProps) {
           <p className="font-sans font-bold text-xs sm:text-sm tracking-[0.22em] text-[#222918] uppercase">
             ENCUENTRA TU FORMA DE EMPEZAR.
           </p>
-        </div>
+        </ScrollReveal>
 
         {/* 3 Entry Alternative Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 items-stretch">
+        <ScrollStaggerGroup
+          staggerDelay={0.1}
+          className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 items-stretch"
+        >
           {cards.map((card) => (
-            <div
-              key={card.id}
-              className="flex flex-col group cursor-pointer"
-              onClick={card.action}
-            >
-              {/* Card Photo Container */}
-              <div className="relative w-full rounded-2xl overflow-hidden bg-[#FAF6F0] border border-[#222918]/12 shadow-xs group-hover:shadow-md transition-all duration-300">
-                <img
-                  src={card.image}
-                  alt={card.alt}
-                  className="w-full h-auto object-cover select-none group-hover:scale-[1.02] transition-transform duration-300"
-                  loading="lazy"
-                />
-              </div>
+            <ScrollStaggerItem key={card.id} className="flex flex-col">
+              <div
+                className="flex flex-col flex-1 group cursor-pointer"
+                onClick={card.action}
+              >
+                {/* Card Photo Container */}
+                <div className="relative w-full rounded-2xl overflow-hidden bg-[#FAF6F0] border border-[#222918]/12 shadow-xs group-hover:shadow-md transition-all duration-300">
+                  <img
+                    src={card.image}
+                    alt={card.alt}
+                    className="w-full h-auto object-cover select-none group-hover:scale-[1.02] transition-transform duration-300"
+                    loading="lazy"
+                  />
+                </div>
 
-              {/* Outlined Pill CTA Button */}
-              <div className="mt-5 sm:mt-6">
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    card.action();
-                  }}
-                  className="w-full py-3 sm:py-3.5 px-4 rounded-full border-2 border-[#222918] text-[#222918] hover:bg-[#222918] hover:text-[#FAF7F2] font-sans font-bold text-xs sm:text-[13px] tracking-wider uppercase transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#222918] text-center"
-                >
-                  {card.buttonText}
-                </button>
+                {/* Outlined Pill CTA Button */}
+                <div className="mt-5 sm:mt-6">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      card.action();
+                    }}
+                    className="w-full py-3 sm:py-3.5 px-4 rounded-full border-2 border-[#222918] text-[#222918] hover:bg-[#222918] hover:text-[#FAF7F2] font-sans font-bold text-xs sm:text-[13px] tracking-wider uppercase transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#222918] text-center"
+                  >
+                    {card.buttonText}
+                  </button>
+                </div>
               </div>
-            </div>
+            </ScrollStaggerItem>
           ))}
-        </div>
+        </ScrollStaggerGroup>
 
       </div>
     </section>

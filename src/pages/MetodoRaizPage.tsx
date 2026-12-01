@@ -1,6 +1,12 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { PageId } from '../data/content';
 import { Play, X, Compass, Heart, Sun, BarChart3, Sprout, ChevronRight, ExternalLink } from 'lucide-react';
+import {
+  ScrollReveal,
+  ScrollStaggerGroup,
+  ScrollStaggerItem,
+  ScrollLineDraw,
+} from '../components/ScrollMotion';
 
 interface MetodoRaizPageProps {
   onNavigate: (page: PageId) => void;
@@ -62,7 +68,7 @@ export default function MetodoRaizPage({ onNavigate }: MetodoRaizPageProps) {
       {/* ------------------------------------------------------------- */}
       <section className="max-w-5xl mx-auto px-5 sm:px-8 text-center space-y-8 md:space-y-12">
         {/* Titular Principal con Chispas y Destacado Verde Lima */}
-        <div className="relative inline-block text-center max-w-3xl mx-auto">
+        <ScrollReveal immediate delay={0.04} distance={18} className="relative inline-block text-center max-w-3xl mx-auto">
           <h1 className="text-3xl sm:text-5xl md:text-6xl font-black uppercase tracking-tight text-[#222918]">
             {/* Fila 1: Tus decisiones */}
             <span className="relative inline-flex items-center justify-center">
@@ -84,10 +90,10 @@ export default function MetodoRaizPage({ onNavigate }: MetodoRaizPageProps) {
               </span>
             </span>
           </h1>
-        </div>
+        </ScrollReveal>
 
         {/* Card de Video Central 16:9 con Portada Real de YouTube */}
-        <div className="relative max-w-3xl mx-auto">
+        <ScrollReveal immediate variant="scale" delay={0.14} duration={0.7} className="relative max-w-3xl mx-auto">
           <button
             ref={triggerButtonRef}
             type="button"
@@ -130,12 +136,14 @@ export default function MetodoRaizPage({ onNavigate }: MetodoRaizPageProps) {
               ///
             </div>
           </div>
-        </div>
+        </ScrollReveal>
 
         {/* Callout Pill Beige / Almendra */}
-        <div className="max-w-3xl mx-auto bg-[#F4EDE2] text-[#222918] font-bold text-base sm:text-lg md:text-xl p-5 sm:p-6 rounded-[2.5rem] shadow-xs leading-snug text-center border border-[#363D28]/10">
-          ¿Te has sentido en piloto automático, haciendo de todo para todos, menos lo que realmente quieres?
-        </div>
+        <ScrollReveal delay={0.1} distance={20}>
+          <div className="max-w-3xl mx-auto bg-[#F4EDE2] text-[#222918] font-bold text-base sm:text-lg md:text-xl p-5 sm:p-6 rounded-[2.5rem] shadow-xs leading-snug text-center border border-[#363D28]/10">
+            ¿Te has sentido en piloto automático, haciendo de todo para todos, menos lo que realmente quieres?
+          </div>
+        </ScrollReveal>
       </section>
 
       {/* ------------------------------------------------------------- */}
@@ -144,22 +152,25 @@ export default function MetodoRaizPage({ onNavigate }: MetodoRaizPageProps) {
       <section className="py-16 md:py-24 px-5 sm:px-8 max-w-6xl mx-auto mt-12 md:mt-20 border-t border-[#363D28]/10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           {/* Lado Izquierdo: Titular */}
-          <div className="lg:col-span-4 text-left space-y-2">
+          <ScrollReveal distance={20} className="lg:col-span-4 text-left space-y-2">
             <div className="relative inline-block">
               <h2 className="text-2xl sm:text-3xl md:text-4xl font-black uppercase tracking-tight text-[#222918] leading-tight">
                 Los 5 recursos<br />
                 que explora el<br />
                 Método RAÍZ
               </h2>
-              {/* Underline verde lima */}
-              <div className="w-full h-2.5 bg-[#D3E07C] rounded-full mt-1" />
+              {/* Underline verde lima animado */}
+              <ScrollLineDraw className="w-full h-2.5 bg-[#D3E07C] rounded-full mt-1" delay={0.2} />
             </div>
-          </div>
+          </ScrollReveal>
 
           {/* Lado Derecho: 5 Columnas de Recursos con Iconos */}
-          <div className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-6 text-center">
+          <ScrollStaggerGroup
+            staggerDelay={0.08}
+            className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-6 text-center"
+          >
             {/* Recurso 1: Perspectiva */}
-            <div className="flex flex-col items-center space-y-2 bg-[#F6F0E8] p-4 rounded-2xl border border-[#363D28]/8">
+            <ScrollStaggerItem className="flex flex-col items-center space-y-2 bg-[#F6F0E8] p-4 rounded-2xl border border-[#363D28]/8">
               <div className="w-12 h-12 rounded-full bg-[#D3E07C] flex items-center justify-center text-[#222918] shadow-2xs">
                 <Sprout className="w-6 h-6" />
               </div>
@@ -169,10 +180,10 @@ export default function MetodoRaizPage({ onNavigate }: MetodoRaizPageProps) {
               <p className="text-xs text-[#363D28]/85 font-normal leading-tight">
                 Cómo interpretas lo que sucede.
               </p>
-            </div>
+            </ScrollStaggerItem>
 
             {/* Recurso 2: Gestión emocional */}
-            <div className="flex flex-col items-center space-y-2 bg-[#F6F0E8] p-4 rounded-2xl border border-[#363D28]/8">
+            <ScrollStaggerItem className="flex flex-col items-center space-y-2 bg-[#F6F0E8] p-4 rounded-2xl border border-[#363D28]/8">
               <div className="w-12 h-12 rounded-full bg-[#D3E07C] flex items-center justify-center text-[#222918] shadow-2xs">
                 <Heart className="w-6 h-6" />
               </div>
@@ -182,10 +193,10 @@ export default function MetodoRaizPage({ onNavigate }: MetodoRaizPageProps) {
               <p className="text-xs text-[#363D28]/85 font-normal leading-tight">
                 Cómo reconoces y gestionas lo que sientes.
               </p>
-            </div>
+            </ScrollStaggerItem>
 
             {/* Recurso 3: Dirección */}
-            <div className="flex flex-col items-center space-y-2 bg-[#F6F0E8] p-4 rounded-2xl border border-[#363D28]/8">
+            <ScrollStaggerItem className="flex flex-col items-center space-y-2 bg-[#F6F0E8] p-4 rounded-2xl border border-[#363D28]/8">
               <div className="w-12 h-12 rounded-full bg-[#D3E07C] flex items-center justify-center text-[#222918] shadow-2xs">
                 <Compass className="w-6 h-6" />
               </div>
@@ -195,10 +206,10 @@ export default function MetodoRaizPage({ onNavigate }: MetodoRaizPageProps) {
               <p className="text-xs text-[#363D28]/85 font-normal leading-tight">
                 Qué valoras y hacia dónde quieres ir.
               </p>
-            </div>
+            </ScrollStaggerItem>
 
             {/* Recurso 4: Energía vital */}
-            <div className="flex flex-col items-center space-y-2 bg-[#F6F0E8] p-4 rounded-2xl border border-[#363D28]/8">
+            <ScrollStaggerItem className="flex flex-col items-center space-y-2 bg-[#F6F0E8] p-4 rounded-2xl border border-[#363D28]/8">
               <div className="w-12 h-12 rounded-full bg-[#D3E07C] flex items-center justify-center text-[#222918] shadow-2xs">
                 <Sun className="w-6 h-6" />
               </div>
@@ -208,10 +219,10 @@ export default function MetodoRaizPage({ onNavigate }: MetodoRaizPageProps) {
               <p className="text-xs text-[#363D28]/85 font-normal leading-tight">
                 Cómo cuidas tu energía y recuperación.
               </p>
-            </div>
+            </ScrollStaggerItem>
 
             {/* Recurso 5: Acción consistente */}
-            <div className="flex flex-col items-center space-y-2 bg-[#F6F0E8] p-4 rounded-2xl border border-[#363D28]/8 col-span-2 sm:col-span-1">
+            <ScrollStaggerItem className="flex flex-col items-center space-y-2 bg-[#F6F0E8] p-4 rounded-2xl border border-[#363D28]/8 col-span-2 sm:col-span-1">
               <div className="w-12 h-12 rounded-full bg-[#D3E07C] flex items-center justify-center text-[#222918] shadow-2xs">
                 <BarChart3 className="w-6 h-6" />
               </div>
@@ -221,8 +232,8 @@ export default function MetodoRaizPage({ onNavigate }: MetodoRaizPageProps) {
               <p className="text-xs text-[#363D28]/85 font-normal leading-tight">
                 Cómo llevas tus decisiones a la práctica.
               </p>
-            </div>
-          </div>
+            </ScrollStaggerItem>
+          </ScrollStaggerGroup>
         </div>
       </section>
 
@@ -230,7 +241,7 @@ export default function MetodoRaizPage({ onNavigate }: MetodoRaizPageProps) {
       {/* BANNER INFERIOR VERDE OLIVA: QUIERO MI MAPA RAÍZ (PEGADO AL FOOTER) */}
       {/* ------------------------------------------------------------- */}
       <section className="bg-[#5A6836] text-[#FAF7F2] py-8 sm:py-10 px-5 sm:px-8 mt-16 sm:mt-24 mb-0 w-full">
-        <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+        <ScrollReveal distance={18} className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
           {/* Lado Izquierdo: Icono Hoja + Mensaje */}
           <div className="flex items-center gap-4 text-left">
             <div className="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center shrink-0">
@@ -261,7 +272,7 @@ export default function MetodoRaizPage({ onNavigate }: MetodoRaizPageProps) {
               ///
             </div>
           </div>
-        </div>
+        </ScrollReveal>
       </section>
 
       {/* ------------------------------------------------------------- */}

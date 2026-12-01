@@ -4,6 +4,10 @@
  */
 
 import { useState, useEffect, useCallback } from 'react';
+import { MotionConfig, motion } from 'motion/react';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { ScrollProgressBar, BOTANICAL_EASE } from './components/ScrollMotion';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import HomePage from './pages/HomePage';
@@ -225,6 +229,22 @@ export default function App() {
     setMetaTag('meta[name="twitter:image"]', 'content', meta.ogImage);
   }, [currentPage]);
 
+  // Refresh GSAP ScrollTrigger measurements after SPA route transition
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    gsap.registerPlugin(ScrollTrigger);
+    let timerId: number | undefined;
+    const rafId = window.requestAnimationFrame(() => {
+      timerId = window.setTimeout(() => {
+        ScrollTrigger.refresh();
+      }, 100);
+    });
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      if (timerId !== undefined) window.clearTimeout(timerId);
+    };
+  }, [currentPage]);
+
   // Intercept internal same-origin links without custom onClick so SPA transitions stay instant
   const handleRootClick = (e: React.MouseEvent<HTMLDivElement>) => {
     if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
@@ -251,38 +271,49 @@ export default function App() {
   };
 
   return (
-    <div
-      onClick={handleRootClick}
-      className="min-h-screen flex flex-col bg-[#F2EBDD] text-[#363D28] font-sans antialiased selection:bg-[#363D28] selection:text-[#F2EBDD]"
-    >
-      {/* Primary Header with official horizontal logo and prominent CTA */}
-      <Header
-        currentPage={currentPage === 'not-found' ? 'home' : currentPage}
-        onNavigate={handleNavigate}
-      />
+    <MotionConfig reducedMotion="user">
+      <div
+        onClick={handleRootClick}
+        className="min-h-screen flex flex-col bg-[#F2EBDD] text-[#363D28] font-sans antialiased selection:bg-[#363D28] selection:text-[#F2EBDD]"
+      >
+        <ScrollProgressBar />
 
-      {/* Main Content View with Semantic Structure */}
-      <main id="contenido-principal" className="flex-1">
-        {currentPage === 'home' && <HomePage onNavigate={handleNavigate} />}
-        {currentPage === 'personas' && <PersonasPage onNavigate={handleNavigate} />}
-        {currentPage === 'organizaciones' && <OrganizacionesPage onNavigate={handleNavigate} />}
-        {currentPage === 'sobre-mi' && <SobreMiPage onNavigate={handleNavigate} />}
-        {currentPage === 'metodo-raiz' && <MetodoRaizPage onNavigate={handleNavigate} />}
-        {currentPage === 'cursos-retos' && <CursosRetosPage onNavigate={handleNavigate} />}
-        {currentPage === 'mapa-raiz' && <MapaRaizPage onNavigate={handleNavigate} />}
-        {currentPage === 'viaje-raiz' && <ViajeRaizPage onNavigate={handleNavigate} />}
-        {currentPage === 'bitacora-raiz' && <BitacoraRaizPage onNavigate={handleNavigate} />}
-        {currentPage === 'contacto' && <ContactoPage onNavigate={handleNavigate} />}
-        {currentPage === 'politica-de-privacidad' && <PoliticaPrivacidadPage onNavigate={handleNavigate} />}
-        {currentPage === 'libro-de-reclamaciones' && <LibroReclamacionesPage onNavigate={handleNavigate} />}
-        {currentPage === 'not-found' && <NotFoundPage onNavigate={handleNavigate} />}
-      </main>
+        {/* Primary Header with official horizontal logo and prominent CTA */}
+        <Header
+          currentPage={currentPage === 'not-found' ? 'home' : currentPage}
+          onNavigate={handleNavigate}
+        />
 
-      {/* Footer */}
-      <Footer
-        onNavigate={handleNavigate}
-        currentPage={currentPage === 'not-found' ? 'home' : currentPage}
-      />
-    </div>
+        {/* Main Content View with Semantic Structure (opacity-only wrapper preserves position:sticky and fixed modals) */}
+        <main id="contenido-principal" className="flex-1">
+          <motion.div
+            key={currentPage}
+            initial={{ opacity: 0.01 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.3, ease: BOTANICAL_EASE }}
+          >
+            {currentPage === 'home' && <HomePage onNavigate={handleNavigate} />}
+            {currentPage === 'personas' && <PersonasPage onNavigate={handleNavigate} />}
+            {currentPage === 'organizaciones' && <OrganizacionesPage onNavigate={handleNavigate} />}
+            {currentPage === 'sobre-mi' && <SobreMiPage onNavigate={handleNavigate} />}
+            {currentPage === 'metodo-raiz' && <MetodoRaizPage onNavigate={handleNavigate} />}
+            {currentPage === 'cursos-retos' && <CursosRetosPage onNavigate={handleNavigate} />}
+            {currentPage === 'mapa-raiz' && <MapaRaizPage onNavigate={handleNavigate} />}
+            {currentPage === 'viaje-raiz' && <ViajeRaizPage onNavigate={handleNavigate} />}
+            {currentPage === 'bitacora-raiz' && <BitacoraRaizPage onNavigate={handleNavigate} />}
+            {currentPage === 'contacto' && <ContactoPage onNavigate={handleNavigate} />}
+            {currentPage === 'politica-de-privacidad' && <PoliticaPrivacidadPage onNavigate={handleNavigate} />}
+            {currentPage === 'libro-de-reclamaciones' && <LibroReclamacionesPage onNavigate={handleNavigate} />}
+            {currentPage === 'not-found' && <NotFoundPage onNavigate={handleNavigate} />}
+          </motion.div>
+        </main>
+
+        {/* Footer */}
+        <Footer
+          onNavigate={handleNavigate}
+          currentPage={currentPage === 'not-found' ? 'home' : currentPage}
+        />
+      </div>
+    </MotionConfig>
   );
 }

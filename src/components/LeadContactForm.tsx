@@ -1,7 +1,12 @@
 import React, { useState } from 'react';
-import { FORMSUBMIT_CONFIG } from '../config/forms';
+import {
+  FORMSUBMIT_CONFIG,
+  submitToFormSubmit,
+  buildMailtoFallbackUrl,
+  buildWhatsAppFallbackUrl,
+} from '../config/forms';
 import { PageId } from '../data/content';
-import { CheckCircle2, ShieldCheck, Clock, UserCheck, ChevronDown, Loader2, AlertCircle, ArrowLeft, RefreshCw, Send } from 'lucide-react';
+import { CheckCircle2, ShieldCheck, Clock, UserCheck, ChevronDown, Loader2, AlertCircle, ArrowLeft, RefreshCw, Send, Mail, MessageCircle } from 'lucide-react';
 
 export type LeadFormVariant = 'persona' | 'organizacion';
 
@@ -211,57 +216,43 @@ export default function LeadContactForm({
           }),
     };
 
-    try {
-      const response = await fetch(FORMSUBMIT_CONFIG.endpoint, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
-        body: JSON.stringify(payload),
-      });
+    const result = await submitToFormSubmit(payload);
 
-      const data = await response.json().catch(() => null);
-
-      if (response.ok && (data?.success === 'true' || data?.success === true)) {
-        setStatus('success');
-        // Clear fields exclusively on confirmed success
-        setName('');
-        setEmail('');
-        setOrganization('');
-        setSelection('');
-        setNotes('');
-        setHoney('');
-        setPrivacyConsent(false);
-        setTouched({});
-        setErrors({});
-      } else if (
-        data &&
-        typeof data.message === 'string' &&
-        (data.message.toLowerCase().includes('activate') ||
-          data.message.toLowerCase().includes('activar') ||
-          data.message.toLowerCase().includes('confirm'))
-      ) {
-        // FormSubmit requires email activation for first-time use
-        setStatus('activation_pending');
-      } else {
-        setStatus('error');
-        setErrorMessage(
-          (data && data.message) ||
-            'No se pudo completar el envío en este momento. Por favor verifica tu conexión o escríbenos directamente a ' +
-              FORMSUBMIT_CONFIG.recipientEmail +
-              '.'
-        );
-      }
-    } catch {
+    if (result.ok) {
+      setStatus('success');
+      // Clear fields exclusively on confirmed success
+      setName('');
+      setEmail('');
+      setOrganization('');
+      setSelection('');
+      setNotes('');
+      setHoney('');
+      setPrivacyConsent(false);
+      setTouched({});
+      setErrors({});
+    } else if (result.activationPending) {
+      // FormSubmit requires email activation for first-time use
+      setStatus('activation_pending');
+    } else {
       setStatus('error');
       setErrorMessage(
-        'Hubo un problema de conexión al enviar el formulario. Por favor, inténtalo nuevamente o escribe a ' +
-          FORMSUBMIT_CONFIG.recipientEmail +
-          '.'
+        `${result.message || 'No se pudo completar el envío automático.'} Puedes enviarnos tu consulta directamente en un clic aquí abajo:`
       );
     }
   };
+
+  const fallbackLines: Array<[string, string]> = [
+    ['Nombre', name],
+    ...(isPersona ? [] : ([['Empresa u organización', organization]] as Array<[string, string]>)),
+    ['Correo', email],
+    [isPersona ? 'Interés principal' : 'Tipo de experiencia', selection],
+    ['Notas', notes],
+  ];
+  const fallbackMailto = buildMailtoFallbackUrl(FORMSUBMIT_CONFIG.subjects[variant], fallbackLines);
+  const fallbackWhatsApp = buildWhatsAppFallbackUrl(
+    `Hola Anatolia, te escribo desde RAÍZ (${isPersona ? 'Personas' : 'Organizaciones'}):`,
+    fallbackLines
+  );
 
   const handleReset = () => {
     setName('');
@@ -421,16 +412,36 @@ export default function LeadContactForm({
                     />
                   </div>
 
-                  {/* Error Notification Banner */}
+                  {/* Error Notification Banner with instant direct channels */}
                   {status === 'error' && (
                     <div
                       role="alert"
-                      className="p-4 rounded-xl bg-red-50/90 border border-red-200 text-red-900 text-xs sm:text-sm font-sans flex items-start gap-3 animate-in fade-in"
+                      className="p-4 rounded-xl bg-amber-50/95 border border-amber-300 text-[#222918] text-xs sm:text-sm font-sans space-y-3 animate-in fade-in"
                     >
-                      <AlertCircle className="w-5 h-5 text-red-700 shrink-0 mt-0.5" />
-                      <div>
-                        <p className="font-medium mb-0.5">No pudimos procesar tu mensaje</p>
-                        <p className="text-red-800/90 font-light text-xs">{errorMessage}</p>
+                      <div className="flex items-start gap-3">
+                        <AlertCircle className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
+                        <div>
+                          <p className="font-semibold mb-0.5">El envío automático no respondió a tiempo</p>
+                          <p className="text-[#363D28]/85 font-light text-xs leading-relaxed">{errorMessage}</p>
+                        </div>
+                      </div>
+                      <div className="flex flex-wrap gap-2 pl-8">
+                        <a
+                          href={fallbackWhatsApp}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold uppercase tracking-wider bg-[#363D28] text-[#FAF7F2] hover:bg-[#222719] transition-colors"
+                        >
+                          <MessageCircle className="w-3.5 h-3.5" />
+                          <span>Enviar por WhatsApp</span>
+                        </a>
+                        <a
+                          href={fallbackMailto}
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold uppercase tracking-wider border border-[#363D28]/30 text-[#363D28] hover:bg-[#363D28]/10 transition-colors"
+                        >
+                          <Mail className="w-3.5 h-3.5" />
+                          <span>Abrir en mi correo</span>
+                        </a>
                       </div>
                     </div>
                   )}
