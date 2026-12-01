@@ -68,7 +68,6 @@ export default function AboutHomeSection({ onNavigate }: AboutHomeSectionProps) 
               <button
                 type="button"
                 onClick={() => {
-                  window.location.hash = '#/viaje-raiz';
                   onNavigate('viaje-raiz');
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
@@ -81,7 +80,6 @@ export default function AboutHomeSection({ onNavigate }: AboutHomeSectionProps) 
               <button
                 type="button"
                 onClick={() => {
-                  window.location.hash = '#/sobre-mi';
                   onNavigate('sobre-mi');
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}

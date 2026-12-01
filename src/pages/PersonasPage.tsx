@@ -86,7 +86,6 @@ export default function PersonasPage({ onNavigate }: PersonasPageProps) {
               <button
                 type="button"
                 onClick={() => {
-                  window.location.hash = '#/mapa-raiz';
                   onNavigate('mapa-raiz');
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
@@ -179,7 +178,6 @@ export default function PersonasPage({ onNavigate }: PersonasPageProps) {
             <button
               type="button"
               onClick={() => {
-                window.location.hash = '#/mapa-raiz';
                 onNavigate('mapa-raiz');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
@@ -210,7 +208,6 @@ export default function PersonasPage({ onNavigate }: PersonasPageProps) {
             <button
               type="button"
               onClick={() => {
-                window.location.hash = '#/viaje-raiz';
                 onNavigate('viaje-raiz');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
@@ -244,7 +241,6 @@ export default function PersonasPage({ onNavigate }: PersonasPageProps) {
             <button
               type="button"
               onClick={() => {
-                window.location.hash = '#/viaje-raiz';
                 onNavigate('viaje-raiz');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
@@ -271,7 +267,6 @@ export default function PersonasPage({ onNavigate }: PersonasPageProps) {
             <button
               type="button"
               onClick={() => {
-                window.location.hash = '#/mapa-raiz';
                 onNavigate('mapa-raiz');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}

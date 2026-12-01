@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { PageId } from '../data/content';
-import { BRAND_ASSETS } from '../data/images';
 import { Play, X, Compass, Heart, Sun, BarChart3, Sprout, ChevronRight, ExternalLink } from 'lucide-react';
 
 interface MetodoRaizPageProps {
@@ -8,9 +7,17 @@ interface MetodoRaizPageProps {
 }
 
 export default function MetodoRaizPage({ onNavigate }: MetodoRaizPageProps) {
+  const METODO_VIDEO_ID = '7dv1oYh9EEM';
   const [isVideoOpen, setIsVideoOpen] = useState(false);
+  const [thumbQuality, setThumbQuality] = useState<'maxresdefault' | 'hqdefault'>('maxresdefault');
   const triggerButtonRef = useRef<HTMLButtonElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+
+  const thumbnailUrl = `https://i.ytimg.com/vi/${METODO_VIDEO_ID}/${thumbQuality}.jpg`;
+
+  const fallbackToHq = useCallback(() => {
+    setThumbQuality((prev) => (prev === 'maxresdefault' ? 'hqdefault' : prev));
+  }, []);
 
   const handleCloseVideo = useCallback(() => {
     setIsVideoOpen(false);
@@ -44,7 +51,6 @@ export default function MetodoRaizPage({ onNavigate }: MetodoRaizPageProps) {
   }, [isVideoOpen, handleCloseVideo]);
 
   const handleNavigateMapa = () => {
-    window.location.hash = '#/mapa-raiz';
     onNavigate('mapa-raiz');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -57,56 +63,59 @@ export default function MetodoRaizPage({ onNavigate }: MetodoRaizPageProps) {
       <section className="max-w-5xl mx-auto px-5 sm:px-8 text-center space-y-8 md:space-y-12">
         {/* Titular Principal con Chispas y Destacado Verde Lima */}
         <div className="relative inline-block text-center max-w-3xl mx-auto">
-          {/* Fila 1: Tus decisiones */}
-          <div className="relative inline-flex items-center justify-center">
-            <h1 className="text-3xl sm:text-5xl md:text-6xl font-black uppercase tracking-tight text-[#222918]">
-              Tus decisiones
-            </h1>
-            {/* Chispas decorativas arriba a la derecha */}
-            <div className="absolute -top-3 -right-8 sm:-right-10 text-[#222918] text-lg sm:text-2xl font-mono tracking-tighter select-none font-bold">
-              ///
-            </div>
-          </div>
-
-          {/* Fila 2: también tienen RAÍZ. */}
-          <div className="mt-1 sm:mt-2 flex flex-wrap items-center justify-center gap-2 sm:gap-3">
-            <span className="text-3xl sm:text-5xl md:text-6xl font-black uppercase tracking-tight text-[#222918]">
-              también tienen
+          <h1 className="text-3xl sm:text-5xl md:text-6xl font-black uppercase tracking-tight text-[#222918]">
+            {/* Fila 1: Tus decisiones */}
+            <span className="relative inline-flex items-center justify-center">
+              <span>Tus decisiones</span>
+              {/* Chispas decorativas arriba a la derecha */}
+              <span
+                aria-hidden="true"
+                className="absolute -top-3 -right-8 sm:-right-10 text-[#222918] text-lg sm:text-2xl font-mono tracking-tighter select-none font-bold"
+              >
+                ///
+              </span>
             </span>
-            <div className="inline-block bg-[#D3E07C] px-4 sm:px-6 py-1 sm:py-2 rounded-2xl shadow-xs">
-              <span className="text-3xl sm:text-5xl md:text-6xl font-black uppercase tracking-tight text-[#222918]">
+
+            {/* Fila 2: también tienen RAÍZ. */}
+            <span className="mt-1 sm:mt-2 flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+              <span>también tienen</span>
+              <span className="inline-block bg-[#D3E07C] px-4 sm:px-6 py-1 sm:py-2 rounded-2xl shadow-xs">
                 RAÍZ.
               </span>
-            </div>
-          </div>
+            </span>
+          </h1>
         </div>
 
-        {/* Card de Video Central con Foto de Anatolia Zapata */}
-        <div className="relative max-w-2xl mx-auto">
+        {/* Card de Video Central 16:9 con Portada Real de YouTube */}
+        <div className="relative max-w-3xl mx-auto">
           <button
             ref={triggerButtonRef}
             type="button"
             onClick={() => setIsVideoOpen(true)}
-            className="w-full text-left block group relative rounded-3xl overflow-hidden shadow-md border border-[#363D28]/12 cursor-pointer bg-[#363D28] transition-transform hover:scale-[1.01] focus:outline-none focus:ring-2 focus:ring-[#5A6836] focus:ring-offset-4 focus:ring-offset-[#FAF5EE]"
+            className="w-full aspect-video text-left block group relative rounded-3xl overflow-hidden shadow-md border border-[#363D28]/12 cursor-pointer bg-[#363D28] transition-transform hover:scale-[1.01] focus:outline-none focus:ring-2 focus:ring-[#5A6836] focus:ring-offset-4 focus:ring-offset-[#FAF5EE]"
             aria-label="Ver el video del Método RAÍZ, 4 minutos y 51 segundos"
           >
-            {/* Imagen de vista previa de Anatolia */}
+            {/* Miniatura real de YouTube (16:9) */}
             <img
-              src={BRAND_ASSETS.anatoliaHeroHorizontal}
-              alt="Anatolia Zapata - Método RAÍZ"
-              className="w-full h-64 sm:h-80 md:h-96 object-cover object-center opacity-95 group-hover:opacity-100 transition-opacity"
+              src={thumbnailUrl}
+              alt="Portada del video Conoce el Método RAÍZ con Anatolia Zapata"
+              onError={fallbackToHq}
+              onLoad={(e) => {
+                if (thumbQuality === 'maxresdefault' && e.currentTarget.naturalWidth <= 120) {
+                  fallbackToHq();
+                }
+              }}
+              className="absolute inset-0 w-full h-full object-cover object-center opacity-95 group-hover:opacity-100 transition-opacity"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent pointer-events-none" />
 
-            {/* Botón Play central junto a duración 4:51 */}
-            <div className="absolute inset-0 flex items-center justify-center">
-              <div className="flex items-center gap-3">
-                <div className="w-16 h-16 sm:w-20 sm:h-20 bg-[#5A6836]/95 group-hover:bg-[#5A6836] text-white rounded-full flex items-center justify-center shadow-xl group-hover:scale-110 transition-transform">
-                  <Play className="w-7 h-7 sm:w-9 sm:h-9 fill-white ml-1" />
-                </div>
-                <span className="bg-[#222918]/85 text-[#FAF7F2] text-xs sm:text-sm font-bold px-3.5 py-1.5 rounded-full shadow-lg backdrop-blur-xs border border-white/15 tabular-nums">
-                  4:51
-                </span>
+            {/* Botón Play + duración 4:51 en la esquina inferior derecha para no tapar a Anatolia ni el título */}
+            <div className="absolute bottom-3 right-3 sm:bottom-5 sm:right-5 flex items-center gap-2 sm:gap-2.5 z-10">
+              <span className="bg-[#222918]/85 text-[#FAF7F2] text-xs sm:text-sm font-bold px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-full shadow-lg backdrop-blur-xs border border-white/15 tabular-nums">
+                4:51
+              </span>
+              <div className="w-11 h-11 sm:w-14 sm:h-14 bg-[#5A6836]/95 group-hover:bg-[#5A6836] text-white rounded-full flex items-center justify-center shadow-xl border border-white/25 group-hover:scale-110 transition-transform">
+                <Play className="w-5 h-5 sm:w-6 sm:h-6 fill-white ml-0.5" />
               </div>
             </div>
           </button>
@@ -298,7 +307,7 @@ export default function MetodoRaizPage({ onNavigate }: MetodoRaizPageProps) {
               <div className="relative rounded-2xl overflow-hidden bg-[#222918] aspect-video w-full shadow-inner">
                 <iframe
                   className="w-full h-full border-0"
-                  src="https://www.youtube.com/embed/7dv1oYh9EEM"
+                  src={`https://www.youtube.com/embed/${METODO_VIDEO_ID}`}
                   title="Conoce el Método RAÍZ - Video explicativo con Anatolia Zapata"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                   allowFullScreen

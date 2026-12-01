@@ -79,7 +79,7 @@ export default function AboutSection() {
             {/* Conversation CTA */}
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
               <a
-                href="#/contacto"
+                href="/contacto/"
                 className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full text-xs sm:text-sm font-semibold tracking-wider uppercase bg-[#363D28] text-[#F2EBDD] hover:bg-[#242A1A] transition-colors shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#363D28]"
               >
                 <Mail className="w-4 h-4" />

@@ -430,8 +430,12 @@ export default function MapaRaizPage({ onNavigate }: MapaRaizPageProps) {
                   <label htmlFor="map-privacy-consent" className="text-xs text-[#222918]/70 cursor-pointer select-none">
                     Acepto la{' '}
                     <a
-                      href="#/politica-de-privacidad"
-                      onClick={() => onNavigate('politica-de-privacidad')}
+                      href="/politica-de-privacidad/"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onNavigate('politica-de-privacidad');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
                       className="underline underline-offset-2 hover:text-[#222918]"
                     >
                       política de privacidad

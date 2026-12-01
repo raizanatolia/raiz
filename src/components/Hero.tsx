@@ -73,7 +73,6 @@ export default function Hero({ onNavigate }: HeroProps) {
           <button
             type="button"
             onClick={() => {
-              window.location.hash = '#/mapa-raiz';
               onNavigate('mapa-raiz');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}

@@ -58,9 +58,8 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
   const handleLinkClick = (href: string, e: React.MouseEvent) => {
     e.preventDefault();
     setMobileMenuOpen(false);
-    const clean = href.replace('#/', '').trim();
+    const clean = href.replace(/^#?\/?|\/+$/g, '').trim();
     const resolvedPage: PageId = (clean || 'home') as PageId;
-    window.location.hash = href;
     onNavigate(resolvedPage);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -80,9 +79,9 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
             <Logo
               variant="horizontal"
               size="md"
-              href="#/"
-              onClick={() => {
-                window.location.hash = '#/';
+              href="/"
+              onClick={(e) => {
+                e.preventDefault();
                 onNavigate('home');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
@@ -95,7 +94,7 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
             aria-label="Navegación principal"
           >
             {NAV_LINKS.map((link) => {
-              const pageName = link.href.replace('#/', '') || 'home';
+              const pageName = link.href.replace(/^#?\/?|\/+$/g, '') || 'home';
               const isActive = currentPage === pageName;
 
               return (
@@ -121,8 +120,8 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
           {/* CTA Destacado: Mapa RAÍZ → */}
           <div className="hidden sm:flex items-center">
             <a
-              href="#/mapa-raiz"
-              onClick={(e) => handleLinkClick('#/mapa-raiz', e)}
+              href="/mapa-raiz/"
+              onClick={(e) => handleLinkClick('/mapa-raiz/', e)}
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold tracking-wider uppercase bg-[#363D28] text-[#F2EBDD] hover:bg-[#222719] transition-all duration-200 shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#363D28] whitespace-nowrap min-h-[40px]"
             >
               <span>Mapa RAÍZ</span>
@@ -158,10 +157,10 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
             <Logo
               variant="horizontal"
               size="md"
-              href="#/"
-              onClick={() => {
+              href="/"
+              onClick={(e) => {
+                e.preventDefault();
                 setMobileMenuOpen(false);
-                window.location.hash = '#/';
                 onNavigate('home');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
@@ -182,7 +181,7 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
             aria-label="Navegación móvil"
           >
             {NAV_LINKS.map((link) => {
-              const pageName = link.href.replace('#/', '') || 'home';
+              const pageName = link.href.replace(/^#?\/?|\/+$/g, '') || 'home';
               const isActive = currentPage === pageName;
 
               return (
@@ -210,8 +209,8 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
           {/* Pinned Bottom Container: CTA and Brand Slogan */}
           <div className="p-5 sm:p-6 border-t border-[#363D28]/10 shrink-0 bg-[#EAE2D2]/60 space-y-3">
             <a
-              href="#/mapa-raiz"
-              onClick={(e) => handleLinkClick('#/mapa-raiz', e)}
+              href="/mapa-raiz/"
+              onClick={(e) => handleLinkClick('/mapa-raiz/', e)}
               className="w-full min-h-[48px] flex items-center justify-center gap-2 py-3.5 px-6 rounded-full text-xs font-bold tracking-wider uppercase bg-[#363D28] text-[#F2EBDD] hover:bg-[#222719] active:scale-[0.99] transition-all text-center shadow-xs"
             >
               <span>Descubre tu Mapa RAÍZ</span>

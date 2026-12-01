@@ -42,7 +42,6 @@ export default function FunnelSection({ onNavigate }: FunnelSectionProps) {
             <div
               className="w-full bg-[#EFE9DF] hover:bg-[#EAE2D5] transition-colors rounded-xl sm:rounded-2xl py-6 px-5 sm:px-8 text-center cursor-pointer shadow-xs border border-[#363D28]/10"
               onClick={() => {
-                window.location.hash = '#/mapa-raiz';
                 onNavigate('mapa-raiz');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
@@ -64,7 +63,6 @@ export default function FunnelSection({ onNavigate }: FunnelSectionProps) {
             <div
               className="w-full bg-[#EFE9DF] hover:bg-[#EAE2D5] transition-colors rounded-xl sm:rounded-2xl py-6 px-5 sm:px-8 text-center cursor-pointer shadow-xs"
               onClick={() => {
-                window.location.hash = '#/viaje-raiz';
                 onNavigate('viaje-raiz');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}

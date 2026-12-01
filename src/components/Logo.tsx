@@ -17,7 +17,7 @@ interface LogoProps {
   theme?: 'dark' | 'light';
   size?: 'sm' | 'md' | 'lg';
   href?: string;
-  onClick?: () => void;
+  onClick?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
 }
 
 export default function Logo({
@@ -25,7 +25,7 @@ export default function Logo({
   variant = 'horizontal',
   theme = 'dark',
   size = 'md',
-  href = '#/',
+  href = '/',
   onClick,
 }: LogoProps) {
   const [imgError, setImgError] = useState(false);

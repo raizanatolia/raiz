@@ -29,7 +29,7 @@ export interface PageMeta {
   h1: string;
 }
 
-export const SITE_URL = 'https://raizanatolia.github.io/raiz';
+export const SITE_URL = 'https://anatoliazapata.com';
 
 export const BRAND = {
   name: 'RAÍZ',
@@ -55,13 +55,13 @@ export const CONTACT = {
 };
 
 export const NAV_LINKS: NavLink[] = [
-  { label: 'Inicio', href: '#/' },
-  { label: 'Método Raíz', href: '#/metodo-raiz' },
-  { label: 'Cursos & Retos', href: '#/cursos-retos' },
-  { label: 'Organizaciones', href: '#/organizaciones' },
-  { label: 'Viaje Raíz', href: '#/viaje-raiz' },
-  { label: 'Sobre mi', href: '#/sobre-mi' },
-  { label: 'Contacto', href: '#/contacto' },
+  { label: 'Inicio', href: '/' },
+  { label: 'Método Raíz', href: '/metodo-raiz/' },
+  { label: 'Cursos & Retos', href: '/cursos-retos/' },
+  { label: 'Organizaciones', href: '/organizaciones/' },
+  { label: 'Viaje Raíz', href: '/viaje-raiz/' },
+  { label: 'Sobre mi', href: '/sobre-mi/' },
+  { label: 'Contacto', href: '/contacto/' },
 ];
 
 export const OFFICIAL_OG_IMAGE =
@@ -72,101 +72,109 @@ export const OFFICIAL_OG_WIDTH = 1200;
 export const OFFICIAL_OG_HEIGHT = 630;
 export const OFFICIAL_OG_TYPE = 'image/jpeg';
 
+export const NOT_FOUND_METADATA = {
+  title: 'Página no encontrada | RAÍZ · Anatolia Zapata',
+  description:
+    'La página que buscas no existe o fue movida. Vuelve al inicio de RAÍZ · Anatolia Zapata para explorar el Método RAÍZ, el Mapa RAÍZ y Viaje RAÍZ.',
+  ogImage: OFFICIAL_OG_IMAGE,
+  h1: 'No encontramos esta página.',
+};
+
 export const PAGE_METADATA: Record<PageId, PageMeta> = {
   home: {
-    title: 'RAÍZ · Anatolia Zapata | Decide con Mayor Conciencia',
+    title: 'RAÍZ · Anatolia Zapata | Decide con mayor conciencia',
     description:
       'Descubre qué influye en tus decisiones, reconoce tus recursos internos y construye tu siguiente etapa con RAÍZ y el acompañamiento de Anatolia Zapata.',
     canonical: `${SITE_URL}/`,
     ogImage: OFFICIAL_OG_IMAGE,
     ogType: 'website',
-    h1: 'Sabes que necesitas un cambio. Es momento de descubrir qué quieres construir.',
+    h1: 'Tus Decisiones También Tienen RAÍZ.',
   },
   personas: {
-    title: 'RAÍZ para Personas | Acompañamiento y Crecimiento Consciente',
+    title: 'RAÍZ para Personas | Acompañamiento para mujeres',
     description:
-      'Un espacio dedicado a mujeres que buscan comprender sus patrones, reconectar con sus recursos internos y elegir su siguiente paso con convicción y calma.',
+      'Un espacio de acompañamiento para mujeres que desean comprender qué influye en sus decisiones, reconocer sus recursos y construir su siguiente etapa.',
     canonical: `${SITE_URL}/personas/`,
     ogImage: OFFICIAL_OG_IMAGE,
     ogType: 'website',
     h1: 'Un espacio para comprender, elegir y construir tu siguiente etapa.',
   },
   organizaciones: {
-    title: 'RAÍZ para Organizaciones | Bienestar y Liderazgo Consciente',
+    title: 'RAÍZ para Organizaciones | Bienestar y liderazgo consciente',
     description:
-      'Programas, conferencias y talleres a medida de desarrollo humano, bienestar y liderazgo consciente para equipos y organizaciones con Anatolia Zapata.',
+      'Talleres prácticos, conferencias y programas de acompañamiento para equipos con Anatolia Zapata: fortalece el liderazgo, el bienestar y la cultura laboral.',
     canonical: `${SITE_URL}/organizaciones/`,
     ogImage: OFFICIAL_OG_IMAGE,
     ogType: 'website',
-    h1: 'Personas más conscientes para entornos más humanos.',
+    h1: 'Equipos más conscientes, colaborativos y efectivos.',
   },
   'sobre-mi': {
-    title: 'Sobre Mí | Anatolia Zapata · Creadora del Método RAÍZ',
+    title: 'Sobre mí | Anatolia Zapata · Creadora del Método RAÍZ',
     description:
-      'Mamá de dos, ingeniera industrial, coach y fundadora de RAÍZ. Conoce la historia y vocación de Anatolia Zapata acompañando procesos de cambio consciente.',
+      'Soy Anatolia Zapata, mamá de dos, ingeniera industrial, coach y creadora del Método RAÍZ. Conoce mi historia y cómo acompaño procesos de cambio consciente.',
     canonical: `${SITE_URL}/sobre-mi/`,
     ogImage: OFFICIAL_OG_IMAGE,
     ogType: 'profile',
-    h1: 'Soy Anatolia Zapata.',
+    h1: 'YO SOY ANATOLIA',
   },
   'metodo-raiz': {
-    title: 'Método RAÍZ | Filosofía y Toma de Decisiones Conscientes',
+    title: 'Método RAÍZ | Enfoque de Anatolia Zapata para decidir',
     description:
-      'Conoce la metodología creada por Anatolia Zapata: comprender tu historia, reconocer tus recursos y elegir con conciencia el camino que quieres construir.',
+      'Conoce el enfoque de Anatolia Zapata: una metodología práctica para observar tus cinco recursos internos, salir del piloto automático y elegir con conciencia.',
     canonical: `${SITE_URL}/metodo-raiz/`,
     ogImage: OFFICIAL_OG_IMAGE,
     ogType: 'website',
-    h1: 'El Método RAÍZ. Filosofía y Metodología de Toma de Decisiones.',
+    h1: 'Tus decisiones también tienen RAÍZ.',
   },
   'cursos-retos': {
-    title: 'Cursos y Retos | Aprendizaje y Reflexión · RAÍZ',
+    title: 'Cursos y Retos | Talleres y aprendizajes · RAÍZ',
     description:
-      'Explora talleres online y retos prácticos de autoexploración guiados por Anatolia Zapata para aprender a elegir a tu propio ritmo con mayor serenidad.',
+      'Explora talleres, charlas y retos de autoexploración con Anatolia Zapata para fortalecer tus recursos internos y tomar decisiones más conscientes a tu ritmo.',
     canonical: `${SITE_URL}/cursos-retos/`,
     ogImage: OFFICIAL_OG_IMAGE,
     ogType: 'website',
-    h1: 'Cursos & Retos de Autoexploración Consciente.',
+    h1: 'Pequeños pasos. Nuevas formas de elegir.',
   },
   'mapa-raiz': {
-    title: 'Mapa RAÍZ | Herramienta de Autoexploración Personal',
+    title: 'Mapa RAÍZ | Recurso gratuito de autoexploración personal',
     description:
-      'Explora tus 5 recursos cotidianos (Perspectiva, Emociones, Dirección, Energía y Acción) con el Mapa RAÍZ, la herramienta interactiva de Anatolia Zapata.',
+      'Accede gratis al Mapa RAÍZ de Anatolia Zapata y observa cómo están hoy tus cinco recursos cotidianos para reconocer tu punto de partida con claridad.',
     canonical: `${SITE_URL}/mapa-raiz/`,
     ogImage: OFFICIAL_OG_IMAGE,
     ogType: 'website',
     h1: '¿Estás reaccionando o eligiendo?',
   },
   'viaje-raiz': {
-    title: 'Viaje RAÍZ | Acompañamiento Individual de 12 Sesiones',
+    title: 'Viaje RAÍZ | Acompañamiento personalizado de 12 sesiones',
     description:
-      'Proceso personalizado de 12 sesiones individuales durante 3 meses con Anatolia Zapata para comprender tu historia y construir tu siguiente capítulo.',
+      'Programa de acompañamiento personalizado 1 a 1 con Anatolia Zapata: 12 sesiones durante 3 meses para comprender tu historia, tus recursos y tu siguiente etapa.',
     canonical: `${SITE_URL}/viaje-raiz/`,
     ogImage: OFFICIAL_OG_IMAGE,
     ogType: 'website',
-    h1: 'Viaje RAÍZ. Un espacio para comprender tus decisiones y construir con mayor conciencia.',
+    h1: 'VIAJE RAÍZ',
   },
   'bitacora-raiz': {
-    title: 'Bitácora RAÍZ | Espacio de Escritura y Reflexión',
+    title: 'Bitácora RAÍZ | Cuaderno de escritura y reflexión personal',
     description:
-      'Cuaderno guiado de escritura consciente para pausar, ordenar pensamientos y registrar tus decisiones. Disponible en edición física (Perú) y digital PDF.',
+      'Un espacio guiado de escritura y pausa consciente creada por Anatolia Zapata para ordenar pensamientos y llevar tus decisiones a la práctica. Físico o PDF.',
     canonical: `${SITE_URL}/bitacora-raiz/`,
     ogImage: OFFICIAL_OG_IMAGE,
     ogType: 'product',
-    h1: 'Bitácora RAÍZ. Un espacio para volver a ti.',
+    h1: 'Un espacio para volver a ti.',
   },
   contacto: {
     title: 'Contacto | Conversemos con Anatolia Zapata · RAÍZ',
     description:
-      'Inicia una conversación directa sobre tu proceso en Viaje RAÍZ o solicita una propuesta formativa para tu organización escribiendo a Anatolia Zapata.',
+      'Escríbeme para conversar sobre tu proceso individual en Viaje RAÍZ o solicitar una propuesta de bienestar y liderazgo a medida para tu organización.',
     canonical: `${SITE_URL}/contacto/`,
     ogImage: OFFICIAL_OG_IMAGE,
     ogType: 'website',
-    h1: 'Cada decisión deja una huella. Conversemos sobre la tuya.',
+    h1: 'Conversemos.',
   },
   'politica-de-privacidad': {
-    title: 'Política de Privacidad y Protección de Datos | RAÍZ',
+    title: 'Política de Privacidad y Datos Personales | RAÍZ',
     description:
-      'Información legal sobre el tratamiento de datos personales, finalidades y ejercicio de derechos ARCO en RAÍZ conforme a la Ley N.º 29733 de Perú.',
+      'Información sobre el tratamiento de datos personales, finalidades y ejercicio de derechos ARCO en RAÍZ · Anatolia Zapata conforme a la Ley N.º 29733.',
     canonical: `${SITE_URL}/politica-de-privacidad/`,
     ogImage: OFFICIAL_OG_IMAGE,
     ogType: 'website',
@@ -175,7 +183,7 @@ export const PAGE_METADATA: Record<PageId, PageMeta> = {
   'libro-de-reclamaciones': {
     title: 'Libro de Reclamaciones Virtual | RAÍZ · Anatolia Zapata',
     description:
-      'Hoja de reclamación virtual conforme a la Ley N.º 29571 (Código del Consumidor de Perú) y Ley N.º 32495 para canalizar quejas o reclamos ante INDECOPI.',
+      'Canal virtual del Libro de Reclamaciones de RAÍZ · Anatolia Zapata conforme al Código de Protección y Defensa del Consumidor (Ley N.º 29571) de Perú.',
     canonical: `${SITE_URL}/libro-de-reclamaciones/`,
     ogImage: OFFICIAL_OG_IMAGE,
     ogType: 'website',

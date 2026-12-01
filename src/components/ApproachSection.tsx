@@ -68,7 +68,6 @@ interface ApproachSectionProps {
 
 export default function ApproachSection({ onNavigate }: ApproachSectionProps) {
   const handleNavigateToMap = () => {
-    window.location.hash = '#/mapa-raiz';
     onNavigate('mapa-raiz');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };

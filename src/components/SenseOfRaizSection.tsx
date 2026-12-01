@@ -150,10 +150,9 @@ export default function SenseOfRaizSection({ onNavigate }: SenseOfRaizSectionPro
           <div className="grid grid-cols-1 md:grid-cols-2 gap-7 lg:gap-9">
             {/* Tarjeta 1: RAÍZ para personas */}
             <a
-              href="#/personas"
+              href="/personas/"
               onClick={(e) => {
                 e.preventDefault();
-                window.location.hash = '#/personas';
                 onNavigate('personas');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
@@ -203,10 +202,9 @@ export default function SenseOfRaizSection({ onNavigate }: SenseOfRaizSectionPro
 
             {/* Tarjeta 2: RAÍZ para organizaciones */}
             <a
-              href="#/organizaciones"
+              href="/organizaciones/"
               onClick={(e) => {
                 e.preventDefault();
-                window.location.hash = '#/organizaciones';
                 onNavigate('organizaciones');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}

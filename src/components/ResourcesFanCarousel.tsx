@@ -397,7 +397,6 @@ export default function ResourcesFanCarousel({ onNavigate }: ResourcesFanCarouse
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation();
-                          window.location.hash = '#/mapa-raiz';
                           onNavigate('mapa-raiz');
                           window.scrollTo({ top: 0, behavior: 'smooth' });
                         }}

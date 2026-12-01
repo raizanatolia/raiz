@@ -38,9 +38,8 @@ export default function Footer({ onNavigate, currentPage = 'home' }: FooterProps
 
   const handleLink = (href: string, e: React.MouseEvent) => {
     e.preventDefault();
-    const clean = href.replace('#/', '').trim();
+    const clean = href.replace(/^#?\/?|\/+$/g, '').trim();
     const resolvedPage: PageId = (clean || 'home') as PageId;
-    window.location.hash = href;
     onNavigate(resolvedPage);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -54,10 +53,10 @@ export default function Footer({ onNavigate, currentPage = 'home' }: FooterProps
         return;
       }
     }
-    window.location.hash = '#/';
     onNavigate('home');
     setTimeout(() => {
-      window.scrollTo({ top: document.body.scrollHeight / 2, behavior: 'smooth' });
+      document.getElementById('faqs')?.scrollIntoView({ behavior: 'smooth' }) ??
+        window.scrollTo({ top: document.body.scrollHeight / 2, behavior: 'smooth' });
     }, 150);
   };
 
@@ -117,8 +116,8 @@ export default function Footer({ onNavigate, currentPage = 'home' }: FooterProps
             <div>
               {/* Cloudinary Official Horizontal Logo */}
               <a
-                href="#/"
-                onClick={(e) => handleLink('#/', e)}
+                href="/"
+                onClick={(e) => handleLink('/', e)}
                 className="inline-block mb-4 select-none group"
                 aria-label="RAÍZ · Anatolia Zapata - Ir al inicio"
               >
@@ -139,29 +138,29 @@ export default function Footer({ onNavigate, currentPage = 'home' }: FooterProps
                 {/* Col 1 */}
                 <div className="flex flex-col space-y-2.5">
                   <a
-                    href="#/contacto"
-                    onClick={(e) => handleLink('#/contacto', e)}
+                    href="/contacto/"
+                    onClick={(e) => handleLink('/contacto/', e)}
                     className="text-[#F5EFEB]/75 hover:text-white transition-colors"
                   >
                     Contacto
                   </a>
                   <a
-                    href="#/politica-de-privacidad"
-                    onClick={(e) => handleLink('#/politica-de-privacidad', e)}
+                    href="/politica-de-privacidad/"
+                    onClick={(e) => handleLink('/politica-de-privacidad/', e)}
                     className="text-[#F5EFEB]/75 hover:text-white transition-colors"
                   >
                     Términos y condiciones
                   </a>
                   <a
-                    href="#/politica-de-privacidad"
-                    onClick={(e) => handleLink('#/politica-de-privacidad', e)}
+                    href="/politica-de-privacidad/"
+                    onClick={(e) => handleLink('/politica-de-privacidad/', e)}
                     className="text-[#F5EFEB]/75 hover:text-white transition-colors"
                   >
                     Aviso de privacidad
                   </a>
                   <a
-                    href="#/libro-de-reclamaciones"
-                    onClick={(e) => handleLink('#/libro-de-reclamaciones', e)}
+                    href="/libro-de-reclamaciones/"
+                    onClick={(e) => handleLink('/libro-de-reclamaciones/', e)}
                     className="text-[#F5EFEB]/75 hover:text-white transition-colors"
                   >
                     Libro de reclamaciones
@@ -171,21 +170,21 @@ export default function Footer({ onNavigate, currentPage = 'home' }: FooterProps
                 {/* Col 2 */}
                 <div className="flex flex-col space-y-2.5">
                   <a
-                    href="#/personas"
-                    onClick={(e) => handleLink('#/personas', e)}
+                    href="/personas/"
+                    onClick={(e) => handleLink('/personas/', e)}
                     className="text-[#F5EFEB]/75 hover:text-white transition-colors"
                   >
                     Trabaja conmigo
                   </a>
                   <a
-                    href="#/organizaciones"
-                    onClick={(e) => handleLink('#/organizaciones', e)}
+                    href="/organizaciones/"
+                    onClick={(e) => handleLink('/organizaciones/', e)}
                     className="text-[#F5EFEB]/75 hover:text-white transition-colors"
                   >
                     Colaboraciones comerciales
                   </a>
                   <a
-                    href="#faqs"
+                    href="/#faqs"
                     onClick={handleFaqScroll}
                     className="text-[#F5EFEB]/75 hover:text-white transition-colors"
                   >
@@ -335,8 +334,8 @@ export default function Footer({ onNavigate, currentPage = 'home' }: FooterProps
                       <label htmlFor="footer-privacy-consent" className="text-xs text-[#F5EFEB]/70 cursor-pointer select-none">
                         Acepto la{' '}
                         <a
-                          href="#/politica-de-privacidad"
-                          onClick={(e) => handleLink('#/politica-de-privacidad', e)}
+                          href="/politica-de-privacidad/"
+                          onClick={(e) => handleLink('/politica-de-privacidad/', e)}
                           className="underline underline-offset-2 hover:text-white"
                         >
                           política de privacidad
@@ -413,7 +412,6 @@ export default function Footer({ onNavigate, currentPage = 'home' }: FooterProps
                     <button
                       type="button"
                       onClick={() => {
-                        window.location.hash = '#/mapa-raiz';
                         onNavigate('mapa-raiz');
                         window.scrollTo({ top: 0, behavior: 'smooth' });
                       }}
@@ -446,7 +444,6 @@ export default function Footer({ onNavigate, currentPage = 'home' }: FooterProps
                   <button
                     type="button"
                     onClick={() => {
-                      window.location.hash = '#/mapa-raiz';
                       onNavigate('mapa-raiz');
                       window.scrollTo({ top: 0, behavior: 'smooth' });
                     }}

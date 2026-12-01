@@ -163,7 +163,6 @@ export default function ContactoPage({ onNavigate }: ContactoPageProps) {
 
   const handleGoHome = () => {
     onNavigate('home');
-    window.location.hash = '#/';
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -522,10 +521,9 @@ export default function ContactoPage({ onNavigate }: ContactoPageProps) {
                   <span className="text-xs font-sans text-[#363D28]/80 leading-snug">
                     He leído y acepto la{' '}
                     <a
-                      href="#/politica-de-privacidad"
+                      href="/politica-de-privacidad/"
                       onClick={(e) => {
                         e.preventDefault();
-                        window.location.hash = '#/politica-de-privacidad';
                         onNavigate('politica-de-privacidad');
                         window.scrollTo({ top: 0, behavior: 'smooth' });
                       }}

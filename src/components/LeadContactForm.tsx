@@ -280,7 +280,8 @@ export default function LeadContactForm({
     if (onNavigate) {
       onNavigate('home');
     } else {
-      window.location.hash = '#/';
+      window.history.pushState(null, '', '/');
+      window.dispatchEvent(new PopStateEvent('popstate'));
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -655,11 +656,15 @@ export default function LeadContactForm({
                       <span className="text-xs font-sans text-[#363D28]/80 leading-snug">
                         He leído y acepto la{' '}
                         <a
-                          href="#/politica-de-privacidad"
+                          href="/politica-de-privacidad/"
                           onClick={(e) => {
                             e.preventDefault();
-                            window.location.hash = '#/politica-de-privacidad';
-                            if (onNavigate) onNavigate('politica-de-privacidad');
+                            if (onNavigate) {
+                              onNavigate('politica-de-privacidad');
+                            } else {
+                              window.history.pushState(null, '', '/politica-de-privacidad/');
+                              window.dispatchEvent(new PopStateEvent('popstate'));
+                            }
                             window.scrollTo({ top: 0, behavior: 'smooth' });
                           }}
                           className="text-[#363D28] font-semibold underline underline-offset-2 hover:text-[#A18347] transition-colors"

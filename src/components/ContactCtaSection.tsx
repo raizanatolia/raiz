@@ -36,7 +36,7 @@ export default function ContactCtaSection() {
           </a>
 
           <a
-            href="#/contacto"
+            href="/contacto/"
             className="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-full text-xs sm:text-sm font-medium tracking-wide text-[#363D28] border border-[#363D28]/30 hover:border-[#363D28] hover:bg-[#363D28]/5 transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#363D28] w-full sm:w-auto"
           >
             <Mail className="w-4 h-4" />

@@ -1,4 +1,4 @@
 User-agent: *
-Allow: /raiz/
+Allow: /
 
-Sitemap: https://raizanatolia.github.io/raiz/sitemap.xml
+Sitemap: https://anatoliazapata.com/sitemap.xml

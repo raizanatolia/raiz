@@ -173,7 +173,6 @@ export default function SobreMiPage({ onNavigate }: SobreMiPageProps) {
             <button
               type="button"
               onClick={() => {
-                window.location.hash = '#/mapa-raiz';
                 onNavigate('mapa-raiz');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
@@ -186,7 +185,6 @@ export default function SobreMiPage({ onNavigate }: SobreMiPageProps) {
             <button
               type="button"
               onClick={() => {
-                window.location.hash = '#/contacto';
                 onNavigate('contacto');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}

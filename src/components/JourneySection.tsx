@@ -83,7 +83,7 @@ export default function JourneySection() {
             </div>
 
             <a
-              href="#/contacto"
+              href="/contacto/"
               className="inline-flex items-center justify-center gap-2 w-full py-3.5 px-5 rounded-full text-xs font-semibold tracking-wider uppercase bg-[#363D28] text-[#F2EBDD] hover:bg-[#242A1A] transition-colors text-center shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#363D28]"
             >
               <Mail className="w-4 h-4" />

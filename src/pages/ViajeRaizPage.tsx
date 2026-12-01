@@ -59,11 +59,19 @@ const BASE_INCLUSIONS = [
 ];
 
 export default function ViajeRaizPage({ onNavigate }: ViajeRaizPageProps) {
+  const VIAJE_VIDEO_ID = '7L5fM4O1euY';
   const [isVideoModalOpen, setIsVideoModalOpen] = useState(false);
+  const [thumbQuality, setThumbQuality] = useState<'maxresdefault' | 'hqdefault'>('maxresdefault');
   const [formSubmitted, setFormSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const videoTriggerRef = useRef<HTMLButtonElement>(null);
   const videoCloseButtonRef = useRef<HTMLButtonElement>(null);
+
+  const thumbnailUrl = `https://i.ytimg.com/vi/${VIAJE_VIDEO_ID}/${thumbQuality}.jpg`;
+
+  const fallbackToHq = useCallback(() => {
+    setThumbQuality((prev) => (prev === 'maxresdefault' ? 'hqdefault' : prev));
+  }, []);
 
   const handleCloseVideoModal = useCallback(() => {
     setIsVideoModalOpen(false);
@@ -287,33 +295,34 @@ export default function ViajeRaizPage({ onNavigate }: ViajeRaizPageProps) {
             </h2>
           </div>
 
-          {/* Card de Video interactivo con Chispas laterales */}
-          <div className="relative max-w-2xl mx-auto my-4">
+          {/* Card de Video vertical 9:16 centrado con portada real de YouTube */}
+          <div className="relative max-w-[300px] sm:max-w-[340px] md:max-w-[360px] mx-auto my-4">
             <button
               ref={videoTriggerRef}
               type="button"
               onClick={() => setIsVideoModalOpen(true)}
-              className="w-full text-left block group relative rounded-3xl overflow-hidden shadow-lg border border-[#363D28]/10 cursor-pointer bg-[#363D28] transition-transform hover:scale-[1.01] focus:outline-none focus:ring-2 focus:ring-[#5A6836] focus:ring-offset-4 focus:ring-offset-[#FAF7F2]"
+              className="w-full aspect-[9/16] text-left block group relative rounded-3xl overflow-hidden shadow-lg border border-[#363D28]/15 cursor-pointer bg-[#140B1A] transition-transform hover:scale-[1.01] focus:outline-none focus:ring-2 focus:ring-[#5A6836] focus:ring-offset-4 focus:ring-offset-[#FAF7F2]"
               aria-label="Ver video: Conoce el Viaje RAÍZ por dentro, 2 minutos y 27 segundos"
             >
-              {/* Imagen de preview de Anatolia con chin on hand */}
+              {/* Miniatura vertical real del Short (object-cover recorta únicamente las bandas laterales del lienzo horizontal) */}
               <img
-                src={BRAND_ASSETS.anatoliaSplitCard}
-                alt="Presentación en video de Viaje RAÍZ con Anatolia Zapata"
-                className="w-full h-72 sm:h-96 object-cover opacity-95 group-hover:opacity-100 transition-opacity"
+                src={thumbnailUrl}
+                alt="Portada del video Conoce el Viaje RAÍZ en 2 minutos con Anatolia Zapata"
+                onError={fallbackToHq}
+                onLoad={(e) => {
+                  if (thumbQuality === 'maxresdefault' && e.currentTarget.naturalWidth <= 120) {
+                    fallbackToHq();
+                  }
+                }}
+                className="absolute inset-0 w-full h-full object-cover object-center opacity-95 group-hover:opacity-100 transition-opacity"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
 
-              {/* Botón Play central blanco limpio */}
-              <div className="absolute inset-0 flex items-center justify-center">
-                <div className="w-16 h-16 sm:w-20 sm:h-20 bg-white/95 rounded-full flex items-center justify-center shadow-xl group-hover:scale-110 transition-transform">
-                  <Play className="w-7 h-7 sm:w-8 sm:h-8 text-[#222918] fill-[#222918] ml-1" />
+              {/* Controles centrados sobre la zona del público para dejar legibles el titular superior y el logo RAÍZ inferior */}
+              <div className="absolute top-[74%] left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 flex items-center gap-2.5 whitespace-nowrap">
+                <div className="w-12 h-12 sm:w-14 sm:h-14 bg-white/95 rounded-full flex items-center justify-center shadow-xl group-hover:scale-110 transition-transform shrink-0">
+                  <Play className="w-5 h-5 sm:w-6 sm:h-6 text-[#222918] fill-[#222918] ml-0.5" />
                 </div>
-              </div>
-
-              {/* Tag de click para ver */}
-              <div className="absolute bottom-4 left-4 right-4 text-center">
-                <span className="bg-[#222918]/85 text-[#FAF7F2] text-xs font-semibold px-4 py-1.5 rounded-full backdrop-blur-xs tabular-nums">
+                <span className="bg-[#222918]/90 text-[#FAF7F2] text-xs font-semibold px-3.5 py-1.5 rounded-full shadow-lg border border-white/15 backdrop-blur-xs tabular-nums">
                   Ver video · 2:27
                 </span>
               </div>
@@ -472,7 +481,6 @@ export default function ViajeRaizPage({ onNavigate }: ViajeRaizPageProps) {
                   <button
                     type="button"
                     onClick={() => {
-                      window.location.hash = '#/bitacora-raiz';
                       onNavigate('bitacora-raiz');
                       window.scrollTo({ top: 0, behavior: 'smooth' });
                     }}
@@ -1036,7 +1044,7 @@ export default function ViajeRaizPage({ onNavigate }: ViajeRaizPageProps) {
                 <div className="relative rounded-2xl overflow-hidden bg-[#222918] aspect-[9/16] w-full max-w-[min(100%,340px,33.75dvh)] sm:max-w-[min(100%,380px,36dvh)] shadow-inner">
                   <iframe
                     className="w-full h-full border-0"
-                    src="https://www.youtube.com/embed/7L5fM4O1euY"
+                    src={`https://www.youtube.com/embed/${VIAJE_VIDEO_ID}`}
                     title="Conoce el Viaje RAÍZ por dentro - Video vertical con Anatolia Zapata"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                     allowFullScreen
@@ -1062,7 +1070,7 @@ export default function ViajeRaizPage({ onNavigate }: ViajeRaizPageProps) {
                     <ChevronRight className="w-4 h-4" />
                   </button>
                   <a
-                    href="https://youtube.com/shorts/7L5fM4O1euY"
+                    href={`https://youtube.com/shorts/${VIAJE_VIDEO_ID}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#363D28]/75 hover:text-[#222918] underline underline-offset-4 transition-colors"

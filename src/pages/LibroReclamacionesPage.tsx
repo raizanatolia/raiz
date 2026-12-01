@@ -7,7 +7,6 @@ interface LibroReclamacionesPageProps {
 
 export default function LibroReclamacionesPage({ onNavigate }: LibroReclamacionesPageProps) {
   const handleBack = () => {
-    window.location.hash = '#/';
     onNavigate('home');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
