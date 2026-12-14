@@ -16,6 +16,7 @@ export type PageId =
   | 'mapa-raiz'
   | 'viaje-raiz'
   | 'bitacora-raiz'
+  | 'agenda'
   | 'contacto'
   | 'politica-de-privacidad'
   | 'libro-de-reclamaciones';
@@ -161,6 +162,15 @@ export const PAGE_METADATA: Record<PageId, PageMeta> = {
     ogImage: OFFICIAL_OG_IMAGE,
     ogType: 'product',
     h1: 'Un espacio para volver a ti.',
+  },
+  agenda: {
+    title: 'Sesión de Claridad con Anatolia Zapata | Método RAÍZ',
+    description:
+      'Agenda una sesión virtual de 30 minutos con Anatolia Zapata para conversar sobre tu momento actual, resolver tus dudas y explorar tu siguiente paso.',
+    canonical: `${SITE_URL}/agenda/`,
+    ogImage: OFFICIAL_OG_IMAGE,
+    ogType: 'website',
+    h1: 'Hagamos una pausa para hablar de ti.',
   },
   contacto: {
     title: 'Contacto | Conversemos con Anatolia Zapata · RAÍZ',

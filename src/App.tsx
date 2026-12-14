@@ -19,6 +19,7 @@ import CursosRetosPage from './pages/CursosRetosPage';
 import MapaRaizPage from './pages/MapaRaizPage';
 import ViajeRaizPage from './pages/ViajeRaizPage';
 import BitacoraRaizPage from './pages/BitacoraRaizPage';
+import AgendaPage from './pages/AgendaPage';
 import ContactoPage from './pages/ContactoPage';
 import PoliticaPrivacidadPage from './pages/PoliticaPrivacidadPage';
 import LibroReclamacionesPage from './pages/LibroReclamacionesPage';
@@ -42,6 +43,7 @@ export const VALID_PAGES: Record<string, PageId> = {
   'mapa-raiz': 'mapa-raiz',
   'viaje-raiz': 'viaje-raiz',
   'bitacora-raiz': 'bitacora-raiz',
+  agenda: 'agenda',
   contacto: 'contacto',
   'politica-de-privacidad': 'politica-de-privacidad',
   'libro-de-reclamaciones': 'libro-de-reclamaciones',
@@ -301,6 +303,7 @@ export default function App() {
             {currentPage === 'mapa-raiz' && <MapaRaizPage onNavigate={handleNavigate} />}
             {currentPage === 'viaje-raiz' && <ViajeRaizPage onNavigate={handleNavigate} />}
             {currentPage === 'bitacora-raiz' && <BitacoraRaizPage onNavigate={handleNavigate} />}
+            {currentPage === 'agenda' && <AgendaPage />}
             {currentPage === 'contacto' && <ContactoPage onNavigate={handleNavigate} />}
             {currentPage === 'politica-de-privacidad' && <PoliticaPrivacidadPage onNavigate={handleNavigate} />}
             {currentPage === 'libro-de-reclamaciones' && <LibroReclamacionesPage onNavigate={handleNavigate} />}

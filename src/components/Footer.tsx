@@ -17,6 +17,7 @@ interface FooterProps {
 
 export default function Footer({ onNavigate, currentPage = 'home' }: FooterProps) {
   const isHome = currentPage === 'home';
+  const isAgenda = currentPage === 'agenda';
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -45,6 +46,82 @@ export default function Footer({ onNavigate, currentPage = 'home' }: FooterProps
         window.scrollTo({ top: document.body.scrollHeight / 2, behavior: 'smooth' });
     }, 150);
   };
+
+  if (isAgenda) {
+    return (
+      <footer className="bg-[#242A1A] text-[#F5EFEB] py-10 border-t border-[#F5EFEB]/10">
+        <div className="max-w-[1220px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-6 border-b border-[#F5EFEB]/12">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-5">
+              <a
+                href="/"
+                onClick={(e) => handleLink('/', e)}
+                className="inline-block select-none group w-fit"
+                aria-label="RAÍZ · Anatolia Zapata - Ir al inicio"
+              >
+                <img
+                  src={BRAND_ASSETS.logoHorizontal}
+                  alt="RAÍZ · Anatolia Zapata"
+                  className="h-8 sm:h-9 w-auto object-contain brightness-0 invert opacity-95 group-hover:opacity-100 transition-opacity"
+                />
+              </a>
+              <span className="hidden sm:inline text-[#F5EFEB]/25" aria-hidden="true">|</span>
+              <p className="text-xs sm:text-sm font-sans text-[#F5EFEB]/75 font-light">
+                Comprende tu raíz. Transforma tus decisiones.
+              </p>
+            </div>
+
+            <nav
+              aria-label="Enlaces legales y de contacto"
+              className="flex flex-wrap items-center gap-x-6 gap-y-2.5 text-xs font-sans text-[#F5EFEB]/80"
+            >
+              <a
+                href="/politica-de-privacidad/"
+                onClick={(e) => handleLink('/politica-de-privacidad/', e)}
+                className="hover:text-white underline-offset-4 hover:underline transition-colors py-1"
+              >
+                Política de privacidad
+              </a>
+              <a
+                href="/politica-de-privacidad/"
+                onClick={(e) => handleLink('/politica-de-privacidad/', e)}
+                className="hover:text-white underline-offset-4 hover:underline transition-colors py-1"
+              >
+                Términos y condiciones
+              </a>
+              <a
+                href="/libro-de-reclamaciones/"
+                onClick={(e) => handleLink('/libro-de-reclamaciones/', e)}
+                className="hover:text-white underline-offset-4 hover:underline transition-colors py-1"
+              >
+                Libro de reclamaciones
+              </a>
+              <a
+                href="/contacto/"
+                onClick={(e) => handleLink('/contacto/', e)}
+                className="hover:text-white underline-offset-4 hover:underline transition-colors py-1"
+              >
+                Contacto
+              </a>
+            </nav>
+          </div>
+
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-sans text-[#F5EFEB]/65">
+            <p>© {new Date().getFullYear()} RAÍZ · Anatolia Zapata. Todos los derechos reservados.</p>
+            <button
+              type="button"
+              onClick={scrollToTop}
+              className="inline-flex items-center gap-1.5 hover:text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F5EFEB] p-1 cursor-pointer"
+              aria-label="Volver arriba"
+            >
+              <span>Volver arriba</span>
+              <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      </footer>
+    );
+  }
 
   return (
     <footer className="bg-[#242A1A] text-[#F5EFEB] pt-14 sm:pt-16 pb-10 border-t border-[#363D28] relative overflow-hidden">

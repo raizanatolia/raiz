@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import Logo from './Logo';
 import { NAV_LINKS, PageId } from '../data/content';
-import { Menu, X, ArrowUpRight } from 'lucide-react';
+import { Menu, X, ArrowUpRight, ArrowLeft } from 'lucide-react';
 
 interface HeaderProps {
   currentPage: PageId;
@@ -10,6 +10,7 @@ interface HeaderProps {
 }
 
 export default function Header({ currentPage, onNavigate }: HeaderProps) {
+  const isAgenda = currentPage === 'agenda';
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -63,6 +64,45 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
     onNavigate(resolvedPage);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
+  if (isAgenda) {
+    return (
+      <header
+        className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
+          scrolled
+            ? 'bg-[#F2EBDD]/95 backdrop-blur-md shadow-xs border-b border-[#363D28]/10 py-3.5'
+            : 'bg-[#F2EBDD]/90 backdrop-blur-xs py-4 md:py-4.5 border-b border-[#363D28]/8'
+        }`}
+      >
+        <div className="max-w-[1220px] mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+          <div className="flex items-center shrink-0">
+            <Logo
+              variant="horizontal"
+              size="md"
+              href="/"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('home');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+            />
+          </div>
+
+          <a
+            href="/"
+            onClick={(e) => handleLinkClick('/', e)}
+            className="inline-flex items-center gap-1.5 min-h-[44px] px-2 text-xs sm:text-sm font-sans font-medium text-[#363D28]/80 hover:text-[#363D28] transition-colors group whitespace-nowrap shrink-0"
+          >
+            <ArrowLeft
+              className="w-4 h-4 text-[#A18347] group-hover:-translate-x-0.5 transition-transform duration-200"
+              aria-hidden="true"
+            />
+            <span>Volver al inicio</span>
+          </a>
+        </div>
+      </header>
+    );
+  }
 
   return (
     <>

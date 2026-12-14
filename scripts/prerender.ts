@@ -29,6 +29,7 @@ import {
   SENSE_OF_RAIZ_CONCEPTS,
   SITE_URL,
 } from '../src/data/content';
+import { CALENDLY_CONFIG } from '../src/config/calendly';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -611,6 +612,101 @@ const ROUTES: RouteConfig[] = [
       SHARED_ORG_SCHEMA,
       makeWebPage('sobre-mi', 'AboutPage'),
       makeBreadcrumbs('Sobre mí', PAGE_METADATA['sobre-mi'].canonical),
+    ]
+  ),
+  createRoute(
+    'agenda',
+    'agenda',
+    '0.9',
+    'weekly',
+    () => `
+      <div class="min-h-screen bg-[#F2EBDD] text-[#363D28] font-sans">
+        <header class="border-b border-[#363D28]/15 bg-[#F2EBDD]">
+          <div class="max-w-6xl mx-auto px-5 py-4 flex items-center justify-between gap-4">
+            <a href="/" class="font-serif text-2xl font-semibold text-[#363D28]">RAÍZ · Anatolia Zapata</a>
+            <a href="/" class="text-sm font-medium text-[#363D28] hover:underline">← Volver al inicio</a>
+          </div>
+        </header>
+        <main id="main-content" class="max-w-5xl mx-auto px-5 py-12 space-y-10">
+          <section class="space-y-5">
+            <p class="text-xs uppercase tracking-widest text-[#A18347] font-semibold">SESIÓN DE CLARIDAD · ANATOLIA ZAPATA</p>
+            <h1 class="text-4xl md:text-5xl font-bold text-[#222719] leading-tight">${escapeHtml(PAGE_METADATA.agenda.h1)}</h1>
+            <p class="text-lg text-[#363D28]/90 leading-relaxed max-w-2xl">
+              Entre todo lo que haces, lo que resuelves y las personas que cuidas, ¿cuándo fue la última vez que te diste un espacio para pensar en lo que tú quieres?
+            </p>
+            <p class="text-base text-[#463F37] leading-relaxed max-w-2xl">
+              Te invito a conversar conmigo durante 30 minutos para mirar juntas dónde estás hoy, qué quieres construir y qué podría ayudarte a dar tu siguiente paso.
+            </p>
+            <ul class="flex flex-wrap gap-6 text-sm text-[#363D28] pt-2">
+              <li>30 minutos</li>
+              <li>Sesión individual</li>
+              <li>Modalidad virtual</li>
+            </ul>
+          </section>
+          <section id="calendario-reserva" class="p-6 rounded-2xl bg-[#FBF8F2] border border-[#363D28]/15 space-y-4">
+            <h2 class="text-2xl font-bold text-[#222719]">Elige un momento para ti.</h2>
+            <p class="text-sm text-[#463F37]">Selecciona el día y la hora que mejor se adapten a tu agenda.</p>
+            <p class="text-sm text-[#463F37]">¿Tienes dificultades para visualizar la agenda?</p>
+            <a
+              href="${escapeHtml(CALENDLY_CONFIG.eventUrl)}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-block bg-[#363D28] text-[#F2EBDD] font-bold text-sm uppercase px-6 py-3 rounded-full"
+            >
+              Abrir calendario en una nueva pestaña ↗
+            </a>
+          </section>
+          <section class="p-6 rounded-2xl bg-[#EAE2D2]/50 border border-[#363D28]/10 space-y-2">
+            <h2 class="text-xl font-bold text-[#222719]">¿Ya tienes tu Mapa RAÍZ?</h2>
+            <p class="text-sm text-[#363D28]">
+              Si ya realizaste tu mapa, tenlo a la mano. Podemos conversar sobre lo que descubriste, los recursos que hoy te sostienen y aquello que te gustaría fortalecer.
+            </p>
+            <p class="text-sm text-[#463F37]">
+              Si todavía no lo has hecho, también podemos empezar desde lo que estás viviendo hoy.
+            </p>
+          </section>
+        </main>
+        <footer class="border-t border-[#363D28]/15 bg-[#242A1A] text-[#F2EBDD] px-5 py-8">
+          <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-4 text-sm">
+            <p>${escapeHtml(BRAND.fullName)} · ${escapeHtml(BRAND.tagline)}</p>
+            <div class="flex flex-wrap gap-4">
+              <a href="/politica-de-privacidad/" class="underline">Política de privacidad</a>
+              <a href="/libro-de-reclamaciones/" class="underline">Libro de reclamaciones</a>
+              <a href="/contacto/" class="underline">Contacto</a>
+            </div>
+          </div>
+        </footer>
+      </div>
+    `.trim(),
+    () => [
+      SHARED_ORG_SCHEMA,
+      SHARED_PERSON_SCHEMA,
+      makeWebPage('agenda'),
+      makeBreadcrumbs('Sesión de Claridad', PAGE_METADATA.agenda.canonical),
+      {
+        '@context': 'https://schema.org',
+        '@type': 'Service',
+        name: 'Sesión de Claridad con Anatolia Zapata',
+        serviceType: 'Sesión individual virtual de 30 minutos',
+        provider: { '@id': `${SITE_URL}/#person` },
+        url: PAGE_METADATA.agenda.canonical,
+        description: PAGE_METADATA.agenda.description,
+        potentialAction: {
+          '@type': 'ReserveAction',
+          target: {
+            '@type': 'EntryPoint',
+            urlTemplate: CALENDLY_CONFIG.eventUrl,
+            actionPlatform: [
+              'http://schema.org/DesktopWebPlatform',
+              'http://schema.org/MobileWebPlatform',
+            ],
+          },
+          result: {
+            '@type': 'Reservation',
+            name: 'Sesión de Claridad de 30 minutos con Anatolia Zapata',
+          },
+        },
+      },
     ]
   ),
   createRoute(
