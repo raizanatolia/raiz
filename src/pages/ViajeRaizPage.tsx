@@ -5,6 +5,7 @@ import {
   submitToFormSubmit,
   buildMailtoFallbackUrl,
   buildWhatsAppFallbackUrl,
+  buildWhatsAppUrl,
   FORMSUBMIT_CONFIG,
 } from '../config/forms';
 import { Mail, MapPin, Laptop, BookOpen, Gift, Play, X, CheckCircle2, ChevronRight, HelpCircle, Target, Calendar, Sparkles, Compass, ExternalLink, AlertCircle, MessageCircle } from 'lucide-react';
@@ -198,7 +199,7 @@ export default function ViajeRaizPage({ onNavigate }: ViajeRaizPageProps) {
     };
   }, [addonAccion, addonContinuidad]);
 
-  const whatsAppCheckoutUrl = `https://wa.me/51940497864?text=${encodeURIComponent(currentPlan.whatsAppMessage)}`;
+  const whatsAppCheckoutUrl = buildWhatsAppUrl(currentPlan.whatsAppMessage);
 
   const handleFormSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();

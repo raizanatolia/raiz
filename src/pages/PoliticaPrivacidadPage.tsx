@@ -1,5 +1,6 @@
 import { PageId } from '../data/content';
-import { ShieldCheck, Mail, ArrowLeft, CheckCircle2, AlertCircle } from 'lucide-react';
+import { openPrivacyPreferencesModal } from '../lib/consent';
+import { ShieldCheck, Mail, ArrowLeft, AlertCircle, SlidersHorizontal } from 'lucide-react';
 
 interface PoliticaPrivacidadPageProps {
   onNavigate: (page: PageId) => void;
@@ -71,16 +72,17 @@ export default function PoliticaPrivacidadPage({ onNavigate }: PoliticaPrivacida
               2. Datos Personales que se Recopilan
             </h2>
             <p>
-              A través de los formularios disponibles en este sitio web (páginas <em>Personas</em>, <em>Organizaciones</em> y <em>Contacto</em>), únicamente se solicita y recopila la información estrictamente necesaria para atender tus consultas:
+              A través de los formularios disponibles en este sitio web (páginas <em>Personas</em>, <em>Organizaciones</em>, <em>Contacto</em> y <em>Sesión de Claridad (/agenda/)</em>), únicamente se solicita y recopila la información estrictamente necesaria para atender tus consultas o evaluar tu solicitud de sesión:
             </p>
             <ul className="list-disc pl-5 space-y-1.5 text-sm sm:text-base">
               <li><strong>Nombre y apellidos</strong>: para identificarte y dirigirnos a ti con cercanía y respeto.</li>
-              <li><strong>Correo electrónico</strong>: para responder a tu inquietud o coordinar una conversación exploratoria.</li>
+              <li><strong>Correo electrónico</strong>: para responder a tu inquietud, confirmar seguimiento o compartir información solicitada.</li>
+              <li><strong>Número de WhatsApp (con prefijo internacional)</strong>: en la solicitud de Sesión de Claridad, para poder coordinar contigo la verificación manual de pago y el acceso a la agenda.</li>
               <li><strong>Organización / Empresa</strong>: únicamente en el formulario de organizaciones, para comprender el contexto de tu equipo.</li>
-              <li><strong>Motivo de consulta y notas opcionales</strong>: para conocer brevemente qué dimensión o temática deseas explorar.</li>
+              <li><strong>Motivo de consulta, respuestas de contexto y notas opcionales</strong>: para conocer brevemente qué te gustaría trabajar antes de conversar.</li>
             </ul>
             <p className="text-xs text-[#363D28]/70">
-              No solicitamos datos sensibles (salud, opiniones políticas, convicciones religiosas o situaciones íntimas) a través de nuestros formularios públicos.
+              No solicitamos datos sensibles (salud clínica, datos bancarios, opiniones políticas, convicciones religiosas o información personal de terceras personas) a través de nuestros formularios públicos.
             </p>
           </section>
 
@@ -111,12 +113,14 @@ export default function PoliticaPrivacidadPage({ onNavigate }: PoliticaPrivacida
               Para operar este sitio web de manera segura y eficiente, se emplean servicios tecnológicos de terceros debidamente seleccionados:
             </p>
             <ul className="list-disc pl-5 space-y-1.5 text-sm sm:text-base">
-              <li><strong>FormSubmit.co</strong>: servicio tecnológico externo empleado como canal seguro de transmisión de los formularios hacia el correo oficial (<code className="text-xs bg-[#FAF7F2] px-1 py-0.5 rounded">raizanatolia@gmail.com</code>). FormSubmit procesa la transmisión técnica sin comercializar los datos.</li>
+              <li><strong>FormSubmit.co</strong>: servicio tecnológico externo empleado como canal de transmisión de los formularios (incluyendo las solicitudes de Sesión de Claridad) hacia el correo oficial (<code className="text-xs bg-[#FAF7F2] px-1 py-0.5 rounded">raizanatolia@gmail.com</code>).</li>
+              <li><strong>WhatsApp (Meta Platforms)</strong>: canal externo de mensajería directa que solo se abre si tú pulsas voluntariamente el botón de coordinación tras enviar tu formulario, para verificar el medio de pago y enviarte posteriormente el enlace de horarios. No enviamos tus respuestas ni datos de formulario dentro del enlace de WhatsApp.</li>
               <li><strong>GitHub Pages</strong>: plataforma de alojamiento web estático donde se publican las páginas del proyecto.</li>
               <li><strong>Cloudinary</strong>: red de entrega de contenido (CDN) empleada exclusivamente para optimizar y servir imágenes estáticas oficiales.</li>
+              <li><strong>Metricool y Meta Pixel (solo bajo consentimiento previo)</strong>: herramientas opcionales de analítica y medición publicitaria descritas en el apartado 7, que permanecen desactivadas hasta tu autorización expresa.</li>
             </ul>
             <p>
-              No vendemos, alquilamos ni cedemos tus datos personales a empresas de publicidad ni a intermediarios comerciales de ningún tipo.
+              No vendemos, alquilamos ni cedemos tus datos personales a intermediarios comerciales ni terceros no autorizados.
             </p>
           </section>
 
@@ -174,13 +178,40 @@ export default function PoliticaPrivacidadPage({ onNavigate }: PoliticaPrivacida
           </section>
 
           {/* Section 7 */}
-          <section className="space-y-3">
-            <h2 className="text-xl sm:text-2xl font-serif text-[#363D28] font-normal">
-              7. Cookies y Tecnologías de Rastreo
-            </h2>
+          <section className="bg-[#FAF7F2] p-6 sm:p-8 rounded-2xl border border-[#363D28]/10 space-y-4">
+            <div className="flex items-center gap-2">
+              <ShieldCheck className="w-5 h-5 text-[#5A6836]" aria-hidden="true" />
+              <h2 className="text-xl sm:text-2xl font-serif text-[#363D28] font-normal">
+                7. Cookies, Almacenamiento Local y Medición Opcional
+              </h2>
+            </div>
             <p>
-              Este sitio web opera de forma limpia y minimalista. <strong>No empleamos cookies publicitarias, píxeles de seguimiento ni herramientas de analítica invasiva</strong> (como Meta Pixel, TikTok Pixel o Google Analytics). Únicamente se utilizan recursos técnicos indispensables para la visualización correcta de tipografías y el funcionamiento básico de la navegación.
+              En este sitio distinguimos con total claridad entre el almacenamiento técnico indispensable y las tecnologías opcionales de analítica y publicidad. <strong>Ambas categorías opcionales permanecen desactivadas por defecto</strong> hasta que tú eliges activarlas desde el aviso de privacidad o desde el pie de página.
             </p>
+            <ul className="list-disc pl-5 space-y-2 text-sm sm:text-base">
+              <li>
+                <strong>Almacenamiento técnico necesario</strong>: guarda tu elección de privacidad (<code className="text-xs bg-[#F2EBDD] px-1 py-0.5 rounded">localStorage</code>) y conserva únicamente parámetros estándar de origen de campaña (<code className="text-xs bg-[#F2EBDD] px-1 py-0.5 rounded">utm_*</code> sin datos personales) durante tu sesión de navegación para mantener coherencia en los formularios.
+              </li>
+              <li>
+                <strong>Analítica (Metricool) — opcional</strong>: si decides aceptarla, carga el script estadístico de Metricool en el dominio oficial para obtener métricas agregadas de páginas visitadas y lecturas generales.
+              </li>
+              <li>
+                <strong>Publicidad y atribución (Meta Pixel) — opcional</strong>: si decides aceptarla, permite medir vistas de página, el envío aceptado del formulario de Sesión de Claridad (<em>Lead</em>) y la acción voluntaria de pulsar el botón de coordinación por WhatsApp (<em>Contact</em>). No enviamos coincidencias avanzadas con nombres, correos o teléfonos, ni compartimos tus respuestas del formulario con plataformas publicitarias.
+              </li>
+            </ul>
+            <p className="text-sm">
+              Puedes aceptar, rechazar o configurar estas categorías por separado en cualquier momento sin perder el acceso a ningún contenido ni formulario del sitio.
+            </p>
+            <div className="pt-1">
+              <button
+                type="button"
+                onClick={openPrivacyPreferencesModal}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-semibold tracking-wider uppercase border border-[#363D28]/30 text-[#363D28] hover:bg-[#363D28] hover:text-[#F2EBDD] transition-colors cursor-pointer"
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Cambiar preferencias de privacidad</span>
+              </button>
+            </div>
           </section>
         </div>
 

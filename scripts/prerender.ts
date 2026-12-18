@@ -29,7 +29,8 @@ import {
   SENSE_OF_RAIZ_CONCEPTS,
   SITE_URL,
 } from '../src/data/content';
-import { CALENDLY_CONFIG } from '../src/config/calendly';
+import { CLARITY_SESSION_CONFIG } from '../src/config/claritySession';
+import { formatWhatsAppNumber } from '../src/config/forms';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -632,29 +633,29 @@ const ROUTES: RouteConfig[] = [
             <p class="text-xs uppercase tracking-widest text-[#A18347] font-semibold">SESIÓN DE CLARIDAD · ANATOLIA ZAPATA</p>
             <h1 class="text-4xl md:text-5xl font-bold text-[#222719] leading-tight">${escapeHtml(PAGE_METADATA.agenda.h1)}</h1>
             <p class="text-lg text-[#363D28]/90 leading-relaxed max-w-2xl">
-              Entre todo lo que haces, lo que resuelves y las personas que cuidas, ¿cuándo fue la última vez que te diste un espacio para pensar en lo que tú quieres?
+              En esta sesión individual vamos a conversar sobre lo que estás viviendo, qué te gustaría cambiar y cuál podría ser tu siguiente paso.
             </p>
-            <p class="text-base text-[#463F37] leading-relaxed max-w-2xl">
-              Te invito a conversar conmigo durante 30 minutos para mirar juntas dónde estás hoy, qué quieres construir y qué podría ayudarte a dar tu siguiente paso.
-            </p>
-            <ul class="flex flex-wrap gap-6 text-sm text-[#363D28] pt-2">
-              <li>30 minutos</li>
-              <li>Sesión individual</li>
-              <li>Modalidad virtual</li>
-            </ul>
+            <div class="rounded-2xl bg-[#FBF8F2] border border-[#363D28]/14 p-5 max-w-xl space-y-1.5">
+              <p class="text-sm font-bold text-[#222719]">${escapeHtml(CLARITY_SESSION_CONFIG.summaryLine)}</p>
+              <p class="text-sm font-semibold text-[#5A6836]">${escapeHtml(CLARITY_SESSION_CONFIG.investmentLine)}</p>
+              <p class="text-xs text-[#463F37]">${escapeHtml(CLARITY_SESSION_CONFIG.viajeRaizDiscountNote)}</p>
+            </div>
+            <ol class="space-y-2 text-sm text-[#363D28] max-w-xl">
+              <li>1. Cuéntame qué te gustaría trabajar.</li>
+              <li>2. Coordinamos el pago por WhatsApp.</li>
+              <li>3. Una vez confirmado el pago, te envío el enlace para que elijas tu horario.</li>
+            </ol>
           </section>
-          <section id="calendario-reserva" class="p-6 rounded-2xl bg-[#FBF8F2] border border-[#363D28]/15 space-y-4">
-            <h2 class="text-2xl font-bold text-[#222719]">Elige un momento para ti.</h2>
-            <p class="text-sm text-[#463F37]">Selecciona el día y la hora que mejor se adapten a tu agenda.</p>
-            <p class="text-sm text-[#463F37]">¿Tienes dificultades para visualizar la agenda?</p>
-            <a
-              href="${escapeHtml(CALENDLY_CONFIG.eventUrl)}"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="inline-block bg-[#363D28] text-[#F2EBDD] font-bold text-sm uppercase px-6 py-3 rounded-full"
-            >
-              Abrir calendario en una nueva pestaña ↗
-            </a>
+          <section id="formulario-sesion-claridad" class="p-6 rounded-2xl bg-[#FBF8F2] border border-[#363D28]/15 space-y-4">
+            <h2 class="text-2xl font-bold text-[#222719]">Responde estas preguntas breves</h2>
+            <p class="text-sm text-[#463F37]">
+              Completa tus datos y respuestas en esta página para habilitar el paso de coordinación de pago por WhatsApp al ${escapeHtml(formatWhatsAppNumber())}.
+            </p>
+            <noscript>
+              <p class="text-sm text-[#222719]">
+                Habilita JavaScript para completar y enviar el formulario previo, o escríbenos a <a href="mailto:${escapeHtml(CONTACT.email)}" class="underline">${escapeHtml(CONTACT.email)}</a>.
+              </p>
+            </noscript>
           </section>
           <section class="p-6 rounded-2xl bg-[#EAE2D2]/50 border border-[#363D28]/10 space-y-2">
             <h2 class="text-xl font-bold text-[#222719]">¿Ya tienes tu Mapa RAÍZ?</h2>
@@ -682,29 +683,21 @@ const ROUTES: RouteConfig[] = [
       SHARED_ORG_SCHEMA,
       SHARED_PERSON_SCHEMA,
       makeWebPage('agenda'),
-      makeBreadcrumbs('Sesión de Claridad', PAGE_METADATA.agenda.canonical),
+      makeBreadcrumbs('Sesión de claridad', PAGE_METADATA.agenda.canonical),
       {
         '@context': 'https://schema.org',
         '@type': 'Service',
-        name: 'Sesión de Claridad con Anatolia Zapata',
-        serviceType: 'Sesión individual virtual de 30 minutos',
+        name: 'Sesión de claridad con Anatolia Zapata',
+        serviceType: `Sesión individual online de ${CLARITY_SESSION_CONFIG.durationLabel}`,
         provider: { '@id': `${SITE_URL}/#person` },
         url: PAGE_METADATA.agenda.canonical,
         description: PAGE_METADATA.agenda.description,
-        potentialAction: {
-          '@type': 'ReserveAction',
-          target: {
-            '@type': 'EntryPoint',
-            urlTemplate: CALENDLY_CONFIG.eventUrl,
-            actionPlatform: [
-              'http://schema.org/DesktopWebPlatform',
-              'http://schema.org/MobileWebPlatform',
-            ],
-          },
-          result: {
-            '@type': 'Reservation',
-            name: 'Sesión de Claridad de 30 minutos con Anatolia Zapata',
-          },
+        offers: {
+          '@type': 'Offer',
+          price: String(CLARITY_SESSION_CONFIG.priceAmount),
+          priceCurrency: CLARITY_SESSION_CONFIG.priceCurrency,
+          url: PAGE_METADATA.agenda.canonical,
+          availability: 'https://schema.org/InStock',
         },
       },
     ]
@@ -783,7 +776,7 @@ const ROUTES: RouteConfig[] = [
           <p class="text-xs uppercase tracking-widest text-[#A18347] font-semibold">TRANSPARENCIA Y PROTECCIÓN DE DATOS</p>
           <h1 class="text-3xl md:text-4xl font-serif text-[#363D28] leading-tight">${escapeHtml(PAGE_METADATA['politica-de-privacidad'].h1)}</h1>
           <p class="text-base text-[#363D28]/85">
-            Información sobre el tratamiento de datos personales, finalidades, seguridad y ejercicio de derechos ARCO en RAÍZ · Anatolia Zapata conforme a la Ley N.º 29733 de Perú y su Reglamento D.S. N.º 016-2024-JUS.
+            Información sobre el tratamiento de datos personales en formularios (incluyendo Sesión de Claridad), envío mediante FormSubmit.co, coordinación voluntaria por WhatsApp, y controles opt-in de Analítica (Metricool) y Publicidad (Meta Pixel) conforme a la Ley N.º 29733 de Perú y su Reglamento D.S. N.º 016-2024-JUS.
           </p>
           <p class="text-sm text-[#363D28]">Contacto para derechos ARCO: <a href="mailto:${escapeHtml(CONTACT.email)}" class="underline">${escapeHtml(CONTACT.email)}</a></p>
         </section>

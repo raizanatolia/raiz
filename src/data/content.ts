@@ -5,6 +5,7 @@
  */
 
 import { FaqItem, NavLink, ResourceItem } from '../types';
+import { CLARITY_SESSION_CONFIG } from '../config/claritySession';
 
 export type PageId =
   | 'home'
@@ -164,9 +165,8 @@ export const PAGE_METADATA: Record<PageId, PageMeta> = {
     h1: 'Un espacio para volver a ti.',
   },
   agenda: {
-    title: 'Sesión de Claridad con Anatolia Zapata | Método RAÍZ',
-    description:
-      'Agenda una sesión virtual de 30 minutos con Anatolia Zapata para conversar sobre tu momento actual, resolver tus dudas y explorar tu siguiente paso.',
+    title: `Sesión de claridad de ${CLARITY_SESSION_CONFIG.durationLabel} | Anatolia Zapata`,
+    description: `Conversa con Anatolia en una sesión individual online de ${CLARITY_SESSION_CONFIG.durationLabel}. Inversión de ${CLARITY_SESSION_CONFIG.priceDisplay}, descontables de Viaje RAÍZ. Completa el formulario previo para coordinar el pago por WhatsApp.`,
     canonical: `${SITE_URL}/agenda/`,
     ogImage: OFFICIAL_OG_IMAGE,
     ogType: 'website',

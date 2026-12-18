@@ -1,6 +1,7 @@
 import type React from 'react';
 import { PageId, CONTACT } from '../data/content';
 import { BRAND_ASSETS } from '../data/images';
+import { openPrivacyPreferencesModal } from '../lib/consent';
 import {
   ArrowUp,
   Instagram,
@@ -103,6 +104,13 @@ export default function Footer({ onNavigate, currentPage = 'home' }: FooterProps
               >
                 Contacto
               </a>
+              <button
+                type="button"
+                onClick={openPrivacyPreferencesModal}
+                className="hover:text-white underline-offset-4 hover:underline transition-colors py-1 cursor-pointer text-left"
+              >
+                Preferencias de privacidad
+              </button>
             </nav>
           </div>
 
@@ -211,6 +219,13 @@ export default function Footer({ onNavigate, currentPage = 'home' }: FooterProps
                   >
                     FAQs
                   </a>
+                  <button
+                    type="button"
+                    onClick={openPrivacyPreferencesModal}
+                    className="text-[#F5EFEB]/75 hover:text-white transition-colors text-left cursor-pointer"
+                  >
+                    Preferencias de privacidad
+                  </button>
                 </div>
               </div>
             </div>

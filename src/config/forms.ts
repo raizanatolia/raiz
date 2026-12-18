@@ -1,18 +1,31 @@
 /**
  * Configuración centralizada de envío de formularios vía FormSubmit.co
- * con timeout controlado y canales alternativos directos.
- * RAÍZ · Anatolia Zapata
+ * y canal oficial único de WhatsApp de RAÍZ · Anatolia Zapata.
  */
+
+export const WHATSAPP_CONTACT = {
+  digits: '51949465083',
+  display: '+51 949 465 083',
+} as const;
+
+export function formatWhatsAppNumber(): string {
+  return WHATSAPP_CONTACT.display;
+}
+
+export function buildWhatsAppUrl(message: string): string {
+  return `https://wa.me/${WHATSAPP_CONTACT.digits}?text=${encodeURIComponent(message)}`;
+}
 
 export const FORMSUBMIT_CONFIG = {
   recipientEmail: 'raizanatolia@gmail.com',
-  whatsappNumber: '51940497864',
+  whatsappNumber: WHATSAPP_CONTACT.digits,
   endpoint: 'https://formsubmit.co/ajax/raizanatolia@gmail.com',
   timeoutMs: 10000,
   subjects: {
     persona: 'RAÍZ | Nueva consulta personal',
     organizacion: 'RAÍZ | Nueva solicitud de organización',
     contacto: 'RAÍZ | Nueva consulta de contacto',
+    claridad: 'RAÍZ | Solicitud de sesión de claridad',
   },
   template: 'table',
   captcha: 'false',
@@ -97,6 +110,5 @@ export function buildWhatsAppFallbackUrl(intro: string, lines: Array<[string, st
     .map(([label, value]) => `• ${label}: ${value.trim()}`)
     .join('\n');
   const message = details ? `${intro}\n\n${details}` : intro;
-  return `https://wa.me/${FORMSUBMIT_CONFIG.whatsappNumber}?text=${encodeURIComponent(message)}`;
+  return buildWhatsAppUrl(message);
 }
-

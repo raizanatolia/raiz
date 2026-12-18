@@ -1,4 +1,5 @@
 import { PageId } from '../data/content';
+import { buildWhatsAppUrl } from '../config/forms';
 import { Package, Laptop, Sprout } from 'lucide-react';
 import {
   ScrollReveal,
@@ -84,7 +85,7 @@ export default function BitacoraRaizPage({ onNavigate }: BitacoraRaizPageProps) 
                     </div>
 
                     <a
-                      href="https://wa.me/51940497864?text=Hola%20Anatolia,%20quiero%20comprar%20la%20Bit%C3%A1cora%20F%C3%ADsica%20(US$33)"
+                      href={buildWhatsAppUrl('Hola Anatolia, quiero comprar la Bitácora Física (US$33)')}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="w-full bg-[#54662E] hover:bg-[#3D4C1F] text-white font-black text-xs uppercase tracking-wider py-3.5 px-4 rounded-full inline-flex items-center justify-center gap-2 transition-all shadow-2xs text-center"
@@ -114,7 +115,7 @@ export default function BitacoraRaizPage({ onNavigate }: BitacoraRaizPageProps) 
                     </div>
 
                     <a
-                      href="https://wa.me/51940497864?text=Hola%20Anatolia,%20quiero%20comprar%20la%20Bit%C3%A1cora%20Digital%20(US$17)"
+                      href={buildWhatsAppUrl('Hola Anatolia, quiero comprar la Bitácora Digital (US$17)')}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="w-full bg-white hover:bg-[#222918] hover:text-white border-2 border-[#222918] text-[#222918] font-black text-xs uppercase tracking-wider py-3 px-4 rounded-full inline-flex items-center justify-center gap-2 transition-all text-center"

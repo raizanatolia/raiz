@@ -10,6 +10,9 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ScrollProgressBar, BOTANICAL_EASE } from './components/ScrollMotion';
 import Header from './components/Header';
 import Footer from './components/Footer';
+import PrivacyPreferences from './components/PrivacyPreferences';
+import { syncTrackingForRoute } from './lib/analytics';
+import { buildPreservedUtmSearch } from './lib/utm';
 import HomePage from './pages/HomePage';
 import PersonasPage from './pages/PersonasPage';
 import OrganizacionesPage from './pages/OrganizacionesPage';
@@ -112,10 +115,19 @@ function getAnchorTargetFromHash(): string | null {
 export default function App() {
   const [currentPage, setCurrentPage] = useState<AppRoute>(resolvePageFromUrl);
 
+  const normalizedPath =
+    currentPage === 'home'
+      ? '/'
+      : currentPage === 'not-found'
+        ? '/404.html'
+        : `/${currentPage}/`;
+
   const handleNavigate = useCallback((page: PageId) => {
     setCurrentPage(page);
     if (typeof window !== 'undefined') {
       const newPath = page === 'home' ? '/' : `/${page}/`;
+      const utmSearch = buildPreservedUtmSearch(window.location.search);
+      const nextUrl = `${newPath}${utmSearch}`;
       const hashRoute = window.location.hash.replace(/^#\/?/, '').replace(/\/+$/, '');
       const callerJustSetMatchingHash =
         (page === 'home' && window.location.hash === '#/') || hashRoute === page;
@@ -123,9 +135,9 @@ export default function App() {
       if (window.location.pathname !== newPath || window.location.hash !== '') {
         try {
           if (callerJustSetMatchingHash) {
-            window.history.replaceState({ page }, '', newPath);
+            window.history.replaceState({ page }, '', nextUrl);
           } else {
-            window.history.pushState({ page }, '', newPath);
+            window.history.pushState({ page }, '', nextUrl);
           }
         } catch {
           window.location.hash = page === 'home' ? '#/' : `#/${page}`;
@@ -133,6 +145,11 @@ export default function App() {
       }
     }
   }, []);
+
+  // Sync tracking strictly on normalized route changes (never on anchors or form inputs)
+  useEffect(() => {
+    void syncTrackingForRoute(normalizedPath);
+  }, [normalizedPath]);
 
   // Scroll to anchor on initial mount if present
   useEffect(() => {
@@ -303,13 +320,16 @@ export default function App() {
             {currentPage === 'mapa-raiz' && <MapaRaizPage onNavigate={handleNavigate} />}
             {currentPage === 'viaje-raiz' && <ViajeRaizPage onNavigate={handleNavigate} />}
             {currentPage === 'bitacora-raiz' && <BitacoraRaizPage onNavigate={handleNavigate} />}
-            {currentPage === 'agenda' && <AgendaPage />}
+            {currentPage === 'agenda' && <AgendaPage onNavigate={handleNavigate} />}
             {currentPage === 'contacto' && <ContactoPage onNavigate={handleNavigate} />}
             {currentPage === 'politica-de-privacidad' && <PoliticaPrivacidadPage onNavigate={handleNavigate} />}
             {currentPage === 'libro-de-reclamaciones' && <LibroReclamacionesPage onNavigate={handleNavigate} />}
             {currentPage === 'not-found' && <NotFoundPage onNavigate={handleNavigate} />}
           </motion.div>
         </main>
+
+        {/* Granular Privacy Consent Banner & Config Modal */}
+        <PrivacyPreferences currentPath={normalizedPath} onNavigate={handleNavigate} />
 
         {/* Footer */}
         <Footer
