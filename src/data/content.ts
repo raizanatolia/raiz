@@ -6,6 +6,7 @@
 
 import { FaqItem, NavLink, ResourceItem } from '../types';
 import { CLARITY_SESSION_CONFIG } from '../config/claritySession';
+import { LEGAL_ENTITY } from '../config/legal';
 
 export type PageId =
   | 'home'
@@ -19,6 +20,7 @@ export type PageId =
   | 'bitacora-raiz'
   | 'agenda'
   | 'contacto'
+  | 'terminos-y-condiciones'
   | 'politica-de-privacidad'
   | 'libro-de-reclamaciones';
 
@@ -46,9 +48,9 @@ export const BRAND = {
 };
 
 export const CONTACT = {
-  email: 'raiz@anatoliazapata.com',
-  commercialEmail: 'raiz@anatoliazapata.com',
-  legalEmail: 'raizanatolia@gmail.com',
+  email: LEGAL_ENTITY.corporateEmail,
+  commercialEmail: LEGAL_ENTITY.corporateEmail,
+  legalEmail: LEGAL_ENTITY.privacyAndClaimsEmail,
   mapUrl: 'https://cjyyftsgcb.zite.so/',
   socials: {
     instagram: 'https://www.instagram.com/anatoliazapata/',
@@ -184,23 +186,32 @@ export const PAGE_METADATA: Record<PageId, PageMeta> = {
     ogType: 'website',
     h1: 'Conversemos.',
   },
+  'terminos-y-condiciones': {
+    title: 'Términos y Condiciones | RAÍZ · Anatolia Zapata',
+    description:
+      'Términos y condiciones de uso del sitio web, Mapa RAÍZ, Sesión de claridad, reprogramaciones y servicios de RAÍZ · Anatolia Zapata (ANATOSUMA S.A.C.).',
+    canonical: `${SITE_URL}/terminos-y-condiciones/`,
+    ogImage: OFFICIAL_OG_IMAGE,
+    ogType: 'website',
+    h1: 'Términos y Condiciones de Uso',
+  },
   'politica-de-privacidad': {
     title: 'Política de Privacidad y Datos Personales | RAÍZ',
     description:
-      'Información sobre el tratamiento de datos personales, finalidades y ejercicio de derechos ARCO en RAÍZ · Anatolia Zapata conforme a la Ley N.º 29733.',
+      'Información sobre el tratamiento de datos personales, finalidades, proveedores tecnológicos y ejercicio de derechos ARCO en RAÍZ · Anatolia Zapata (ANATOSUMA S.A.C.) conforme a la Ley N.º 29733.',
     canonical: `${SITE_URL}/politica-de-privacidad/`,
     ogImage: OFFICIAL_OG_IMAGE,
     ogType: 'website',
     h1: 'Política de Privacidad y Protección de Datos Personales',
   },
   'libro-de-reclamaciones': {
-    title: 'Libro de Reclamaciones Virtual | RAÍZ · Anatolia Zapata',
+    title: 'Libro de Reclamaciones | RAÍZ · Anatolia Zapata',
     description:
-      'Canal virtual del Libro de Reclamaciones de RAÍZ · Anatolia Zapata conforme al Código de Protección y Defensa del Consumidor (Ley N.º 29571) de Perú.',
+      'Información y canal oficial de atención del Libro de Reclamaciones de RAÍZ · Anatolia Zapata (ANATOSUMA S.A.C., RUC 20613015052) conforme a la Ley N.º 29571.',
     canonical: `${SITE_URL}/libro-de-reclamaciones/`,
     ogImage: OFFICIAL_OG_IMAGE,
     ogType: 'website',
-    h1: 'Libro de Reclamaciones Virtual',
+    h1: 'Libro de Reclamaciones',
   },
 };
 

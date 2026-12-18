@@ -24,6 +24,7 @@ import ViajeRaizPage from './pages/ViajeRaizPage';
 import BitacoraRaizPage from './pages/BitacoraRaizPage';
 import AgendaPage from './pages/AgendaPage';
 import ContactoPage from './pages/ContactoPage';
+import TerminosCondicionesPage from './pages/TerminosCondicionesPage';
 import PoliticaPrivacidadPage from './pages/PoliticaPrivacidadPage';
 import LibroReclamacionesPage from './pages/LibroReclamacionesPage';
 import NotFoundPage from './pages/NotFoundPage';
@@ -48,6 +49,7 @@ export const VALID_PAGES: Record<string, PageId> = {
   'bitacora-raiz': 'bitacora-raiz',
   agenda: 'agenda',
   contacto: 'contacto',
+  'terminos-y-condiciones': 'terminos-y-condiciones',
   'politica-de-privacidad': 'politica-de-privacidad',
   'libro-de-reclamaciones': 'libro-de-reclamaciones',
 };
@@ -329,6 +331,7 @@ export default function App() {
             {currentPage === 'bitacora-raiz' && <BitacoraRaizPage onNavigate={handleNavigate} />}
             {currentPage === 'agenda' && <AgendaPage onNavigate={handleNavigate} />}
             {currentPage === 'contacto' && <ContactoPage onNavigate={handleNavigate} />}
+            {currentPage === 'terminos-y-condiciones' && <TerminosCondicionesPage onNavigate={handleNavigate} />}
             {currentPage === 'politica-de-privacidad' && <PoliticaPrivacidadPage onNavigate={handleNavigate} />}
             {currentPage === 'libro-de-reclamaciones' && <LibroReclamacionesPage onNavigate={handleNavigate} />}
             {currentPage === 'not-found' && <NotFoundPage onNavigate={handleNavigate} />}

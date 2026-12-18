@@ -38,6 +38,12 @@ import ConsentCheckboxes from '../components/ConsentCheckboxes';
 import TurnstileWidget from '../components/TurnstileWidget';
 import OrganicTrace from '../components/OrganicTrace';
 import {
+  clearAgendaDraft,
+  getAgendaDraft,
+  saveAgendaDraft,
+  setLegalReturnContext,
+} from '../lib/agendaDraft';
+import {
   BOTANICAL_EASE,
   ScrollBrushStroke,
   ScrollReveal,
@@ -48,13 +54,6 @@ interface AgendaPageProps {
 }
 
 type QuestionAnswers = Record<ClarityQuestion['id'], string>;
-
-const INITIAL_ANSWERS: QuestionAnswers = {
-  focusArea: '',
-  changeStage: '',
-  startTimeline: '',
-  viajeInvestmentRange: '',
-};
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -69,16 +68,38 @@ function isValidInternationalWhatsApp(raw: string): boolean {
 export default function AgendaPage({ onNavigate }: AgendaPageProps) {
   const shouldReduceMotion = useReducedMotion();
 
-  const [nombre, setNombre] = useState('');
-  const [email, setEmail] = useState('');
-  const [whatsapp, setWhatsapp] = useState('');
-  const [answers, setAnswers] = useState<QuestionAnswers>(INITIAL_ANSWERS);
-  const [additionalNotes, setAdditionalNotes] = useState('');
-  const [privacyAccepted, setPrivacyAccepted] = useState(false);
-  const [marketingAccepted, setMarketingAccepted] = useState(false);
+  const [initialDraft] = useState(() => getAgendaDraft());
+
+  const [nombre, setNombre] = useState(initialDraft.nombre);
+  const [email, setEmail] = useState(initialDraft.email);
+  const [whatsapp, setWhatsapp] = useState(initialDraft.whatsapp);
+  const [answers, setAnswers] = useState<QuestionAnswers>(initialDraft.answers);
+  const [additionalNotes, setAdditionalNotes] = useState(initialDraft.additionalNotes);
+  const [privacyAccepted, setPrivacyAccepted] = useState(initialDraft.privacyAccepted);
+  const [marketingAccepted, setMarketingAccepted] = useState(initialDraft.marketingAccepted);
   const [honeypot, setHoneypot] = useState('');
   const [turnstileToken, setTurnstileToken] = useState('');
   const [turnstileResetSignal, setTurnstileResetSignal] = useState(0);
+
+  useEffect(() => {
+    saveAgendaDraft({
+      nombre,
+      email,
+      whatsapp,
+      answers,
+      additionalNotes,
+      privacyAccepted,
+      marketingAccepted,
+    });
+  }, [
+    nombre,
+    email,
+    whatsapp,
+    answers,
+    additionalNotes,
+    privacyAccepted,
+    marketingAccepted,
+  ]);
 
   const [validationError, setValidationError] = useState('');
   const [submitError, setSubmitError] = useState('');
@@ -249,6 +270,7 @@ export default function AgendaPage({ onNavigate }: AgendaPageProps) {
 
     if (result.ok) {
       void trackClaritySessionLead();
+      clearAgendaDraft();
       setTurnstileToken('');
       setTurnstileResetSignal((prev) => prev + 1);
       rotateRequestId();
@@ -728,7 +750,12 @@ export default function AgendaPage({ onNavigate }: AgendaPageProps) {
                       marketingChecked={marketingAccepted}
                       onMarketingChange={setMarketingAccepted}
                       disabled={isSubmitting}
-                      onNavigate={onNavigate}
+                      onNavigate={(page) => {
+                        if (page === 'politica-de-privacidad') {
+                          setLegalReturnContext('agenda');
+                        }
+                        onNavigate?.(page);
+                      }}
                     />
 
                     {resolveFormTransport('claridad') !== 'legacy' && (
@@ -768,6 +795,47 @@ export default function AgendaPage({ onNavigate }: AgendaPageProps) {
                         </div>
                       </div>
                     )}
+
+                    {/* Resumen discreto de condiciones de la sesión antes del botón de envío */}
+                    <div className="rounded-xl bg-[#FAF7F2] border border-[#363D28]/14 px-4 py-3.5 text-xs sm:text-[13px] font-sans text-[#463F37] space-y-1.5 leading-relaxed">
+                      <p className="font-semibold text-[#222719]">
+                        Sesión de claridad · 40 minutos · US$25
+                      </p>
+                      <p>El importe se descuenta de Viaje RAÍZ si decides iniciar el programa.</p>
+                      <p>Puedes solicitar una reprogramación con al menos 4 horas de anticipación.</p>
+                      <p>
+                        Las cancelaciones por decisión de la participante no contemplan devolución, salvo los
+                        casos previstos por la legislación aplicable.
+                      </p>
+                      <p className="pt-1">
+                        <a
+                          href="/terminos-y-condiciones/"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            saveAgendaDraft({
+                              nombre,
+                              email,
+                              whatsapp,
+                              answers,
+                              additionalNotes,
+                              privacyAccepted,
+                              marketingAccepted,
+                            });
+                            setLegalReturnContext('agenda');
+                            if (onNavigate) {
+                              onNavigate('terminos-y-condiciones');
+                            } else {
+                              window.history.pushState(null, '', '/terminos-y-condiciones/');
+                              window.dispatchEvent(new PopStateEvent('popstate'));
+                            }
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                          }}
+                          className="font-semibold text-[#222719] underline underline-offset-2 hover:text-[#5A6836] transition-colors"
+                        >
+                          Consultar términos y condiciones
+                        </a>
+                      </p>
+                    </div>
 
                     {/* Botón de envío */}
                     <div className="pt-1 space-y-2">

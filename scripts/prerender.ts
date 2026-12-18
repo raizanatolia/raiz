@@ -31,6 +31,7 @@ import {
 } from '../src/data/content';
 import { CLARITY_SESSION_CONFIG } from '../src/config/claritySession';
 import { formatWhatsAppNumber } from '../src/config/forms';
+import { LEGAL_ENTITY } from '../src/config/legal';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -93,9 +94,10 @@ function renderStaticShell(mainHtml: string): string {
       </main>
       <footer class="border-t border-[#363D28]/15 bg-[#363D28] text-[#F2EBDD] px-5 py-10">
         <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-4 text-sm">
-          <p>${escapeHtml(BRAND.fullName)} · ${escapeHtml(BRAND.tagline)}</p>
+          <p>${escapeHtml(LEGAL_ENTITY.brandName)} · ${escapeHtml(LEGAL_ENTITY.legalName)} · RUC ${escapeHtml(LEGAL_ENTITY.ruc)}</p>
           <div class="flex flex-wrap gap-4">
             <a href="/contacto/" class="underline">Contacto (${escapeHtml(CONTACT.email)})</a>
+            <a href="/terminos-y-condiciones/" class="underline">Términos y condiciones</a>
             <a href="/politica-de-privacidad/" class="underline">Política de Privacidad</a>
             <a href="/libro-de-reclamaciones/" class="underline">Libro de Reclamaciones</a>
           </div>
@@ -110,11 +112,21 @@ const SHARED_ORG_SCHEMA = {
   '@type': 'Organization',
   '@id': `${SITE_URL}/#organization`,
   name: 'RAÍZ',
-  alternateName: 'RAÍZ · Anatolia Zapata',
+  alternateName: LEGAL_ENTITY.brandName,
+  legalName: LEGAL_ENTITY.legalName,
+  taxID: LEGAL_ENTITY.ruc,
   url: `${SITE_URL}/`,
   logo: 'https://res.cloudinary.com/rus3f4tb/image/upload/v1792767322/RAIZ_HorizontalLogoTransparente.png',
   image: OFFICIAL_OG_IMAGE,
-  email: CONTACT.email,
+  email: LEGAL_ENTITY.corporateEmail,
+  telephone: LEGAL_ENTITY.whatsappDisplay,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: LEGAL_ENTITY.postalAddress.streetAddress,
+    addressLocality: LEGAL_ENTITY.postalAddress.addressLocality,
+    addressRegion: LEGAL_ENTITY.postalAddress.addressRegion,
+    addressCountry: LEGAL_ENTITY.postalAddress.addressCountry,
+  },
   sameAs: [
     CONTACT.socials.instagram,
     CONTACT.socials.tiktok,
@@ -668,8 +680,9 @@ const ROUTES: RouteConfig[] = [
         </main>
         <footer class="border-t border-[#363D28]/15 bg-[#242A1A] text-[#F2EBDD] px-5 py-8">
           <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-4 text-sm">
-            <p>${escapeHtml(BRAND.fullName)} · ${escapeHtml(BRAND.tagline)}</p>
+            <p>${escapeHtml(LEGAL_ENTITY.brandName)} · ${escapeHtml(LEGAL_ENTITY.legalName)} · RUC ${escapeHtml(LEGAL_ENTITY.ruc)}</p>
             <div class="flex flex-wrap gap-4">
+              <a href="/terminos-y-condiciones/" class="underline">Términos y condiciones</a>
               <a href="/politica-de-privacidad/" class="underline">Política de privacidad</a>
               <a href="/libro-de-reclamaciones/" class="underline">Libro de reclamaciones</a>
               <a href="/contacto/" class="underline">Contacto</a>
@@ -765,6 +778,28 @@ const ROUTES: RouteConfig[] = [
     ]
   ),
   createRoute(
+    'terminos-y-condiciones',
+    'terminos-y-condiciones',
+    '0.3',
+    'yearly',
+    () =>
+      renderStaticShell(`
+        <section class="space-y-4 max-w-3xl">
+          <p class="text-xs uppercase tracking-widest text-[#7A5F2B] font-semibold">CONDICIONES DE USO Y CONTRATACIÓN</p>
+          <h1 class="text-3xl md:text-4xl font-serif text-[#363D28] leading-tight">${escapeHtml(PAGE_METADATA['terminos-y-condiciones'].h1)}</h1>
+          <p class="text-base text-[#363D28]/85">
+            Condiciones aplicables al sitio web, Mapa RAÍZ, Sesión de claridad de 40 minutos (US$25, descontable de Viaje RAÍZ), reprogramaciones solicitadas por WhatsApp oficial con al menos 4 horas de anticipación, cancelaciones conforme a la normativa peruana y programas de acompañamiento de ${escapeHtml(LEGAL_ENTITY.legalName)} (RUC ${escapeHtml(LEGAL_ENTITY.ruc)}).
+          </p>
+          <p class="text-sm text-[#363D28]">Domicilio fiscal: ${escapeHtml(LEGAL_ENTITY.fiscalAddress)} · Contacto: <a href="mailto:${escapeHtml(LEGAL_ENTITY.corporateEmail)}" class="underline">${escapeHtml(LEGAL_ENTITY.corporateEmail)}</a></p>
+        </section>
+      `),
+    () => [
+      SHARED_ORG_SCHEMA,
+      makeWebPage('terminos-y-condiciones'),
+      makeBreadcrumbs('Términos y Condiciones', PAGE_METADATA['terminos-y-condiciones'].canonical),
+    ]
+  ),
+  createRoute(
     'politica-de-privacidad',
     'politica-de-privacidad',
     '0.3',
@@ -775,9 +810,9 @@ const ROUTES: RouteConfig[] = [
           <p class="text-xs uppercase tracking-widest text-[#7A5F2B] font-semibold">TRANSPARENCIA Y PROTECCIÓN DE DATOS</p>
           <h1 class="text-3xl md:text-4xl font-serif text-[#363D28] leading-tight">${escapeHtml(PAGE_METADATA['politica-de-privacidad'].h1)}</h1>
           <p class="text-base text-[#363D28]/85">
-            Información sobre el tratamiento de datos personales en formularios (incluyendo Sesión de Claridad), envío mediante infraestructura segura de recepción (Cloudflare Workers y/o FormSubmit.co), gestión operativa mínima en Brevo sin mezclar notas ni respuestas privadas, consentimiento libre y separado para comunicaciones, coordinación voluntaria por WhatsApp y controles opt-in de analítica y publicidad conforme a la Ley N.º 29733 de Perú y su Reglamento D.S. N.º 016-2024-JUS.
+            Información sobre el tratamiento de datos personales por ${escapeHtml(LEGAL_ENTITY.legalName)} (RUC ${escapeHtml(LEGAL_ENTITY.ruc)}), recepción segura de formularios mediante Cloudflare Workers, Turnstile y D1, gestión operativa mínima en Brevo, herramienta Mapa RAÍZ en Zite, consentimiento libre y separado para comunicaciones, coordinación voluntaria por WhatsApp y preferencias opt-in de medición conforme a la Ley N.º 29733 y su Reglamento D.S. N.º 016-2024-JUS.
           </p>
-          <p class="text-sm text-[#363D28]">Contacto comercial: <a href="mailto:${escapeHtml(CONTACT.commercialEmail)}" class="underline">${escapeHtml(CONTACT.commercialEmail)}</a> · Derechos ARCO: <a href="mailto:${escapeHtml(CONTACT.legalEmail)}" class="underline">${escapeHtml(CONTACT.legalEmail)}</a></p>
+          <p class="text-sm text-[#363D28]">Contacto comercial: <a href="mailto:${escapeHtml(LEGAL_ENTITY.corporateEmail)}" class="underline">${escapeHtml(LEGAL_ENTITY.corporateEmail)}</a> · Derechos ARCO: <a href="mailto:${escapeHtml(LEGAL_ENTITY.privacyAndClaimsEmail)}" class="underline">${escapeHtml(LEGAL_ENTITY.privacyAndClaimsEmail)}</a></p>
         </section>
       `),
     () => [
@@ -794,12 +829,12 @@ const ROUTES: RouteConfig[] = [
     () =>
       renderStaticShell(`
         <section class="space-y-4 max-w-3xl">
-          <p class="text-xs uppercase tracking-widest text-[#7A5F2B] font-semibold">CUMPLIMIENTO NORMATIVO PERUANO</p>
+          <p class="text-xs uppercase tracking-widest text-[#7A5F2B] font-semibold">ATENCIÓN AL CONSUMIDOR · LEY N.º 29571</p>
           <h1 class="text-3xl md:text-4xl font-serif text-[#363D28] leading-tight">${escapeHtml(PAGE_METADATA['libro-de-reclamaciones'].h1)}</h1>
           <p class="text-base text-[#363D28]/85">
-            Canal oficial para la atención de disconformidades, reclamos y quejas conforme a la Ley N.º 29571 (Código de Protección y Defensa del Consumidor) y directivas de INDECOPI.
+            Información oficial del proveedor ${escapeHtml(LEGAL_ENTITY.legalName)} (RUC ${escapeHtml(LEGAL_ENTITY.ruc)}) y canal habilitado para la presentación de reclamos y quejas conforme al Código de Protección y Defensa del Consumidor (Ley N.º 29571) de Perú.
           </p>
-          <p class="text-sm text-[#363D28]">Correo de atención: <a href="mailto:${escapeHtml(CONTACT.legalEmail)}" class="underline">${escapeHtml(CONTACT.legalEmail)}</a></p>
+          <p class="text-sm text-[#363D28]">Domicilio fiscal: ${escapeHtml(LEGAL_ENTITY.fiscalAddress)} · Correo de atención: <a href="mailto:${escapeHtml(LEGAL_ENTITY.privacyAndClaimsEmail)}" class="underline">${escapeHtml(LEGAL_ENTITY.privacyAndClaimsEmail)}</a></p>
         </section>
       `),
     () => [

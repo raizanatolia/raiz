@@ -1,173 +1,228 @@
+import { Mail, MessageCircle, ExternalLink } from 'lucide-react';
 import { PageId } from '../data/content';
-import { BookOpen, Mail, ArrowLeft, AlertCircle, FileText, CheckCircle2 } from 'lucide-react';
+import {
+  LEGAL_DATES,
+  LEGAL_ENTITY,
+  LIBRO_RECLAMACIONES_CONFIG,
+} from '../config/legal';
+import LegalPageLayout, { LegalTocItem } from '../components/LegalPageLayout';
 
 interface LibroReclamacionesPageProps {
   onNavigate: (page: PageId) => void;
 }
 
+const TOC_ITEMS: LegalTocItem[] = [
+  { id: 'proveedor', number: '01.', title: 'Identificación del proveedor' },
+  { id: 'definiciones', number: '02.', title: 'Diferencia entre Reclamo y Queja' },
+  { id: 'estado-canal', number: '03.', title: 'Estado actual del canal virtual' },
+  { id: 'como-presentar', number: '04.', title: 'Cómo presentar tu reclamo o queja' },
+  { id: 'plazo-atencion', number: '05.', title: 'Plazo de atención y canales' },
+];
+
 export default function LibroReclamacionesPage({ onNavigate }: LibroReclamacionesPageProps) {
-  const handleBack = () => {
-    onNavigate('home');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
   return (
-    <div className="pt-32 pb-20 md:pt-40 md:pb-28">
-      <div className="max-w-4xl mx-auto px-5 sm:px-8">
-        {/* Breadcrumb / Return */}
-        <button
-          type="button"
-          onClick={handleBack}
-          className="inline-flex items-center gap-2 text-xs font-sans uppercase tracking-widest text-[#363D28]/70 hover:text-[#363D28] mb-8 transition-colors group"
-        >
-          <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-1 transition-transform" />
-          <span>Volver al inicio</span>
-        </button>
-
-        {/* Header */}
-        <header className="border-b border-[#363D28]/15 pb-8 mb-10">
-          <div className="inline-flex items-center gap-2 mb-3">
-            <span className="w-6 h-[1.5px] bg-[#7A5F2B]" aria-hidden="true" />
-            <span className="text-xs font-sans tracking-[0.24em] uppercase text-[#363D28]/90 font-semibold">
-              CUMPLIMIENTO NORMATIVO PERUANO · LEY N.º 29571 Y LEY N.º 32495
-            </span>
-          </div>
-
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-serif text-[#363D28] tracking-tight leading-tight mb-4">
-            Libro de Reclamaciones Virtual
-          </h1>
-
-          <p className="text-sm font-sans text-[#363D28]/75 leading-relaxed">
-            Espacio informativo y canal oficial para la atención de disconformidades, reclamos y quejas conforme
-            a las directivas del Instituto Nacional de Defensa de la Competencia y de la Protección de la Propiedad Intelectual (INDECOPI).
-          </p>
-        </header>
-
-        {/* Technical Notice & Integration Status */}
-        <div className="p-6 sm:p-8 rounded-2xl bg-[#FAF7F2] border border-[#363D28]/15 mb-10 space-y-4">
-          <div className="flex items-start gap-3">
-            <AlertCircle className="w-5 h-5 text-[#7A5F2B] shrink-0 mt-0.5" />
-            <div className="text-sm font-sans text-[#363D28]/85 leading-relaxed">
-              <strong className="block text-[#363D28] font-semibold mb-1">
-                Aviso sobre la plataforma operativa y numeración correlativa:
-              </strong>
-              Conforme al Reglamento del Libro de Reclamaciones (D.S. N.º 011-2011-PCM y modificatorias de la Ley N.º 32495), las plataformas virtuales requieren un sistema de numeración correlativa inmutable, emisión automática de constancia de recepción al consumidor y custodia certificada de expedientes.
-              <br /><br />
-              Al ser este sitio un entorno estático en GitHub Pages, la integración automatizada de correlativos se encuentra en proceso de enlace con el servicio backend certificado. En tanto se culmina dicha vinculación, <strong>garantizamos la recepción y atención prioritaria de cualquier reclamo o queja</strong> a través de nuestro canal directo oficial.
+    <LegalPageLayout
+      currentPage="libro-de-reclamaciones"
+      eyebrow="ATENCIÓN AL CONSUMIDOR · LEY N.º 29571"
+      title="Libro de Reclamaciones"
+      subtitle="Información oficial y canal habilitado para la presentación de reclamos y quejas sobre los servicios de RAÍZ · Anatolia Zapata conforme a la normativa peruana de protección al consumidor."
+      lastUpdatedLabel={LEGAL_DATES.libroLastUpdated}
+      tocItems={TOC_ITEMS}
+      onNavigate={onNavigate}
+    >
+      {/* 01 */}
+      <section id="proveedor" className="scroll-mt-28 pb-7 border-b border-[#363D28]/12 space-y-3">
+        <h2 className="text-xl sm:text-2xl font-serif font-medium text-[#222719]">
+          01. Identificación del proveedor del servicio
+        </h2>
+        <div className="rounded-2xl bg-[#FAF7F2] border border-[#363D28]/12 p-5 sm:p-6">
+          <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm font-sans">
+            <div>
+              <dt className="text-xs uppercase tracking-wider text-[#463F37] font-semibold">
+                Razón social
+              </dt>
+              <dd className="mt-0.5 font-semibold text-[#222719]">{LEGAL_ENTITY.legalName}</dd>
             </div>
+            <div>
+              <dt className="text-xs uppercase tracking-wider text-[#463F37] font-semibold">RUC</dt>
+              <dd className="mt-0.5 font-semibold text-[#222719]">{LEGAL_ENTITY.ruc}</dd>
+            </div>
+            <div>
+              <dt className="text-xs uppercase tracking-wider text-[#463F37] font-semibold">
+                Nombre comercial
+              </dt>
+              <dd className="mt-0.5 text-[#222719]">{LEGAL_ENTITY.brandName}</dd>
+            </div>
+            <div>
+              <dt className="text-xs uppercase tracking-wider text-[#463F37] font-semibold">
+                Correo corporativo
+              </dt>
+              <dd className="mt-0.5">
+                <a
+                  href={`mailto:${LEGAL_ENTITY.corporateEmail}`}
+                  className="text-[#222719] underline underline-offset-2 hover:text-[#5A6836]"
+                >
+                  {LEGAL_ENTITY.corporateEmail}
+                </a>
+              </dd>
+            </div>
+            <div className="sm:col-span-2">
+              <dt className="text-xs uppercase tracking-wider text-[#463F37] font-semibold">
+                Domicilio fiscal
+              </dt>
+              <dd className="mt-0.5 text-[#222719]">{LEGAL_ENTITY.fiscalAddress}</dd>
+            </div>
+            <div className="sm:col-span-2">
+              <dt className="text-xs uppercase tracking-wider text-[#463F37] font-semibold">
+                Correo para recepción de reclamos y quejas
+              </dt>
+              <dd className="mt-0.5">
+                <a
+                  href={`mailto:${LIBRO_RECLAMACIONES_CONFIG.intakeEmail}`}
+                  className="font-semibold text-[#222719] underline underline-offset-2 hover:text-[#5A6836]"
+                >
+                  {LIBRO_RECLAMACIONES_CONFIG.intakeEmail}
+                </a>
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      {/* 02 */}
+      <section id="definiciones" className="scroll-mt-28 pb-7 border-b border-[#363D28]/12 space-y-4">
+        <h2 className="text-xl sm:text-2xl font-serif font-medium text-[#222719]">
+          02. Diferencia entre Reclamo y Queja
+        </h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="p-5 sm:p-6 rounded-2xl bg-[#FAF7F2] border border-[#363D28]/12 space-y-2">
+            <p className="text-xs font-sans tracking-[0.18em] uppercase text-[#7A5F2B] font-semibold">
+              SOBRE EL SERVICIO
+            </p>
+            <h3 className="text-xl font-serif font-medium text-[#222719]">Reclamo</h3>
+            <p className="text-sm font-sans text-[#363D28] leading-relaxed">
+              Disconformidad directamente relacionada con los servicios contratados o prestados por{' '}
+              {LEGAL_ENTITY.legalName}.
+            </p>
+          </div>
+          <div className="p-5 sm:p-6 rounded-2xl bg-[#FAF7F2] border border-[#363D28]/12 space-y-2">
+            <p className="text-xs font-sans tracking-[0.18em] uppercase text-[#7A5F2B] font-semibold">
+              SOBRE LA ATENCIÓN
+            </p>
+            <h3 className="text-xl font-serif font-medium text-[#222719]">Queja</h3>
+            <p className="text-sm font-sans text-[#363D28] leading-relaxed">
+              Disconformidad que no se refiere al servicio en sí, sino al malestar o descontento respecto a la
+              atención recibida.
+            </p>
           </div>
         </div>
+      </section>
 
-        {/* Distinción entre Reclamo y Queja */}
-        <section className="mb-10">
-          <h2 className="text-xl sm:text-2xl font-serif text-[#363D28] mb-4">
-            Definiciones oficiales conforme a INDECOPI
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="p-6 rounded-2xl bg-[#FAF7F2] border border-[#363D28]/10">
-              <span className="text-xs font-sans tracking-widest uppercase text-[#7A5F2B] font-semibold block mb-2">
-                DISCONFORMIDAD DIRECTA
-              </span>
-              <h3 className="text-lg font-serif font-semibold text-[#363D28] mb-2">
-                Reclamo
-              </h3>
-              <p className="text-xs sm:text-sm font-sans text-[#363D28]/80 leading-relaxed font-light">
-                Disconformidad relacionada con los servicios adquiridos o contratados, cuando el consumidor considera que no se ha cumplido con lo ofrecido o acordado.
-              </p>
-            </div>
-
-            <div className="p-6 rounded-2xl bg-[#FAF7F2] border border-[#363D28]/10">
-              <span className="text-xs font-sans tracking-widest uppercase text-[#7A5F2B] font-semibold block mb-2">
-                MALESTAR O ATENCIÓN
-              </span>
-              <h3 className="text-lg font-serif font-semibold text-[#363D28] mb-2">
-                Queja
-              </h3>
-              <p className="text-xs sm:text-sm font-sans text-[#363D28]/80 leading-relaxed font-light">
-                Disconformidad que no se refiere directamente al servicio brindado, sino al trato, la atención al público o el malestar generado durante la interacción.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        {/* Modelo Informativo de Hoja de Reclamación */}
-        <section className="bg-white/80 p-6 sm:p-10 rounded-3xl border border-[#363D28]/15 shadow-xs mb-10 space-y-6">
-          <div className="border-b border-[#363D28]/10 pb-4 flex items-center justify-between flex-wrap gap-2">
-            <div>
-              <span className="text-xs font-sans tracking-widest uppercase text-[#7A5F2B] font-semibold block">
-                FORMATO OFICIAL
-              </span>
-              <h3 className="text-xl font-serif font-medium text-[#363D28]">
-                Hoja de Reclamación Virtual N.º [Correlativo en trámite]
-              </h3>
-            </div>
-            <span className="text-xs font-sans text-[#363D28]/60 bg-[#FAF7F2] px-3 py-1.5 rounded-full border border-[#363D28]/10">
-              Fecha: {new Date().toLocaleDateString('es-PE')}
-            </span>
-          </div>
-
-          {/* 1. Datos del Proveedor */}
-          <div className="space-y-2 text-xs sm:text-sm font-sans text-[#363D28]/85">
-            <h4 className="font-semibold uppercase tracking-wider text-[#363D28] text-xs">
-              1. Identificación del Proveedor del Servicio
-            </h4>
-            <div className="p-4 rounded-xl bg-[#FAF7F2] border border-[#363D28]/10 space-y-1">
-              <p><strong>Titular / Marca:</strong> RAÍZ · Anatolia Zapata</p>
-              <p><strong>Razón Social / RUC:</strong> En proceso de consignación registral por la titular</p>
-              <p><strong>Correo oficial para notificaciones:</strong> raizanatolia@gmail.com</p>
-            </div>
-          </div>
-
-          {/* 2. Procedimiento de envío directo */}
-          <div className="space-y-3 text-xs sm:text-sm font-sans text-[#363D28]/85">
-            <h4 className="font-semibold uppercase tracking-wider text-[#363D28] text-xs">
-              2. Cómo presentar tu Reclamo o Queja
-            </h4>
-            <p className="leading-relaxed">
-              Para garantizar que tu solicitud cuente con fecha fehaciente de recepción, por favor envía un correo a <strong>raizanatolia@gmail.com</strong> indicando en el asunto: <code className="bg-[#FAF7F2] px-2 py-0.5 rounded text-[#363D28] font-mono text-xs">Reclamo / Queja - [Tu Nombre]</code> con la siguiente información indispensable:
-            </p>
-            <div className="p-4 rounded-xl bg-[#FAF7F2] border border-[#363D28]/10 space-y-2 text-xs">
-              <p><strong>a) Identificación del consumidor:</strong> Nombres, apellidos, documento de identidad (DNI/CE), correo electrónico y domicilio.</p>
-              <p><strong>b) Identificación del servicio:</strong> Servicio contratado (ej. Sesión individual, Viaje RAÍZ, Taller organizacional).</p>
-              <p><strong>c) Detalle del reclamo o queja:</strong> Descripción cronológica, clara y respetuosa de los hechos ocurridos.</p>
-              <p><strong>d) Pedido concreto:</strong> Qué solución o acción solicita para atender su disconformidad.</p>
-            </div>
-          </div>
-
-          {/* Plazo Legal */}
-          <div className="pt-2 text-xs font-sans text-[#363D28]/75 leading-relaxed border-t border-[#363D28]/10">
+      {/* 03 */}
+      <section id="estado-canal" className="scroll-mt-28 pb-7 border-b border-[#363D28]/12 space-y-3">
+        <h2 className="text-xl sm:text-2xl font-serif font-medium text-[#222719]">
+          03. Estado actual del Libro de Reclamaciones virtual
+        </h2>
+        {LIBRO_RECLAMACIONES_CONFIG.isAutomatedSystemImplemented &&
+        LIBRO_RECLAMACIONES_CONFIG.officialVirtualFormUrl ? (
+          <div className="rounded-2xl bg-[#FAF7F2] border border-[#363D28]/14 p-5 sm:p-6 space-y-4">
             <p>
-              <strong>Plazo de atención:</strong> Conforme al Código de Protección y Defensa del Consumidor, el proveedor dará respuesta formal a tu reclamo o queja dentro del plazo legal improrrogable de quince (15) días hábiles al correo electrónico que consignes en tu comunicación.
+              Nuestro Libro de Reclamaciones virtual cuenta con un formulario oficial en línea para el
+              registro de tu reclamo o queja:
             </p>
-          </div>
-
-          <div className="pt-2">
             <a
-              href="mailto:raizanatolia@gmail.com?subject=Libro%20de%20Reclamaciones%20-%20RA%C3%8DZ"
-              className="inline-flex items-center justify-center text-center gap-2 px-5 sm:px-6 py-3.5 rounded-full text-xs sm:text-sm font-semibold tracking-wider uppercase bg-[#363D28] text-[#F2EBDD] hover:bg-[#222719] transition-all shadow-xs max-w-full"
+              href={LIBRO_RECLAMACIONES_CONFIG.officialVirtualFormUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-xs font-sans font-bold uppercase tracking-wider bg-[#363D28] text-[#F2EBDD] hover:bg-[#222719] transition-colors"
             >
-              <Mail className="w-4 h-4 shrink-0" />
-              <span>Enviar Hoja de Reclamación <span className="hidden sm:inline">a raizanatolia@gmail.com</span></span>
+              <span>Abrir formulario oficial</span>
+              <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             </a>
           </div>
-        </section>
+        ) : (
+          <p>
+            Este sitio web estático informa los datos oficiales del proveedor y mantiene operativo el canal de
+            atención directa por correo electrónico mientras se implementa un sistema automatizado de Hoja de
+            Reclamación virtual con numeración correlativa y emisión automática de constancia conforme al
+            Reglamento del Libro de Reclamaciones aplicable en Perú.
+          </p>
+        )}
+      </section>
 
-        {/* Footer of legal page */}
-        <div className="pt-8 border-t border-[#363D28]/15 flex items-center justify-between flex-wrap gap-4">
-          <button
-            type="button"
-            onClick={handleBack}
-            className="inline-flex items-center gap-2 text-xs font-sans uppercase tracking-widest text-[#363D28] font-semibold hover:text-[#7A5F2B] transition-colors"
+      {/* 04 */}
+      <section id="como-presentar" className="scroll-mt-28 pb-7 border-b border-[#363D28]/12 space-y-4">
+        <h2 className="text-xl sm:text-2xl font-serif font-medium text-[#222719]">
+          04. Cómo presentar un reclamo o queja
+        </h2>
+        <p>
+          Puedes remitir tu comunicación directamente al correo{' '}
+          <a
+            href={`mailto:${LIBRO_RECLAMACIONES_CONFIG.intakeEmail}?subject=Reclamo%20%2F%20Queja%20-%20RA%C3%8DZ`}
+            className="font-semibold text-[#222719] underline underline-offset-2 hover:text-[#5A6836]"
           >
-            <ArrowLeft className="w-4 h-4" />
-            <span>Regresar a la página principal</span>
-          </button>
+            {LIBRO_RECLAMACIONES_CONFIG.intakeEmail}
+          </a>{' '}
+          indicando en el asunto <span className="font-medium text-[#222719]">«Reclamo / Queja - [Tu Nombre]»</span>{' '}
+          e incluyendo la siguiente información para poder identificar y atender tu caso:
+        </p>
 
-          <span className="text-xs font-sans text-[#363D28]/60">
-            RAÍZ · Anatolia Zapata
-          </span>
+        <ul className="list-disc pl-5 space-y-2 text-[15px] sm:text-base">
+          <li>
+            <strong className="font-semibold text-[#222719]">Identificación de la persona consumidora:</strong>{' '}
+            nombres y apellidos completos, documento de identidad (DNI o CE), correo electrónico y dirección o
+            teléfono de contacto.
+          </li>
+          <li>
+            <strong className="font-semibold text-[#222719]">Identificación del servicio o monto:</strong>{' '}
+            indicación de si corresponde a Sesión de claridad, Viaje RAÍZ, taller o producto, junto con la fecha
+            aproximada de atención o pago.
+          </li>
+          <li>
+            <strong className="font-semibold text-[#222719]">Detalle del hecho:</strong> descripción clara de
+            lo sucedido, señalando si se trata de un reclamo o una queja.
+          </li>
+          <li>
+            <strong className="font-semibold text-[#222719]">Pedido concreto:</strong> solución o respuesta
+            que solicitas.
+          </li>
+        </ul>
+
+        <div className="flex flex-wrap items-center gap-3 pt-1">
+          <a
+            href={`mailto:${LIBRO_RECLAMACIONES_CONFIG.intakeEmail}?subject=Reclamo%20%2F%20Queja%20-%20RA%C3%8DZ`}
+            className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full text-xs font-sans font-bold tracking-wider uppercase bg-[#363D28] text-[#F2EBDD] hover:bg-[#222719] transition-colors"
+          >
+            <Mail className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>Escribir a {LIBRO_RECLAMACIONES_CONFIG.intakeEmail}</span>
+          </a>
+
+          <a
+            href={LIBRO_RECLAMACIONES_CONFIG.whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 px-5 py-3.5 rounded-full text-xs font-sans font-bold tracking-wider uppercase border border-[#363D28]/35 text-[#222719] hover:bg-[#EAE2D2] transition-colors"
+          >
+            <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>WhatsApp {LIBRO_RECLAMACIONES_CONFIG.whatsappDisplay}</span>
+          </a>
         </div>
-      </div>
-    </div>
+      </section>
+
+      {/* 05 */}
+      <section id="plazo-atencion" className="scroll-mt-28 space-y-3">
+        <h2 className="text-xl sm:text-2xl font-serif font-medium text-[#222719]">
+          05. Plazo de atención
+        </h2>
+        <p>
+          De acuerdo con el Código de Protección y Defensa del Consumidor (Ley N.º 29571), el proveedor atenderá
+          los reclamos y quejas dentro del plazo legal máximo de{' '}
+          <strong className="font-semibold text-[#222719]">
+            {LIBRO_RECLAMACIONES_CONFIG.responseDeadlineBusinessDays} días hábiles
+          </strong>
+          , remitiendo la respuesta al correo electrónico indicado por la persona consumidora.
+        </p>
+      </section>
+    </LegalPageLayout>
   );
 }

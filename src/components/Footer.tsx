@@ -1,6 +1,7 @@
 import type React from 'react';
 import { PageId, CONTACT } from '../data/content';
 import { BRAND_ASSETS } from '../data/images';
+import { LEGAL_ENTITY } from '../config/legal';
 import { openPrivacyPreferencesModal } from '../lib/consent';
 import {
   ArrowUp,
@@ -77,18 +78,18 @@ export default function Footer({ onNavigate, currentPage = 'home' }: FooterProps
               className="flex flex-wrap items-center gap-x-6 gap-y-2.5 text-xs font-sans text-[#F5EFEB]/80"
             >
               <a
-                href="/politica-de-privacidad/"
-                onClick={(e) => handleLink('/politica-de-privacidad/', e)}
+                href="/terminos-y-condiciones/"
+                onClick={(e) => handleLink('/terminos-y-condiciones/', e)}
                 className="hover:text-white underline-offset-4 hover:underline transition-colors py-1"
               >
-                Política de privacidad
+                Términos y condiciones
               </a>
               <a
                 href="/politica-de-privacidad/"
                 onClick={(e) => handleLink('/politica-de-privacidad/', e)}
                 className="hover:text-white underline-offset-4 hover:underline transition-colors py-1"
               >
-                Términos y condiciones
+                Política de privacidad
               </a>
               <a
                 href="/libro-de-reclamaciones/"
@@ -115,7 +116,10 @@ export default function Footer({ onNavigate, currentPage = 'home' }: FooterProps
           </div>
 
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-sans text-[#F5EFEB]/65">
-            <p>© {new Date().getFullYear()} RAÍZ · Anatolia Zapata. Todos los derechos reservados.</p>
+            <p>
+              © {new Date().getFullYear()} {LEGAL_ENTITY.brandName} · {LEGAL_ENTITY.legalName} · RUC{' '}
+              {LEGAL_ENTITY.ruc}. Todos los derechos reservados.
+            </p>
             <button
               type="button"
               onClick={scrollToTop}
@@ -174,8 +178,8 @@ export default function Footer({ onNavigate, currentPage = 'home' }: FooterProps
                     Contacto
                   </a>
                   <a
-                    href="/politica-de-privacidad/"
-                    onClick={(e) => handleLink('/politica-de-privacidad/', e)}
+                    href="/terminos-y-condiciones/"
+                    onClick={(e) => handleLink('/terminos-y-condiciones/', e)}
                     className="text-[#F5EFEB]/75 hover:text-white transition-colors"
                   >
                     Términos y condiciones
@@ -185,7 +189,7 @@ export default function Footer({ onNavigate, currentPage = 'home' }: FooterProps
                     onClick={(e) => handleLink('/politica-de-privacidad/', e)}
                     className="text-[#F5EFEB]/75 hover:text-white transition-colors"
                   >
-                    Aviso de privacidad
+                    Política de privacidad
                   </a>
                   <a
                     href="/libro-de-reclamaciones/"
@@ -408,8 +412,11 @@ export default function Footer({ onNavigate, currentPage = 'home' }: FooterProps
         </div>
 
         {/* Bottom Copyright and Return to Top */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-sans text-[#F5EFEB]/60">
-          <p>© {new Date().getFullYear()} RAÍZ · Anatolia Zapata. Todos los derechos reservados.</p>
+        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-sans text-[#F5EFEB]/65">
+          <p>
+            © {new Date().getFullYear()} {LEGAL_ENTITY.brandName} · {LEGAL_ENTITY.legalName} · RUC{' '}
+            {LEGAL_ENTITY.ruc}. Todos los derechos reservados.
+          </p>
           <button
             type="button"
             onClick={scrollToTop}

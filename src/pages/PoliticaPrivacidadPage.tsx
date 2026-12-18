@@ -1,238 +1,476 @@
+import type React from 'react';
 import { PageId } from '../data/content';
+import { LEGAL_DATES, LEGAL_ENTITY } from '../config/legal';
 import { openPrivacyPreferencesModal } from '../lib/consent';
-import { ShieldCheck, Mail, ArrowLeft, AlertCircle, SlidersHorizontal } from 'lucide-react';
+import { Mail, SlidersHorizontal } from 'lucide-react';
+import LegalPageLayout, { LegalTocItem } from '../components/LegalPageLayout';
 
 interface PoliticaPrivacidadPageProps {
   onNavigate: (page: PageId) => void;
 }
 
+const TOC_ITEMS: LegalTocItem[] = [
+  { id: 'responsable', number: '01.', title: 'Responsable del tratamiento' },
+  { id: 'datos-recopilados', number: '02.', title: 'Datos personales recopilados' },
+  { id: 'finalidades', number: '03.', title: 'Finalidades y base legal' },
+  { id: 'proveedores', number: '04.', title: 'Proveedores tecnológicos y transferencias' },
+  { id: 'conservacion', number: '05.', title: 'Conservación de la información' },
+  { id: 'derechos-arco', number: '06.', title: 'Derechos ARCO y revocación' },
+  { id: 'comunicaciones', number: '07.', title: 'Comunicaciones comerciales' },
+  { id: 'cookies', number: '08.', title: 'Cookies, almacenamiento local y medición' },
+  { id: 'seguridad', number: '09.', title: 'Medidas de seguridad' },
+  { id: 'contacto-actualizacion', number: '10.', title: 'Contacto y actualización' },
+];
+
 export default function PoliticaPrivacidadPage({ onNavigate }: PoliticaPrivacidadPageProps) {
-  const handleBack = () => {
-    onNavigate('home');
+  const handleInternalNavigation = (
+    page: PageId,
+    e: React.MouseEvent<HTMLAnchorElement>
+  ) => {
+    e.preventDefault();
+    onNavigate(page);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
-    <div className="pt-32 pb-20 md:pt-40 md:pb-28">
-      <div className="max-w-4xl mx-auto px-5 sm:px-8">
-        {/* Breadcrumb / Return */}
-        <button
-          type="button"
-          onClick={handleBack}
-          className="inline-flex items-center gap-2 text-xs font-sans uppercase tracking-widest text-[#363D28]/70 hover:text-[#363D28] mb-8 transition-colors group"
-        >
-          <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-1 transition-transform" />
-          <span>Volver al inicio</span>
-        </button>
+    <LegalPageLayout
+      currentPage="politica-de-privacidad"
+      eyebrow="TRANSPARENCIA Y PROTECCIÓN DE DATOS"
+      title="Política de Privacidad y Protección de Datos Personales"
+      subtitle="Información sobre el tratamiento de datos personales aplicable al sitio web y formularios de RAÍZ · Anatolia Zapata, elaborada en referencia a la Ley N.º 29733 (Ley de Protección de Datos Personales de Perú), su Reglamento aprobado mediante D.S. N.º 016-2024-JUS y la Ley N.º 29571."
+      lastUpdatedLabel={LEGAL_DATES.privacyLastUpdated}
+      tocItems={TOC_ITEMS}
+      onNavigate={onNavigate}
+    >
+      {/* 01 */}
+      <section id="responsable" className="scroll-mt-28 pb-7 border-b border-[#363D28]/12 space-y-3">
+        <h2 className="text-xl sm:text-2xl font-serif font-medium text-[#222719]">
+          01. Responsable del tratamiento
+        </h2>
+        <p>
+          El responsable del tratamiento de los datos personales recopilados a través de{' '}
+          {LEGAL_ENTITY.websiteUrl} es{' '}
+          <strong className="font-semibold text-[#222719]">{LEGAL_ENTITY.legalName}</strong>, titular de
+          la marca comercial <strong className="font-semibold text-[#222719]">{LEGAL_ENTITY.brandName}</strong>,
+          identificada con RUC N.º{' '}
+          <strong className="font-semibold text-[#222719]">{LEGAL_ENTITY.ruc}</strong> y domicilio fiscal
+          en {LEGAL_ENTITY.fiscalAddress}
+        </p>
+        <p>
+          Para consultas generales y de contacto público está habilitado el correo{' '}
+          <a
+            href={`mailto:${LEGAL_ENTITY.corporateEmail}`}
+            className="font-medium text-[#222719] underline underline-offset-2 hover:text-[#5A6836]"
+          >
+            {LEGAL_ENTITY.corporateEmail}
+          </a>
+          . El canal operativo existente para solicitudes de derechos ARCO, privacidad y reclamos continúa
+          siendo{' '}
+          <a
+            href={`mailto:${LEGAL_ENTITY.privacyAndClaimsEmail}`}
+            className="font-medium text-[#222719] underline underline-offset-2 hover:text-[#5A6836]"
+          >
+            {LEGAL_ENTITY.privacyAndClaimsEmail}
+          </a>
+          .
+        </p>
+      </section>
 
-        {/* Header */}
-        <header className="border-b border-[#363D28]/15 pb-8 mb-10">
-          <div className="inline-flex items-center gap-2 mb-3">
-            <span className="w-6 h-[1.5px] bg-[#A18347]" aria-hidden="true" />
-            <span className="text-xs font-sans tracking-[0.24em] uppercase text-[#363D28]/90 font-semibold">
-              TRANSPARENCIA Y PROTECCIÓN DE DATOS
-            </span>
+      {/* 02 */}
+      <section id="datos-recopilados" className="scroll-mt-28 pb-7 border-b border-[#363D28]/12 space-y-3">
+        <h2 className="text-xl sm:text-2xl font-serif font-medium text-[#222719]">
+          02. Datos personales recopilados según el formulario
+        </h2>
+        <p>
+          En este sitio web y en su herramienta vinculada Mapa RAÍZ solicitamos únicamente los datos
+          necesarios para cada interacción. No todos los formularios solicitan toda la información descrita a
+          continuación; cada página pide solo los campos pertinentes a su finalidad:
+        </p>
+        <ul className="list-disc pl-5 space-y-2">
+          <li>
+            <strong className="font-semibold text-[#222719]">Nombre y apellidos:</strong> para
+            identificarte y responder de forma personalizada.
+          </li>
+          <li>
+            <strong className="font-semibold text-[#222719]">Correo electrónico:</strong> para atender tu
+            consulta, enviar el informe digital del Mapa RAÍZ cuando lo completes o enviarte comunicaciones si
+            las autorizas expresamente.
+          </li>
+          <li>
+            <strong className="font-semibold text-[#222719]">
+              Número de WhatsApp (con prefijo internacional):
+            </strong>{' '}
+            solicitado específicamente en el formulario de Sesión de claridad (
+            <a
+              href="/agenda/"
+              onClick={(e) => handleInternalNavigation('agenda', e)}
+              className="underline underline-offset-2 hover:text-[#5A6836]"
+            >
+              /agenda/
+            </a>
+            ) para coordinar contigo la verificación manual de pago y el acceso posterior a la agenda.
+          </li>
+          <li>
+            <strong className="font-semibold text-[#222719]">
+              Información laboral o de organización:
+            </strong>{' '}
+            nombre de empresa u organización y contexto de equipo cuando escribes desde el formulario de
+            Organizaciones.
+          </li>
+          <li>
+            <strong className="font-semibold text-[#222719]">
+              Motivo de consulta, servicio de interés y mensaje libre:
+            </strong>{' '}
+            lo que deseas consultar respecto a acompañamiento individual, Viaje RAÍZ, cursos o propuestas
+            corporativas.
+          </li>
+          <li>
+            <strong className="font-semibold text-[#222719]">Respuestas del Mapa RAÍZ:</strong> tus
+            respuestas en la herramienta externa de autoexploración para generar y entregar tu informe
+            personalizado.
+          </li>
+          <li>
+            <strong className="font-semibold text-[#222719]">
+              Respuestas de evaluación de Sesión de claridad y preferencias de acompañamiento:
+            </strong>{' '}
+            selecciones breves sobre tu momento actual, cuándo deseas empezar, qué quieres trabajar y el rango
+            referencial de inversión que declaras de manera voluntaria respecto a un eventual proceso como
+            Viaje RAÍZ, además de notas adicionales opcionales.
+          </li>
+          <li>
+            <strong className="font-semibold text-[#222719]">
+              Consentimientos y preferencias de comunicaciones:
+            </strong>{' '}
+            constancia de aceptación de esta Política, versión aceptada y elección independiente sobre
+            comunicaciones comerciales y privacidad de cookies.
+          </li>
+          <li>
+            <strong className="font-semibold text-[#222719]">
+              Información técnica de seguridad y navegación:
+            </strong>{' '}
+            verificación antispam al enviar formularios, parámetros estándar de origen de campaña (sin datos
+            personales) y datos agregados de navegación únicamente cuando habilitas herramientas opcionales de
+            medición.
+          </li>
+        </ul>
+        <p className="text-sm text-[#463F37]">
+          No solicitamos datos sensibles de salud clínica, diagnósticos médicos ni datos financieros o bancarios
+          a través de nuestros formularios públicos. Recomendamos no incluir información personal de terceras
+          personas en los campos de texto libre.
+        </p>
+      </section>
+
+      {/* 03 */}
+      <section id="finalidades" className="scroll-mt-28 pb-7 border-b border-[#363D28]/12 space-y-3">
+        <h2 className="text-xl sm:text-2xl font-serif font-medium text-[#222719]">
+          03. Finalidades del tratamiento y base legal
+        </h2>
+        <p>Tratamos los datos personales de forma diferenciada para las siguientes finalidades:</p>
+        <ul className="list-disc pl-5 space-y-2">
+          <li>
+            <strong className="font-semibold text-[#222719]">
+              Atención de consultas y solicitudes:
+            </strong>{' '}
+            recibir, leer y responder mensajes enviados desde Personas, Organizaciones, Viaje RAÍZ y Contacto.
+          </li>
+          <li>
+            <strong className="font-semibold text-[#222719]">
+              Elaboración y envío del informe del Mapa RAÍZ:
+            </strong>{' '}
+            procesar las respuestas registradas en la herramienta para generar el informe personalizado y
+            remitirlo al correo electrónico ingresado.
+          </li>
+          <li>
+            <strong className="font-semibold text-[#222719]">
+              Coordinación de sesiones y servicios contratados:
+            </strong>{' '}
+            evaluar tu solicitud de Sesión de claridad, coordinar la verificación del pago por WhatsApp,
+            compartir el enlace de horario una vez confirmado y gestionar la prestación de los servicios
+            acordados, así como comunicaciones operativas necesarias sobre la sesión o el programa.
+          </li>
+          <li>
+            <strong className="font-semibold text-[#222719]">
+              Seguimiento comercial autorizado:
+            </strong>{' '}
+            enviar reflexiones, novedades, invitaciones y recursos de RAÍZ por correo electrónico únicamente
+            cuando hayas otorgado tu consentimiento específico, libre y separado para ello.
+          </li>
+          <li>
+            <strong className="font-semibold text-[#222719]">Seguridad y prevención de abusos:</strong>{' '}
+            proteger los formularios frente a envíos automatizados, spam y accesos no autorizados.
+          </li>
+          <li>
+            <strong className="font-semibold text-[#222719]">
+              Analítica y medición publicitaria opcional:
+            </strong>{' '}
+            únicamente si decides activar estas categorías desde el aviso o las preferencias de privacidad.
+          </li>
+        </ul>
+        <p>
+          La base legal principal del tratamiento es el consentimiento libre, previo, expreso e informado de la
+          persona usuaria y, cuando corresponda a un servicio acordado, la ejecución de la relación de
+          prestación del servicio y el cumplimiento de deberes legales aplicables en Perú.
+        </p>
+      </section>
+
+      {/* 04 */}
+      <section id="proveedores" className="scroll-mt-28 pb-7 border-b border-[#363D28]/12 space-y-3">
+        <h2 className="text-xl sm:text-2xl font-serif font-medium text-[#222719]">
+          04. Proveedores tecnológicos y transferencias
+        </h2>
+        <p>
+          Para el funcionamiento del sitio, la recepción segura de formularios y la entrega de los servicios
+          vinculados utilizamos únicamente los siguientes servicios tecnológicos:
+        </p>
+        <ul className="list-disc pl-5 space-y-2">
+          <li>
+            <strong className="font-semibold text-[#222719]">
+              Cloudflare (Workers, Turnstile, D1, DNS y seguridad perimetral):
+            </strong>{' '}
+            gestiona la protección web, la verificación antispam en formularios (Turnstile), la recepción y
+            validación de las solicitudes enviadas desde el sitio mediante Worker dedicado y su registro
+            técnico operativo en D1.
+          </li>
+          <li>
+            <strong className="font-semibold text-[#222719]">GitHub Pages:</strong> servicio de alojamiento
+            estático del sitio web oficial.
+          </li>
+          <li>
+            <strong className="font-semibold text-[#222719]">Brevo:</strong> plataforma de gestión operativa
+            de contactos y envío de correos electrónicos. Recibe únicamente datos operativos mínimos (nombre,
+            correo electrónico, origen de consulta, fecha de registro, versión aceptada de política y
+            preferencia de comunicaciones), manteniendo tus notas libres, número de WhatsApp y respuestas
+            privadas de la Sesión de claridad separados del perfil comercial y respetando solicitudes de baja.
+          </li>
+          <li>
+            <strong className="font-semibold text-[#222719]">Zite (Mapa RAÍZ):</strong> plataforma externa
+            enlazada desde este sitio donde se aloja la herramienta interactiva Mapa RAÍZ y desde la cual se
+            gestiona la entrega del informe digital personalizado al correo registrado.
+          </li>
+          <li>
+            <strong className="font-semibold text-[#222719]">Calendly:</strong> herramienta externa de
+            agendamiento cuyo enlace se comparte manualmente a través de los canales oficiales únicamente tras
+            confirmar el pago de una sesión.
+          </li>
+          <li>
+            <strong className="font-semibold text-[#222719]">WhatsApp (Meta Platforms):</strong> servicio
+            externo de mensajería directa que solo se abre si decides pulsar voluntariamente los enlaces de
+            contacto o coordinación, sin enviar automáticamente en la URL los datos escritos en los
+            formularios.
+          </li>
+          <li>
+            <strong className="font-semibold text-[#222719]">Cloudinary:</strong> red de entrega empleada
+            para servir imágenes y logotipos oficiales del sitio.
+          </li>
+          <li>
+            <strong className="font-semibold text-[#222719]">YouTube:</strong> plataforma de video
+            incrustado en páginas informativas cuando la usuaria decide reproducir el contenido audiovisual.
+          </li>
+          <li>
+            <strong className="font-semibold text-[#222719]">
+              Metricool y Meta Pixel (solo con consentimiento previo):
+            </strong>{' '}
+            herramientas opcionales de estadística y medición publicitaria que permanecen desactivadas por
+            defecto hasta tu autorización expresa.
+          </li>
+        </ul>
+        <p>
+          Dado que varios de estos proveedores tecnológicos operan con infraestructura en la nube distribuida
+          internacionalmente, el uso del sitio y de sus servicios vinculados puede implicar flujo transfronterizo
+          de datos hacia dichas plataformas únicamente para las finalidades descritas. No vendemos ni alquilamos
+          datos personales a terceros.
+        </p>
+      </section>
+
+      {/* 05 */}
+      <section id="conservacion" className="scroll-mt-28 pb-7 border-b border-[#363D28]/12 space-y-3">
+        <h2 className="text-xl sm:text-2xl font-serif font-medium text-[#222719]">
+          05. Conservación de la información
+        </h2>
+        <p>
+          Conservaremos tus datos personales durante el tiempo necesario para atender tu consulta, elaborar y
+          entregar tu recurso o ejecutar el servicio contratado, mientras mantengas vigente tu consentimiento
+          cuando corresponda para comunicaciones o hasta que solicites su cancelación o supresión, sin
+          perjuicio de los plazos de conservación que resulten exigibles para atender obligaciones legales o
+          eventuales responsabilidades derivadas de la relación.
+        </p>
+      </section>
+
+      {/* 06 */}
+      <section id="derechos-arco" className="scroll-mt-28 pb-7 border-b border-[#363D28]/12 space-y-4">
+        <h2 className="text-xl sm:text-2xl font-serif font-medium text-[#222719]">
+          06. Derechos ARCO y revocación del consentimiento
+        </h2>
+        <p>
+          Conforme a la Ley N.º 29733 y su Reglamento, puedes ejercer en cualquier momento y de forma gratuita
+          tus derechos de Acceso, Rectificación, Cancelación (Supresión) y Oposición, así como revocar el
+          consentimiento otorgado para el tratamiento de tus datos personales:
+        </p>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+          <div className="p-4 rounded-xl bg-[#FAF7F2] border border-[#363D28]/12">
+            <strong className="block text-[#222719] font-semibold mb-1">Acceso</strong>
+            Conocer qué datos personales tuyos se conservan y las condiciones de su tratamiento.
           </div>
-
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-serif text-[#363D28] tracking-tight leading-tight mb-4">
-            Política de Privacidad y Protección de Datos Personales
-          </h1>
-
-          <p className="text-sm font-sans text-[#363D28]/70">
-            Conforme a la Ley N.º 29733 (Ley de Protección de Datos Personales de Perú) y su Reglamento aprobado
-            mediante D. S. N.º 016-2024-JUS.
-          </p>
-          <p className="text-xs font-sans text-[#363D28]/60 mt-1">
-            Última actualización: 26 de octubre de 2026.
-          </p>
-        </header>
-
-        {/* Content sections */}
-        <div className="prose prose-stone max-w-none text-sm sm:text-base font-sans text-[#363D28]/85 font-light leading-relaxed space-y-8">
-          {/* Section 1 */}
-          <section className="bg-[#FAF7F2] p-6 sm:p-8 rounded-2xl border border-[#363D28]/10 space-y-3">
-            <h2 className="text-xl sm:text-2xl font-serif text-[#363D28] font-normal">
-              1. Identificación del Responsable del Tratamiento
-            </h2>
-            <p>
-              El presente sitio web es titularidad y responsabilidad de <strong>Anatolia Zapata</strong> (en adelante, «RAÍZ»),
-              con correo comercial oficial de contacto: <a href="mailto:raiz@anatoliazapata.com" className="text-[#363D28] font-medium underline underline-offset-2">raiz@anatoliazapata.com</a>{' '}
-              y canal formal para solicitudes de privacidad y reclamos: <a href="mailto:raizanatolia@gmail.com" className="text-[#363D28] font-medium underline underline-offset-2">raizanatolia@gmail.com</a>.
-            </p>
-            <div className="text-xs text-[#363D28]/70 bg-[#F2EBDD]/60 p-3.5 rounded-xl border border-[#363D28]/10 flex items-start gap-2.5">
-              <AlertCircle className="w-4 h-4 text-[#7A5F2B] shrink-0 mt-0.5" />
-              <span>
-                <strong>Nota de transparencia:</strong> Los datos registrales complementarios (RUC y razón social formal) se encuentran sujetos a confirmación y validación final por la titular en el marco de sus actividades profesionales en Perú.
-              </span>
-            </div>
-          </section>
-
-          {/* Section 2 */}
-          <section className="space-y-3">
-            <h2 className="text-xl sm:text-2xl font-serif text-[#363D28] font-normal">
-              2. Datos Personales que se Recopilan
-            </h2>
-            <p>
-              A través de los formularios disponibles en este sitio web (páginas <em>Personas</em>, <em>Organizaciones</em>, <em>Viaje RAÍZ</em>, <em>Contacto</em> y <em>Sesión de Claridad (/agenda/)</em>), únicamente se solicita y recopila la información estrictamente necesaria para atender tus consultas o evaluar tu solicitud de sesión:
-            </p>
-            <ul className="list-disc pl-5 space-y-1.5 text-sm sm:text-base">
-              <li><strong>Nombre y apellidos</strong>: para identificarte y dirigirnos a ti con cercanía y respeto.</li>
-              <li><strong>Correo electrónico</strong>: para responder a tu inquietud, confirmar seguimiento o compartir información solicitada.</li>
-              <li><strong>Número de WhatsApp (con prefijo internacional)</strong>: en la solicitud de Sesión de Claridad, para poder coordinar contigo la verificación manual de pago y el acceso a la agenda.</li>
-              <li><strong>Organización / Empresa</strong>: únicamente en los formularios de organizaciones, para comprender el contexto de tu equipo.</li>
-              <li><strong>Motivo de consulta, respuestas de contexto y notas opcionales</strong>: para conocer brevemente qué te gustaría trabajar antes de conversar.</li>
-            </ul>
-            <p className="text-xs text-[#363D28]/70">
-              No solicitamos datos sensibles (salud clínica, datos bancarios, opiniones políticas, convicciones religiosas o información personal de terceras personas) a través de nuestros formularios públicos.
-            </p>
-          </section>
-
-          {/* Section 3 */}
-          <section className="space-y-3">
-            <h2 className="text-xl sm:text-2xl font-serif text-[#363D28] font-normal">
-              3. Finalidad del Tratamiento y Base Legal
-            </h2>
-            <p>
-              Los datos facilitados serán tratados exclusivamente con las siguientes finalidades:
-            </p>
-            <ul className="list-disc pl-5 space-y-1.5 text-sm sm:text-base">
-              <li>Responder a las consultas, dudas o solicitudes de acompañamiento recibidas.</li>
-              <li>Coordinar fechas y alcances para sesiones individuales de Viaje RAÍZ, Sesiones de Claridad o propuestas a medida para organizaciones.</li>
-              <li>Enviar reflexiones, novedades y recursos de RAÍZ por correo <strong>únicamente</strong> si marcas de manera libre, opcional y separada la casilla correspondiente de comunicaciones.</li>
-            </ul>
-            <p>
-              La base legal que legitima el tratamiento es el <strong>consentimiento libre, previo, expreso e informado</strong> otorgado por la persona usuaria al marcar afirmativamente la casilla de aceptación de esta Política y pulsar el botón de envío. La autorización de comunicaciones comerciales es completamente opcional y nunca condiciona la atención de tu consulta ni la coordinación de una sesión.
-            </p>
-          </section>
-
-          {/* Section 4 */}
-          <section className="space-y-3">
-            <h2 className="text-xl sm:text-2xl font-serif text-[#363D28] font-normal">
-              4. Proveedores y Transferencias de Datos
-            </h2>
-            <p>
-              Para operar este sitio web de manera segura y eficiente, se emplean servicios tecnológicos de terceros debidamente seleccionados:
-            </p>
-            <ul className="list-disc pl-5 space-y-1.5 text-sm sm:text-base">
-              <li><strong>Infraestructura de recepción de consultas (Cloudflare Workers y/o FormSubmit.co)</strong>: servicio encargado de validar y transmitir tus formularios al buzón oficial (<code className="text-xs bg-[#FAF7F2] px-1 py-0.5 rounded">raiz@anatoliazapata.com</code>).</li>
-              <li><strong>Brevo (gestión operativa de contactos y correo transaccional)</strong>: recibe únicamente datos operativos mínimos (nombre, correo, origen web, fecha de consulta, versión de política aceptada y preferencia de comunicaciones), aislando por completo tus notas libres, teléfono de WhatsApp y respuestas privadas de la Sesión de Claridad del perfil CRM, y respetando cualquier solicitud previa de baja.</li>
-              <li><strong>WhatsApp (Meta Platforms)</strong>: canal externo de mensajería directa que solo se abre si tú pulsas voluntariamente el botón de coordinación o respaldo, sin transferir automáticamente el contenido de tus formularios en la URL del enlace.</li>
-              <li><strong>GitHub Pages y Cloudflare</strong>: alojamiento estático del sitio y entrega segura con cabeceras de protección web.</li>
-              <li><strong>Cloudinary</strong>: red de entrega de contenido (CDN) empleada exclusivamente para optimizar y servir imágenes estáticas oficiales.</li>
-              <li><strong>Metricool y Meta Pixel (solo bajo consentimiento previo)</strong>: herramientas opcionales de analítica y medición publicitaria descritas en el apartado 7, que permanecen desactivadas hasta tu autorización expresa.</li>
-            </ul>
-            <p>
-              No vendemos, alquilamos ni cedemos tus datos personales a intermediarios comerciales ni terceros no autorizados.
-            </p>
-          </section>
-
-          {/* Section 5 */}
-          <section className="space-y-3">
-            <h2 className="text-xl sm:text-2xl font-serif text-[#363D28] font-normal">
-              5. Plazo de Conservación y Medidas de Seguridad
-            </h2>
-            <p>
-              Los datos personales se conservarán mientras se mantenga la comunicación o relación entre las partes, o hasta que el titular de los datos ejerza su derecho de cancelación o supresión.
-            </p>
-            <p>
-              RAÍZ adopta medidas técnicas y organizativas razonables, diligentes y proporcionadas para proteger los datos personales contra accesos no autorizados, pérdidas o alteraciones. De acuerdo con las buenas prácticas de la industria y la normativa peruana, se reconoce que ningún sistema tecnológico en internet ofrece seguridad absoluta, por lo que nos comprometemos a mantener un estándar riguroso y transparente de cuidado y reserva profesional.
-            </p>
-          </section>
-
-          {/* Section 6 */}
-          <section className="bg-[#FAF7F2] p-6 sm:p-8 rounded-2xl border border-[#363D28]/10 space-y-3">
-            <h2 className="text-xl sm:text-2xl font-serif text-[#363D28] font-normal">
-              6. Ejercicio de Derechos ARCO
-            </h2>
-            <p>
-              Conforme a la Ley N.º 29733, puedes ejercer en cualquier momento y de forma gratuita tus derechos de:
-            </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-              <div className="p-3 rounded-xl bg-[#F2EBDD]/60 border border-[#363D28]/10">
-                <strong className="block text-[#363D28] font-medium mb-0.5">Acceso</strong>
-                Conocer qué datos personales tuyos están siendo tratados y las condiciones del tratamiento.
-              </div>
-              <div className="p-3 rounded-xl bg-[#F2EBDD]/60 border border-[#363D28]/10">
-                <strong className="block text-[#363D28] font-medium mb-0.5">Rectificación</strong>
-                Actualizar o corregir datos inexactos, erróneos o incompletos.
-              </div>
-              <div className="p-3 rounded-xl bg-[#F2EBDD]/60 border border-[#363D28]/10">
-                <strong className="block text-[#363D28] font-medium mb-0.5">Cancelación (Supresión)</strong>
-                Solicitar la eliminación de tus datos cuando hayan dejado de ser necesarios.
-              </div>
-              <div className="p-3 rounded-xl bg-[#F2EBDD]/60 border border-[#363D28]/10">
-                <strong className="block text-[#363D28] font-medium mb-0.5">Oposición</strong>
-                Oponerte al tratamiento de tus datos por motivos fundados y legítimos.
-              </div>
-            </div>
-            <p className="pt-2 text-sm">
-              Para ejercer cualquiera de estos derechos, envía una solicitud escrita con tu nombre y el detalle de tu pedido al correo oficial:
-            </p>
-            <div className="pt-1">
-              <a
-                href="mailto:raizanatolia@gmail.com?subject=Solicitud%20Derechos%20ARCO%20-%20RA%C3%8DZ"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-semibold tracking-wider uppercase bg-[#363D28] text-[#F2EBDD] hover:bg-[#222719] transition-all"
-              >
-                <Mail className="w-3.5 h-3.5" />
-                <span>Escribir a raizanatolia@gmail.com</span>
-              </a>
-            </div>
-          </section>
-
-          {/* Section 7 */}
-          <section className="bg-[#FAF7F2] p-6 sm:p-8 rounded-2xl border border-[#363D28]/10 space-y-4">
-            <div className="flex items-center gap-2">
-              <ShieldCheck className="w-5 h-5 text-[#5A6836]" aria-hidden="true" />
-              <h2 className="text-xl sm:text-2xl font-serif text-[#363D28] font-normal">
-                7. Cookies, Almacenamiento Local y Medición Opcional
-              </h2>
-            </div>
-            <p>
-              En este sitio distinguimos con total claridad entre el almacenamiento técnico indispensable y las tecnologías opcionales de analítica y publicidad. <strong>Ambas categorías opcionales permanecen desactivadas por defecto</strong> hasta que tú eliges activarlas desde el aviso de privacidad o desde el pie de página.
-            </p>
-            <ul className="list-disc pl-5 space-y-2 text-sm sm:text-base">
-              <li>
-                <strong>Almacenamiento técnico necesario</strong>: guarda tu elección de privacidad (<code className="text-xs bg-[#F2EBDD] px-1 py-0.5 rounded">localStorage</code>) y conserva únicamente parámetros estándar de origen de campaña (<code className="text-xs bg-[#F2EBDD] px-1 py-0.5 rounded">utm_*</code> sin datos personales) durante tu sesión de navegación para mantener coherencia en los formularios.
-              </li>
-              <li>
-                <strong>Analítica (Metricool) — opcional</strong>: si decides aceptarla, carga el script estadístico de Metricool en el dominio oficial para obtener métricas agregadas de páginas visitadas y lecturas generales.
-              </li>
-              <li>
-                <strong>Publicidad y atribución (Meta Pixel) — opcional</strong>: si decides aceptarla, permite medir vistas de página, el envío aceptado del formulario de Sesión de Claridad (<em>Lead</em>) y la acción voluntaria de pulsar el botón de coordinación por WhatsApp (<em>Contact</em>). No enviamos coincidencias avanzadas con nombres, correos o teléfonos, ni compartimos tus respuestas del formulario con plataformas publicitarias.
-              </li>
-            </ul>
-            <p className="text-sm">
-              Puedes aceptar, rechazar o configurar estas categorías por separado en cualquier momento sin perder el acceso a ningún contenido ni formulario del sitio.
-            </p>
-            <div className="pt-1">
-              <button
-                type="button"
-                onClick={openPrivacyPreferencesModal}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-semibold tracking-wider uppercase border border-[#363D28]/30 text-[#363D28] hover:bg-[#363D28] hover:text-[#F2EBDD] transition-colors cursor-pointer"
-              >
-                <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Cambiar preferencias de privacidad</span>
-              </button>
-            </div>
-          </section>
+          <div className="p-4 rounded-xl bg-[#FAF7F2] border border-[#363D28]/12">
+            <strong className="block text-[#222719] font-semibold mb-1">Rectificación</strong>
+            Solicitar la actualización o corrección de datos inexactos o incompletos.
+          </div>
+          <div className="p-4 rounded-xl bg-[#FAF7F2] border border-[#363D28]/12">
+            <strong className="block text-[#222719] font-semibold mb-1">Cancelación (Supresión)</strong>
+            Pedir la eliminación de tus datos cuando hayan dejado de ser necesarios o revoques tu
+            consentimiento.
+          </div>
+          <div className="p-4 rounded-xl bg-[#FAF7F2] border border-[#363D28]/12">
+            <strong className="block text-[#222719] font-semibold mb-1">Oposición y revocación</strong>
+            Oponerte al tratamiento por motivos fundados o retirar tu autorización de comunicaciones.
+          </div>
         </div>
+        <p>
+          Para ejercer estos derechos, envía una solicitud escrita con tu nombre completo y el detalle de tu
+          pedido al canal de privacidad habilitado (
+          <a
+            href={`mailto:${LEGAL_ENTITY.privacyAndClaimsEmail}`}
+            className="font-medium text-[#222719] underline underline-offset-2 hover:text-[#5A6836]"
+          >
+            {LEGAL_ENTITY.privacyAndClaimsEmail}
+          </a>
+          ), o contáctanos a través de{' '}
+          <a
+            href={`mailto:${LEGAL_ENTITY.corporateEmail}`}
+            className="font-medium text-[#222719] underline underline-offset-2 hover:text-[#5A6836]"
+          >
+            {LEGAL_ENTITY.corporateEmail}
+          </a>
+          .
+        </p>
+        <div>
+          <a
+            href={`mailto:${LEGAL_ENTITY.privacyAndClaimsEmail}?subject=Solicitud%20Derechos%20ARCO%20-%20RA%C3%8DZ`}
+            className="inline-flex items-center gap-2 px-5 py-3 rounded-full text-xs font-sans font-bold tracking-wider uppercase bg-[#363D28] text-[#F2EBDD] hover:bg-[#222719] transition-colors"
+          >
+            <Mail className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span>Enviar solicitud ARCO</span>
+          </a>
+        </div>
+      </section>
 
-        {/* Footer of legal page */}
-        <div className="mt-12 pt-8 border-t border-[#363D28]/15 flex items-center justify-between flex-wrap gap-4">
+      {/* 07 */}
+      <section id="comunicaciones" className="scroll-mt-28 pb-7 border-b border-[#363D28]/12 space-y-3">
+        <h2 className="text-xl sm:text-2xl font-serif font-medium text-[#222719]">
+          07. Comunicaciones comerciales
+        </h2>
+        <p>
+          El envío de reflexiones, noticias, recursos y novedades comerciales por correo electrónico es siempre
+          opcional y se solicita mediante una casilla independiente y desmarcada por defecto.
+        </p>
+        <p>
+          Nunca condicionaremos la atención de una consulta, la entrega del informe del Mapa RAÍZ ni la
+          coordinación de una Sesión de claridad a la aceptación de comunicaciones comerciales. Puedes retirar
+          tu autorización en cualquier momento mediante el enlace de baja incluido en nuestros correos o
+          escribiéndonos a{' '}
+          <a
+            href={`mailto:${LEGAL_ENTITY.privacyAndClaimsEmail}`}
+            className="font-medium text-[#222719] underline underline-offset-2 hover:text-[#5A6836]"
+          >
+            {LEGAL_ENTITY.privacyAndClaimsEmail}
+          </a>
+          .
+        </p>
+      </section>
+
+      {/* 08 */}
+      <section id="cookies" className="scroll-mt-28 pb-7 border-b border-[#363D28]/12 space-y-4">
+        <h2 className="text-xl sm:text-2xl font-serif font-medium text-[#222719]">
+          08. Cookies, almacenamiento local y medición opcional
+        </h2>
+        <p>
+          Distinguimos entre el almacenamiento técnico necesario para el funcionamiento del sitio y las
+          categorías opcionales de analítica y publicidad. Las categorías opcionales permanecen desactivadas
+          por defecto hasta que elijas activarlas.
+        </p>
+        <ul className="list-disc pl-5 space-y-2">
+          <li>
+            <strong className="font-semibold text-[#222719]">Almacenamiento técnico necesario:</strong>{' '}
+            registra tu preferencia de cookies en el navegador (<code className="text-xs bg-[#FAF7F2] px-1.5 py-0.5 rounded border border-[#363D28]/12">localStorage</code>) y conserva parámetros
+            estándar de origen de campaña (<code className="text-xs bg-[#FAF7F2] px-1.5 py-0.5 rounded border border-[#363D28]/12">utm_*</code>, sin datos personales) únicamente durante tu
+            sesión de navegación (<code className="text-xs bg-[#FAF7F2] px-1.5 py-0.5 rounded border border-[#363D28]/12">sessionStorage</code>).
+          </li>
+          <li>
+            <strong className="font-semibold text-[#222719]">Analítica (Metricool) — opcional:</strong>{' '}
+            si la activas, permite medir visitas agregadas y comportamiento general de lectura en el sitio.
+          </li>
+          <li>
+            <strong className="font-semibold text-[#222719]">Publicidad (Meta Pixel) — opcional:</strong>{' '}
+            si la activas, registra vistas de página, el envío completado del formulario de Sesión de claridad
+            y la apertura voluntaria del enlace de coordinación por WhatsApp, sin enviar tus respuestas ni
+            datos personales escritos en los formularios.
+          </li>
+        </ul>
+        <p>
+          Puedes modificar o revocar tu elección en cualquier momento desde el siguiente botón o desde el
+          enlace «Preferencias de privacidad» en el pie de página:
+        </p>
+        <div>
           <button
             type="button"
-            onClick={handleBack}
-            className="inline-flex items-center gap-2 text-xs font-sans uppercase tracking-widest text-[#363D28] font-semibold hover:text-[#7A5F2B] transition-colors"
+            onClick={openPrivacyPreferencesModal}
+            className="inline-flex items-center gap-2 px-5 py-3 rounded-full text-xs font-sans font-bold tracking-wider uppercase border border-[#363D28]/35 text-[#222719] hover:bg-[#363D28] hover:text-[#F2EBDD] transition-colors cursor-pointer"
           >
-            <ArrowLeft className="w-4 h-4" />
-            <span>Regresar a la página principal</span>
+            <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span>Cambiar preferencias de privacidad</span>
           </button>
-
-          <span className="text-xs font-sans text-[#363D28]/60">
-            RAÍZ · Anatolia Zapata
-          </span>
         </div>
-      </div>
-    </div>
+      </section>
+
+      {/* 09 */}
+      <section id="seguridad" className="scroll-mt-28 pb-7 border-b border-[#363D28]/12 space-y-3">
+        <h2 className="text-xl sm:text-2xl font-serif font-medium text-[#222719]">
+          09. Medidas de seguridad
+        </h2>
+        <p>
+          {LEGAL_ENTITY.legalName} adopta medidas técnicas, organizativas y de control de acceso razonables y
+          proporcionadas para proteger los datos personales frente a pérdidas, alteraciones o accesos no
+          autorizados, incluyendo cifrado en tránsito (HTTPS), validación de formularios en servidor,
+          controles antispam y restricción de acceso a los buzones y registros operativos.
+        </p>
+      </section>
+
+      {/* 10 */}
+      <section id="contacto-actualizacion" className="scroll-mt-28 space-y-3">
+        <h2 className="text-xl sm:text-2xl font-serif font-medium text-[#222719]">
+          10. Contacto y actualización de esta política
+        </h2>
+        <p>
+          Podemos actualizar esta Política de Privacidad cuando cambien nuestros procesos internos, los
+          proveedores tecnológicos empleados o las disposiciones normativas aplicables. Cualquier cambio será
+          publicado en esta misma URL indicando la actualización vigente ({LEGAL_DATES.privacyLastUpdated}).
+        </p>
+        <p>
+          Si tienes preguntas sobre esta política, escríbenos a{' '}
+          <a
+            href={`mailto:${LEGAL_ENTITY.corporateEmail}`}
+            className="font-medium text-[#222719] underline underline-offset-2 hover:text-[#5A6836]"
+          >
+            {LEGAL_ENTITY.corporateEmail}
+          </a>{' '}
+          o al canal de privacidad{' '}
+          <a
+            href={`mailto:${LEGAL_ENTITY.privacyAndClaimsEmail}`}
+            className="font-medium text-[#222719] underline underline-offset-2 hover:text-[#5A6836]"
+          >
+            {LEGAL_ENTITY.privacyAndClaimsEmail}
+          </a>
+          . También puedes consultar nuestros{' '}
+          <a
+            href="/terminos-y-condiciones/"
+            onClick={(e) => handleInternalNavigation('terminos-y-condiciones', e)}
+            className="font-semibold text-[#222719] underline underline-offset-2 hover:text-[#5A6836]"
+          >
+            Términos y condiciones
+          </a>
+          .
+        </p>
+      </section>
+    </LegalPageLayout>
   );
 }
