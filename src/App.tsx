@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { MotionConfig, motion } from 'motion/react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -114,6 +114,8 @@ function getAnchorTargetFromHash(): string | null {
 
 export default function App() {
   const [currentPage, setCurrentPage] = useState<AppRoute>(resolvePageFromUrl);
+  const mainRef = useRef<HTMLElement | null>(null);
+  const isInitialMountRef = useRef(true);
 
   const normalizedPath =
     currentPage === 'home'
@@ -248,12 +250,17 @@ export default function App() {
     setMetaTag('meta[name="twitter:image"]', 'content', meta.ogImage);
   }, [currentPage]);
 
-  // Refresh GSAP ScrollTrigger measurements after SPA route transition
+  // Refresh GSAP ScrollTrigger measurements and manage focus after SPA route transitions
   useEffect(() => {
     if (typeof window === 'undefined') return;
     gsap.registerPlugin(ScrollTrigger);
     let timerId: number | undefined;
     const rafId = window.requestAnimationFrame(() => {
+      if (isInitialMountRef.current) {
+        isInitialMountRef.current = false;
+      } else {
+        mainRef.current?.focus({ preventScroll: true });
+      }
       timerId = window.setTimeout(() => {
         ScrollTrigger.refresh();
       }, 100);
@@ -304,7 +311,7 @@ export default function App() {
         />
 
         {/* Main Content View with Semantic Structure (opacity-only wrapper preserves position:sticky and fixed modals) */}
-        <main id="contenido-principal" className="flex-1">
+        <main id="contenido-principal" ref={mainRef} tabIndex={-1} className="flex-1 outline-none">
           <motion.div
             key={currentPage}
             initial={{ opacity: 0.01 }}

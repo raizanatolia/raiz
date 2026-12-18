@@ -68,6 +68,13 @@ export default function NotFoundPage({ onNavigate }: NotFoundPageProps) {
             <span>Viaje RAÍZ</span>
           </a>
           <a
+            href="/agenda/"
+            onClick={(e) => goTo('agenda', e)}
+            className="inline-flex items-center gap-1.5 hover:text-[#5A6836] underline underline-offset-4"
+          >
+            <span>Sesión de claridad</span>
+          </a>
+          <a
             href="/contacto/"
             onClick={(e) => goTo('contacto', e)}
             className="inline-flex items-center gap-1.5 hover:text-[#5A6836] underline underline-offset-4"

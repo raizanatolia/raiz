@@ -22,8 +22,8 @@ export const ALLOWED_UTM_KEYS: ReadonlyArray<keyof HostUtmParams> = [
 ] as const;
 
 const UTM_STORAGE_KEY = 'raiz_campaign_utm_v1';
-const MAX_UTM_LENGTH = 80;
-const SAFE_UTM_VALUE_REGEX = /^[a-zA-Z0-9._:/+\-]+$/;
+const MAX_UTM_LENGTH = 90;
+const SAFE_UTM_VALUE_REGEX = /^[A-Za-z0-9._-]+$/;
 
 function sanitizeUtmValue(raw: string | null): string | undefined {
   if (!raw) return undefined;

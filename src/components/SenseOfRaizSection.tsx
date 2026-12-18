@@ -45,7 +45,7 @@ export default function SenseOfRaizSection({ onNavigate }: SenseOfRaizSectionPro
       <div className="max-w-6xl mx-auto px-5 sm:px-8">
         {/* 03. Qué es RAÍZ: Encabezado de la sección */}
         <div className="max-w-3xl mb-16 md:mb-20">
-          <span className="text-xs font-sans tracking-[0.24em] uppercase text-[#A18347] font-semibold block mb-3">
+          <span className="text-xs font-sans tracking-[0.24em] uppercase text-[#7A5F2B] font-semibold block mb-3">
             EL SENTIDO DE RAÍZ
           </span>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-serif font-normal text-[#363D28] leading-tight mb-6">
@@ -90,7 +90,7 @@ export default function SenseOfRaizSection({ onNavigate }: SenseOfRaizSectionPro
                     {isEven ? (
                       /* Texto en el lado derecho para Paso 02 */
                       <div>
-                        <span className="text-xs sm:text-sm font-sans font-medium text-[#A18347] tracking-wider block mb-2">
+                        <span className="text-xs sm:text-sm font-sans font-medium text-[#7A5F2B] tracking-wider block mb-2">
                           {step.tag}
                         </span>
                         <h3 className="text-2xl sm:text-3xl font-serif font-semibold text-[#363D28] tracking-tight mb-3">
@@ -103,7 +103,7 @@ export default function SenseOfRaizSection({ onNavigate }: SenseOfRaizSectionPro
                     ) : (
                       /* Texto en el lado izquierdo para Paso 01 y 03 */
                       <div>
-                        <span className="text-xs sm:text-sm font-sans font-medium text-[#A18347] tracking-wider block mb-2">
+                        <span className="text-xs sm:text-sm font-sans font-medium text-[#7A5F2B] tracking-wider block mb-2">
                           {step.tag}
                         </span>
                         <h3 className="text-2xl sm:text-3xl font-serif font-semibold text-[#363D28] tracking-tight mb-3">
@@ -139,7 +139,7 @@ export default function SenseOfRaizSection({ onNavigate }: SenseOfRaizSectionPro
         {/* 04. Dos caminos */}
         <div className="max-w-5xl mx-auto">
           <div className="text-center mb-12 md:mb-14">
-            <span className="text-xs font-sans tracking-[0.24em] uppercase text-[#A18347] font-semibold block mb-2">
+            <span className="text-xs font-sans tracking-[0.24em] uppercase text-[#7A5F2B] font-semibold block mb-2">
               PROPUESTA Y LÍNEAS DE ACCIÓN
             </span>
             <h2 className="text-3xl sm:text-4xl font-serif font-normal text-[#363D28]">
@@ -180,7 +180,7 @@ export default function SenseOfRaizSection({ onNavigate }: SenseOfRaizSectionPro
 
               {/* Contenido en la zona inferior */}
               <div className="relative z-10 flex flex-col items-start text-left w-full">
-                <span className="text-[11px] sm:text-xs font-sans tracking-[0.24em] uppercase text-[#A18347] font-semibold mb-2">
+                <span className="text-[11px] sm:text-xs font-sans tracking-[0.24em] uppercase text-[#D4DF86] font-semibold mb-2">
                   LÍNEA INDIVIDUAL
                 </span>
                 <h3 className="text-2xl sm:text-3xl font-serif font-medium text-[#F2EBDD] tracking-tight mb-2.5 leading-snug">
@@ -232,7 +232,7 @@ export default function SenseOfRaizSection({ onNavigate }: SenseOfRaizSectionPro
 
               {/* Contenido en la zona inferior */}
               <div className="relative z-10 flex flex-col items-start text-left w-full">
-                <span className="text-[11px] sm:text-xs font-sans tracking-[0.24em] uppercase text-[#A18347] font-semibold mb-2">
+                <span className="text-[11px] sm:text-xs font-sans tracking-[0.24em] uppercase text-[#D4DF86] font-semibold mb-2">
                   LÍNEA INSTITUCIONAL
                 </span>
                 <h3 className="text-2xl sm:text-3xl font-serif font-medium text-[#F2EBDD] tracking-tight mb-2.5 leading-snug">

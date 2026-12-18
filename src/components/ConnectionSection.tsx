@@ -52,7 +52,7 @@ export default function ConnectionSection({ onNavigate }: ConnectionSectionProps
       <div className="max-w-5xl mx-auto px-5 sm:px-8">
         {/* Section Header */}
         <div className="max-w-2xl mb-14 md:mb-16">
-          <span className="text-xs font-sans tracking-[0.24em] uppercase text-[#A18347] font-semibold block mb-3">
+          <span className="text-xs font-sans tracking-[0.24em] uppercase text-[#7A5F2B] font-semibold block mb-3">
             UNA PAUSA PARA MIRARTE
           </span>
           <h2 className="text-3xl sm:text-4xl lg:text-4xl font-serif font-normal text-[#363D28] leading-tight mb-5">

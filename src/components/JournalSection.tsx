@@ -41,8 +41,8 @@ export default function JournalSection() {
           {/* Copy Description */}
           <div className="md:col-span-6 order-1 md:order-2 flex flex-col items-start">
             <div className="inline-flex items-center gap-2 mb-3">
-              <BookOpen className="w-4 h-4 text-[#A18347]" aria-hidden="true" />
-              <span className="text-xs font-sans tracking-[0.2em] uppercase text-[#A18347] font-semibold">
+              <BookOpen className="w-4 h-4 text-[#7A5F2B]" aria-hidden="true" />
+              <span className="text-xs font-sans tracking-[0.2em] uppercase text-[#7A5F2B] font-semibold">
                 Material de acompañamiento
               </span>
             </div>

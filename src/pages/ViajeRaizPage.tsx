@@ -2,13 +2,17 @@ import { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { PageId } from '../data/content';
 import { BRAND_ASSETS } from '../data/images';
 import {
-  submitToFormSubmit,
+  submitInquiry,
+  resolveFormTransport,
   buildMailtoFallbackUrl,
   buildWhatsAppFallbackUrl,
   buildWhatsAppUrl,
   FORMSUBMIT_CONFIG,
 } from '../config/forms';
-import { Mail, MapPin, Laptop, BookOpen, Gift, Play, X, CheckCircle2, ChevronRight, HelpCircle, Target, Calendar, Sparkles, Compass, ExternalLink, AlertCircle, MessageCircle } from 'lucide-react';
+import { useFormRequestId } from '../lib/useFormRequestId';
+import ConsentCheckboxes from '../components/ConsentCheckboxes';
+import TurnstileWidget from '../components/TurnstileWidget';
+import { Mail, MapPin, Play, X, CheckCircle2, ChevronRight, HelpCircle, Target, Calendar, ExternalLink, AlertCircle, MessageCircle } from 'lucide-react';
 import {
   ScrollReveal,
   ScrollStaggerGroup,
@@ -76,10 +80,27 @@ export default function ViajeRaizPage({ onNavigate }: ViajeRaizPageProps) {
   const VIAJE_VIDEO_ID = '7L5fM4O1euY';
   const [isVideoModalOpen, setIsVideoModalOpen] = useState(false);
   const [thumbQuality, setThumbQuality] = useState<'maxresdefault' | 'hqdefault'>('maxresdefault');
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [notes, setNotes] = useState('');
+  const [honey, setHoney] = useState('');
+  const [privacyConsent, setPrivacyConsent] = useState(false);
+  const [marketingConsent, setMarketingConsent] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [turnstileResetSignal, setTurnstileResetSignal] = useState(0);
   const [formSubmitted, setFormSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formError, setFormError] = useState('');
-  const [lastSubmissionLines, setLastSubmissionLines] = useState<Array<[string, string]>>([]);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const { getRequestId, rotateRequestId } = useFormRequestId(
+    JSON.stringify({
+      name: name.trim(),
+      email: email.trim().toLowerCase(),
+      notes: notes.trim(),
+      privacyConsent,
+      marketingConsent,
+    })
+  );
   const videoTriggerRef = useRef<HTMLButtonElement>(null);
   const videoCloseButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -203,37 +224,90 @@ export default function ViajeRaizPage({ onNavigate }: ViajeRaizPageProps) {
 
   const handleFormSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (isSubmitting) return;
+
+    if (honey.trim().length > 0) {
+      setFormSubmitted(true);
+      return;
+    }
+
+    const nextErrors: Record<string, string> = {};
+    const trimmedName = name.trim();
+    const trimmedEmail = email.trim();
+    const trimmedNotes = notes.trim();
+
+    if (trimmedName.length < 2 || trimmedName.length > 100) {
+      nextErrors.name = 'Por favor, indícanos tu nombre (entre 2 y 100 caracteres).';
+    }
+    if (!trimmedEmail || trimmedEmail.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(trimmedEmail)) {
+      nextErrors.email = 'Por favor, ingresa un correo electrónico válido.';
+    }
+    if (trimmedNotes.length < 2 || trimmedNotes.length > 2000) {
+      nextErrors.notes = 'Cuéntanos brevemente qué te motiva a realizar este proceso.';
+    }
+    if (!privacyConsent) {
+      nextErrors.privacyConsent = 'Debes aceptar la Política de Privacidad para enviar tu consulta.';
+    }
+    if (resolveFormTransport('viaje') !== 'legacy' && !turnstileToken) {
+      nextErrors.turnstile = 'Completa la verificación de seguridad antes de enviar tu consulta.';
+    }
+
+    if (Object.keys(nextErrors).length > 0) {
+      setFieldErrors(nextErrors);
+      const firstKey = Object.keys(nextErrors)[0];
+      if (firstKey !== 'turnstile') {
+        const focusId =
+          firstKey === 'privacyConsent'
+            ? 'viaje-privacy-consent'
+            : `viaje-${firstKey}`;
+        document.getElementById(focusId)?.focus();
+      }
+      return;
+    }
+
+    setFieldErrors({});
     setFormError('');
     setIsSubmitting(true);
 
-    const formData = new FormData(e.currentTarget);
-    const nombreVal = String(formData.get('nombre') || '').trim();
-    const emailVal = String(formData.get('email') || '').trim();
-    const mensajeVal = String(formData.get('mensaje') || '').trim();
-
-    setLastSubmissionLines([
-      ['Nombre', nombreVal],
-      ['Correo', emailVal],
-      ['Origen', 'Viaje RAÍZ'],
-      ['Mensaje', mensajeVal],
-    ]);
-
-    const result = await submitToFormSubmit({
-      _subject: 'Nueva consulta de Viaje RAÍZ desde la web',
-      _template: FORMSUBMIT_CONFIG.template,
-      _captcha: FORMSUBMIT_CONFIG.captcha,
-      origen: 'Viaje RAÍZ Sublanding Page',
-      Nombre: nombreVal,
-      email: emailVal,
-      Mensaje: mensajeVal,
-    });
+    const requestId = getRequestId();
+    const result = await submitInquiry(
+      {
+        variant: 'viaje',
+        requestId,
+        name: trimmedName,
+        email: trimmedEmail.toLowerCase(),
+        message: trimmedNotes,
+        privacyConsent: true,
+        marketingConsent,
+        turnstileToken,
+        originPage: '/viaje-raiz/',
+        website: '',
+      },
+      { requestId }
+    );
 
     setIsSubmitting(false);
     if (result.ok) {
       setFormSubmitted(true);
+      setName('');
+      setEmail('');
+      setNotes('');
+      setHoney('');
+      setPrivacyConsent(false);
+      setMarketingConsent(false);
+      setTurnstileToken('');
+      setTurnstileResetSignal((prev) => prev + 1);
+      rotateRequestId();
     } else {
+      if (result.needsNewRequestId) {
+        rotateRequestId();
+      }
+      if (result.needsTurnstileReset) {
+        setTurnstileToken('');
+        setTurnstileResetSignal((prev) => prev + 1);
+      }
       setFormError(
-        `${result.message || 'No se pudo enviar automáticamente.'} Usa cualquiera de estas opciones directas para enviar tu consulta de inmediato:`
+        `${result.message || 'No se pudo enviar automáticamente.'} Tu mensaje sigue guardado aquí. También puedes escribirnos directamente:`
       );
     }
   };
@@ -287,16 +361,16 @@ export default function ViajeRaizPage({ onNavigate }: ViajeRaizPageProps) {
             </div>
           </ScrollReveal>
 
-          {/* Columna Derecha: Foto de Anatolia Zapata integrada en gran tamaño */}
-          <ScrollReveal immediate variant="scale" delay={0.14} duration={0.75} className="md:col-span-6 lg:col-span-6 flex justify-center md:justify-end items-end self-end">
-            <ScrollParallax offset={16} className="relative w-full max-w-lg sm:max-w-xl md:max-w-none flex justify-center md:justify-end">
+          {/* Columna Derecha: Foto de Anatolia Zapata integrada sin recorte forzado */}
+          <div className="md:col-span-6 lg:col-span-6 flex justify-center md:justify-end items-end self-end">
+            <ScrollParallax offset={12} className="relative w-full max-w-md sm:max-w-lg md:max-w-none flex justify-center md:justify-end">
               <img
                 src={BRAND_ASSETS.heroViajeRaizImage}
                 alt="Anatolia Zapata · Creadora del Método RAÍZ"
-                className="w-full max-h-[520px] sm:max-h-[600px] lg:max-h-[660px] object-contain object-bottom select-none drop-shadow-sm scale-100 sm:scale-105 md:scale-110 lg:scale-115 origin-bottom"
+                className="w-full max-h-[460px] sm:max-h-[540px] lg:max-h-[600px] object-contain object-bottom select-none drop-shadow-sm"
               />
             </ScrollParallax>
-          </ScrollReveal>
+          </div>
         </div>
       </section>
 
@@ -399,7 +473,7 @@ export default function ViajeRaizPage({ onNavigate }: ViajeRaizPageProps) {
             {/* ¿QUE PASA EN con chispas a la derecha */}
             <div className="relative inline-flex items-center justify-center">
               <h2 className="text-3xl sm:text-4xl md:text-5xl font-black uppercase text-[#222918] tracking-tight">
-                ¿QUE PASA EN
+                ¿QUÉ PASA EN
               </h2>
               {/* Chispas decorativas arriba a la derecha */}
               <div className="absolute -top-3 sm:-top-4 -right-9 text-[#222918] text-lg sm:text-xl font-mono tracking-tighter opacity-85 select-none font-bold">
@@ -419,14 +493,14 @@ export default function ViajeRaizPage({ onNavigate }: ViajeRaizPageProps) {
             </div>
           </ScrollReveal>
 
-          {/* 3 Columnas continuas con divisores verticales (sin tarjetas cerradas) */}
+          {/* 3 Columnas continuas con divisores verticales */}
           <ScrollStaggerGroup
             staggerDelay={0.12}
             className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#363D28]/15 pt-4 max-w-5xl mx-auto items-stretch"
           >
             {/* Columna 1: 12 SESIONES ONLINE */}
             <ScrollStaggerItem className="flex flex-col items-center justify-between text-center px-4 sm:px-6 md:px-8 py-8 md:py-2 space-y-6">
-              <div className="space-y-5 flex flex-col items-center w-full">
+              <div className="space-y-4 flex flex-col items-center w-full">
                 {/* Icono circular con chispas a la izquierda */}
                 <div className="relative">
                   <div className="w-20 h-20 sm:w-22 sm:h-22 rounded-full bg-[#D3E07C] flex items-center justify-center shadow-xs">
@@ -452,9 +526,12 @@ export default function ViajeRaizPage({ onNavigate }: ViajeRaizPageProps) {
                   </div>
                 </div>
 
-                {/* Pill Titular en 2 líneas */}
-                <div className="bg-[#D3E07C] text-[#222918] font-black text-sm sm:text-base uppercase tracking-wide py-2.5 px-6 rounded-full shadow-xs leading-tight min-w-[200px]">
-                  12 SESIONES<br />ONLINE
+                {/* Titular tipográfico limpio */}
+                <div className="space-y-1.5">
+                  <h3 className="text-[#222918] font-black text-base sm:text-lg uppercase tracking-wide leading-tight">
+                    12 sesiones online
+                  </h3>
+                  <div className="w-12 h-1 bg-[#D3E07C] rounded-full mx-auto" aria-hidden="true" />
                 </div>
 
                 {/* Subtexto */}
@@ -463,18 +540,16 @@ export default function ViajeRaizPage({ onNavigate }: ViajeRaizPageProps) {
                 </p>
               </div>
 
-              {/* Location Badge */}
-              <div className="w-full max-w-xs bg-[#F5EEE4] text-[#363D28] text-xs font-medium py-2.5 px-4 rounded-full flex items-center justify-center gap-2 shadow-xs border border-[#363D28]/10 text-left">
-                <span className="w-4 h-4 rounded-full bg-[#363D28] flex items-center justify-center text-[#F5EEE4] shrink-0">
-                  <MapPin className="w-2.5 h-2.5 fill-current" />
-                </span>
+              {/* Nota de modalidad */}
+              <div className="w-full max-w-xs text-[#363D28]/85 text-xs font-medium pt-3 border-t border-[#363D28]/10 flex items-center justify-center gap-2 text-left">
+                <MapPin className="w-3.5 h-3.5 text-[#4E5A38] shrink-0" aria-hidden="true" />
                 <span className="leading-snug">Si estás en Lima: 1 sesión de inicio y cierre presencial (Surco o Miraflores).</span>
               </div>
             </ScrollStaggerItem>
 
             {/* Columna 2: TU BITÁCORA. TU HISTORIA. */}
             <ScrollStaggerItem className="flex flex-col items-center justify-between text-center px-4 sm:px-6 md:px-8 py-8 md:py-2 space-y-6">
-              <div className="space-y-5 flex flex-col items-center w-full">
+              <div className="space-y-4 flex flex-col items-center w-full">
                 {/* Icono circular */}
                 <div className="w-20 h-20 sm:w-22 sm:h-22 rounded-full bg-[#D3E07C] flex items-center justify-center shadow-xs">
                   {/* SVG Cuaderno con espiral y líneas */}
@@ -502,9 +577,12 @@ export default function ViajeRaizPage({ onNavigate }: ViajeRaizPageProps) {
                   </svg>
                 </div>
 
-                {/* Pill Titular en 2 líneas */}
-                <div className="bg-[#D3E07C] text-[#222918] font-black text-sm sm:text-base uppercase tracking-wide py-2.5 px-6 rounded-full shadow-xs leading-tight min-w-[200px]">
-                  TU BITÁCORA.<br />TU HISTORIA.
+                {/* Titular tipográfico limpio */}
+                <div className="space-y-1.5">
+                  <h3 className="text-[#222918] font-black text-base sm:text-lg uppercase tracking-wide leading-tight">
+                    Tu Bitácora. Tu historia.
+                  </h3>
+                  <div className="w-12 h-1 bg-[#D3E07C] rounded-full mx-auto" aria-hidden="true" />
                 </div>
 
                 {/* Subtexto */}
@@ -520,7 +598,7 @@ export default function ViajeRaizPage({ onNavigate }: ViajeRaizPageProps) {
                       onNavigate('bitacora-raiz');
                       window.scrollTo({ top: 0, behavior: 'smooth' });
                     }}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider bg-[#222918] text-[#FAF7F2] hover:bg-[#5A6836] transition-all shadow-2xs"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider bg-[#222918] text-[#FAF7F2] hover:bg-[#5A6836] transition-all shadow-2xs cursor-pointer"
                   >
                     <span>Conocer la Bitácora</span>
                     <span aria-hidden="true">→</span>
@@ -528,15 +606,15 @@ export default function ViajeRaizPage({ onNavigate }: ViajeRaizPageProps) {
                 </div>
               </div>
 
-              {/* Location Badge */}
-              <div className="w-full max-w-xs bg-[#F5EEE4] text-[#363D28] text-xs font-medium py-2.5 px-4 rounded-full text-center shadow-xs border border-[#363D28]/10 leading-snug">
-                Perú: versión física.<br className="hidden sm:inline" /> Fuera de Perú: versión virtual.
+              {/* Nota de formato */}
+              <div className="w-full max-w-xs text-[#363D28]/85 text-xs font-medium pt-3 border-t border-[#363D28]/10 text-center leading-snug">
+                Perú: versión física · Fuera de Perú: versión virtual.
               </div>
             </ScrollStaggerItem>
 
             {/* Columna 3: TU KIT DE BIENVENIDA. */}
             <ScrollStaggerItem className="flex flex-col items-center justify-between text-center px-4 sm:px-6 md:px-8 py-8 md:py-2 space-y-6">
-              <div className="space-y-5 flex flex-col items-center w-full">
+              <div className="space-y-4 flex flex-col items-center w-full">
                 {/* Icono circular */}
                 <div className="w-20 h-20 sm:w-22 sm:h-22 rounded-full bg-[#D3E07C] flex items-center justify-center shadow-xs">
                   {/* SVG Caja de regalo con lazo */}
@@ -558,9 +636,12 @@ export default function ViajeRaizPage({ onNavigate }: ViajeRaizPageProps) {
                   </svg>
                 </div>
 
-                {/* Pill Titular en 2 líneas */}
-                <div className="bg-[#D3E07C] text-[#222918] font-black text-sm sm:text-base uppercase tracking-wide py-2.5 px-6 rounded-full shadow-xs leading-tight min-w-[200px]">
-                  TU KIT DE<br />BIENVENIDA.
+                {/* Titular tipográfico limpio */}
+                <div className="space-y-1.5">
+                  <h3 className="text-[#222918] font-black text-base sm:text-lg uppercase tracking-wide leading-tight">
+                    Tu kit de bienvenida.
+                  </h3>
+                  <div className="w-12 h-1 bg-[#D3E07C] rounded-full mx-auto" aria-hidden="true" />
                 </div>
 
                 {/* Subtexto */}
@@ -569,12 +650,10 @@ export default function ViajeRaizPage({ onNavigate }: ViajeRaizPageProps) {
                 </p>
               </div>
 
-              {/* Location Badge */}
-              <div className="w-full max-w-xs bg-[#F5EEE4] text-[#363D28] text-xs font-medium py-2.5 px-4 rounded-full flex items-center justify-center gap-2 shadow-xs border border-[#363D28]/10">
-                <span className="w-4 h-4 rounded-full bg-[#363D28] flex items-center justify-center text-[#F5EEE4] shrink-0">
-                  <MapPin className="w-2.5 h-2.5 fill-current" />
-                </span>
-                <span>Solo en Perú.</span>
+              {/* Nota de alcance */}
+              <div className="w-full max-w-xs text-[#363D28]/85 text-xs font-medium pt-3 border-t border-[#363D28]/10 flex items-center justify-center gap-2">
+                <MapPin className="w-3.5 h-3.5 text-[#4E5A38] shrink-0" aria-hidden="true" />
+                <span>Disponible solo en Perú.</span>
               </div>
             </ScrollStaggerItem>
           </ScrollStaggerGroup>
@@ -941,9 +1020,20 @@ export default function ViajeRaizPage({ onNavigate }: ViajeRaizPageProps) {
                   </p>
                 </div>
               ) : (
-                <form onSubmit={handleFormSubmit} className="space-y-4">
-                  <input type="hidden" name="_subject" value="Nueva consulta de Viaje RAÍZ desde la web" />
-                  <input type="hidden" name="origen" value="Viaje RAÍZ Sublanding Page" />
+                <form onSubmit={handleFormSubmit} noValidate className="space-y-4">
+                  {/* Honeypot antispam oculto */}
+                  <div className="hidden" aria-hidden="true">
+                    <label htmlFor="viaje-honey">No completar</label>
+                    <input
+                      id="viaje-honey"
+                      type="text"
+                      name="website"
+                      value={honey}
+                      onChange={(e) => setHoney(e.target.value)}
+                      tabIndex={-1}
+                      autoComplete="off"
+                    />
+                  </div>
 
                   {formError && (
                     <div
@@ -953,22 +1043,25 @@ export default function ViajeRaizPage({ onNavigate }: ViajeRaizPageProps) {
                       <div className="flex items-start gap-2.5">
                         <AlertCircle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
                         <div>
-                          <p className="font-bold">El envío automático no respondió a tiempo</p>
+                          <p className="font-bold">No pudimos completar el envío</p>
                           <p className="text-[#363D28]/85 mt-0.5 leading-relaxed">{formError}</p>
                         </div>
                       </div>
                       <div className="flex flex-wrap gap-2 pl-6.5">
                         <a
-                          href={buildWhatsAppFallbackUrl('Hola Anatolia, te escribo sobre Viaje RAÍZ:', lastSubmissionLines)}
+                          href={buildWhatsAppFallbackUrl('Hola Anatolia, te escribo sobre Viaje RAÍZ para consultar por el acompañamiento.')}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold uppercase tracking-wider bg-[#363D28] text-[#FAF7F2] hover:bg-[#222719] transition-colors"
                         >
                           <MessageCircle className="w-3.5 h-3.5" />
-                          <span>Enviar por WhatsApp</span>
+                          <span>Escribir por WhatsApp</span>
                         </a>
                         <a
-                          href={buildMailtoFallbackUrl('Consulta sobre Viaje RAÍZ', lastSubmissionLines)}
+                          href={buildMailtoFallbackUrl(
+                            FORMSUBMIT_CONFIG.subjects.viaje,
+                            'Hola Anatolia,\n\nTe escribo desde la página de Viaje RAÍZ para consultar sobre el programa.\n'
+                          )}
                           className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold uppercase tracking-wider border border-[#363D28]/30 text-[#363D28] hover:bg-[#363D28]/10 transition-colors"
                         >
                           <Mail className="w-3.5 h-3.5" />
@@ -979,51 +1072,142 @@ export default function ViajeRaizPage({ onNavigate }: ViajeRaizPageProps) {
                   )}
 
                   <div>
-                    <label htmlFor="nombre" className="block text-xs font-bold uppercase tracking-wider text-[#363D28] mb-1">
-                      Tu Nombre
+                    <label htmlFor="viaje-name" className="block text-xs font-bold uppercase tracking-wider text-[#363D28] mb-1">
+                      Tu Nombre *
                     </label>
                     <input
                       type="text"
-                      id="nombre"
-                      name="nombre"
+                      id="viaje-name"
+                      name="name"
                       required
-                      placeholder="Ej. Maria Elena"
-                      className="w-full px-4 py-3 rounded-xl bg-white border border-[#363D28]/20 focus:outline-none focus:ring-2 focus:ring-[#5A6836] text-sm"
+                      maxLength={100}
+                      value={name}
+                      onChange={(e) => {
+                        setName(e.target.value);
+                        if (fieldErrors.name) setFieldErrors((p) => ({ ...p, name: '' }));
+                      }}
+                      disabled={isSubmitting}
+                      aria-invalid={Boolean(fieldErrors.name)}
+                      aria-describedby={fieldErrors.name ? 'viaje-name-error' : undefined}
+                      placeholder="Ej. María Elena"
+                      className={`w-full px-4 py-3 rounded-xl bg-white border focus:outline-none focus:ring-2 text-sm ${
+                        fieldErrors.name
+                          ? 'border-red-500/80 focus:ring-red-400'
+                          : 'border-[#363D28]/20 focus:ring-[#5A6836]'
+                      }`}
                     />
+                    {fieldErrors.name && (
+                      <p id="viaje-name-error" role="alert" className="mt-1 text-xs text-red-700">
+                        {fieldErrors.name}
+                      </p>
+                    )}
                   </div>
 
                   <div>
-                    <label htmlFor="email" className="block text-xs font-bold uppercase tracking-wider text-[#363D28] mb-1">
-                      Correo Electrónico
+                    <label htmlFor="viaje-email" className="block text-xs font-bold uppercase tracking-wider text-[#363D28] mb-1">
+                      Correo Electrónico *
                     </label>
                     <input
                       type="email"
-                      id="email"
+                      id="viaje-email"
                       name="email"
                       required
+                      maxLength={254}
+                      value={email}
+                      onChange={(e) => {
+                        setEmail(e.target.value);
+                        if (fieldErrors.email) setFieldErrors((p) => ({ ...p, email: '' }));
+                      }}
+                      disabled={isSubmitting}
+                      aria-invalid={Boolean(fieldErrors.email)}
+                      aria-describedby={fieldErrors.email ? 'viaje-email-error' : undefined}
                       placeholder="tu@correo.com"
-                      className="w-full px-4 py-3 rounded-xl bg-white border border-[#363D28]/20 focus:outline-none focus:ring-2 focus:ring-[#5A6836] text-sm"
+                      className={`w-full px-4 py-3 rounded-xl bg-white border focus:outline-none focus:ring-2 text-sm ${
+                        fieldErrors.email
+                          ? 'border-red-500/80 focus:ring-red-400'
+                          : 'border-[#363D28]/20 focus:ring-[#5A6836]'
+                      }`}
                     />
+                    {fieldErrors.email && (
+                      <p id="viaje-email-error" role="alert" className="mt-1 text-xs text-red-700">
+                        {fieldErrors.email}
+                      </p>
+                    )}
                   </div>
 
                   <div>
-                    <label htmlFor="mensaje" className="block text-xs font-bold uppercase tracking-wider text-[#363D28] mb-1">
-                      ¿Qué te motiva a realizar este proceso hoy?
-                    </label>
+                    <div className="flex items-center justify-between mb-1">
+                      <label htmlFor="viaje-notes" className="block text-xs font-bold uppercase tracking-wider text-[#363D28]">
+                        ¿Qué te motiva a realizar este proceso hoy? *
+                      </label>
+                      <span className="text-[11px] text-[#363D28]/60">
+                        {notes.length} / 2000
+                      </span>
+                    </div>
                     <textarea
-                      id="mensaje"
-                      name="mensaje"
+                      id="viaje-notes"
+                      name="message"
                       rows={3}
                       required
+                      maxLength={2000}
+                      value={notes}
+                      onChange={(e) => {
+                        setNotes(e.target.value);
+                        if (fieldErrors.notes) setFieldErrors((p) => ({ ...p, notes: '' }));
+                      }}
+                      disabled={isSubmitting}
+                      aria-invalid={Boolean(fieldErrors.notes)}
+                      aria-describedby={fieldErrors.notes ? 'viaje-notes-error' : undefined}
                       placeholder="Cuéntame brevemente sobre tu momento actual..."
-                      className="w-full px-4 py-3 rounded-xl bg-white border border-[#363D28]/20 focus:outline-none focus:ring-2 focus:ring-[#5A6836] text-sm resize-none"
+                      className={`w-full px-4 py-3 rounded-xl bg-white border focus:outline-none focus:ring-2 text-sm resize-none ${
+                        fieldErrors.notes
+                          ? 'border-red-500/80 focus:ring-red-400'
+                          : 'border-[#363D28]/20 focus:ring-[#5A6836]'
+                      }`}
                     />
+                    {fieldErrors.notes && (
+                      <p id="viaje-notes-error" role="alert" className="mt-1 text-xs text-red-700">
+                        {fieldErrors.notes}
+                      </p>
+                    )}
                   </div>
+
+                  <ConsentCheckboxes
+                    idPrefix="viaje"
+                    privacyChecked={privacyConsent}
+                    onPrivacyChange={(checked) => {
+                      setPrivacyConsent(checked);
+                      if (fieldErrors.privacyConsent) {
+                        setFieldErrors((p) => ({ ...p, privacyConsent: '' }));
+                      }
+                    }}
+                    privacyError={fieldErrors.privacyConsent}
+                    marketingChecked={marketingConsent}
+                    onMarketingChange={setMarketingConsent}
+                    disabled={isSubmitting}
+                    onNavigate={onNavigate}
+                  />
+
+                  {resolveFormTransport('viaje') !== 'legacy' && (
+                    <TurnstileWidget
+                      form="viaje"
+                      token={turnstileToken}
+                      onTokenChange={(nextToken) => {
+                        setTurnstileToken(nextToken);
+                        if (fieldErrors.turnstile) {
+                          setFieldErrors((p) => ({ ...p, turnstile: '' }));
+                        }
+                      }}
+                      resetSignal={turnstileResetSignal}
+                      disabled={isSubmitting}
+                      error={fieldErrors.turnstile}
+                    />
+                  )}
 
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full bg-[#5A6836] hover:bg-[#222719] text-[#FAF7F2] font-bold uppercase tracking-wider py-4 rounded-xl text-sm transition-all flex items-center justify-center gap-2 shadow-xs"
+                    className="w-full bg-[#5A6836] hover:bg-[#222719] text-[#FAF7F2] font-bold uppercase tracking-wider py-4 rounded-xl text-sm transition-all flex items-center justify-center gap-2 shadow-xs disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
                   >
                     {isSubmitting ? (
                       <span>Enviando consulta...</span>

@@ -120,7 +120,7 @@ export default function PersonasPage({ onNavigate }: PersonasPageProps) {
       <section className="py-20 bg-[#FAF7F2] border-y border-[#363D28]/10 mb-20 md:mb-28">
         <div className="max-w-5xl mx-auto px-5 sm:px-8">
           <ScrollReveal distance={20} className="max-w-2xl mb-14">
-            <span className="text-xs font-sans tracking-[0.24em] uppercase text-[#A18347] font-semibold block mb-2">
+            <span className="text-xs font-sans tracking-[0.24em] uppercase text-[#7A5F2B] font-semibold block mb-2">
               RECONOCER TU MOMENTO
             </span>
             <h2 className="text-3xl sm:text-4xl font-serif font-normal text-[#363D28] leading-tight">
@@ -135,7 +135,7 @@ export default function PersonasPage({ onNavigate }: PersonasPageProps) {
                 className="p-8 rounded-2xl bg-[#F2EBDD] border border-[#363D28]/10 flex flex-col justify-between"
               >
                 <div>
-                  <span className="text-xs font-serif italic text-[#A18347] font-medium block mb-2">
+                  <span className="text-xs font-serif italic text-[#7A5F2B] font-medium block mb-2">
                     {item.number}
                   </span>
                   <h3 className="text-xl font-serif font-semibold text-[#363D28] mb-3">
@@ -154,7 +154,7 @@ export default function PersonasPage({ onNavigate }: PersonasPageProps) {
       {/* Sección de acompañamiento: Mapa, Viaje y Bitácora */}
       <section className="max-w-6xl mx-auto px-5 sm:px-8 mb-16 md:mb-20">
         <ScrollReveal distance={20} className="max-w-2xl mb-14">
-          <span className="text-xs font-sans tracking-[0.24em] uppercase text-[#A18347] font-semibold block mb-2">
+          <span className="text-xs font-sans tracking-[0.24em] uppercase text-[#7A5F2B] font-semibold block mb-2">
             EL RECORRIDO DE ACOMPAÑAMIENTO
           </span>
           <h2 className="text-3xl sm:text-4xl font-serif font-normal text-[#363D28] leading-tight mb-4">
@@ -172,7 +172,7 @@ export default function PersonasPage({ onNavigate }: PersonasPageProps) {
               <div className="w-10 h-10 rounded-full bg-[#363D28]/5 flex items-center justify-center text-[#363D28] mb-5">
                 <Compass className="w-5 h-5 stroke-[1.6]" />
               </div>
-              <span className="text-xs font-sans uppercase tracking-widest text-[#A18347] font-semibold block mb-1">
+              <span className="text-xs font-sans uppercase tracking-widest text-[#7A5F2B] font-semibold block mb-1">
                 Exploración inicial
               </span>
               <h3 className="text-2xl font-serif font-semibold text-[#363D28] mb-3">
@@ -189,7 +189,7 @@ export default function PersonasPage({ onNavigate }: PersonasPageProps) {
                 onNavigate('mapa-raiz');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#363D28] hover:text-[#A18347] py-2 border-b border-[#363D28]/30 self-start"
+              className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#363D28] hover:text-[#7A5F2B] py-2 border-b border-[#363D28]/30 self-start"
             >
               <span>Conocer el Mapa</span>
               <ArrowRight className="w-4 h-4" />
@@ -232,7 +232,7 @@ export default function PersonasPage({ onNavigate }: PersonasPageProps) {
               <div className="w-10 h-10 rounded-full bg-[#363D28]/5 flex items-center justify-center text-[#363D28] mb-5">
                 <BookOpen className="w-5 h-5 stroke-[1.6]" />
               </div>
-              <span className="text-xs font-sans uppercase tracking-widest text-[#A18347] font-semibold block mb-1">
+              <span className="text-xs font-sans uppercase tracking-widest text-[#7A5F2B] font-semibold block mb-1">
                 Soporte de proceso
               </span>
               <h3 className="text-2xl font-serif font-semibold text-[#363D28] mb-3">
@@ -252,7 +252,7 @@ export default function PersonasPage({ onNavigate }: PersonasPageProps) {
                 onNavigate('viaje-raiz');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#363D28] hover:text-[#A18347] py-2 border-b border-[#363D28]/30 self-start"
+              className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#363D28] hover:text-[#7A5F2B] py-2 border-b border-[#363D28]/30 self-start"
             >
               <span>Ver detalles de Viaje</span>
               <ArrowRight className="w-4 h-4" />

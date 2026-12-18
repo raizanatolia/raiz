@@ -1,0 +1,12 @@
+{
+  "name": "raiz-consultas-worker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "../../node_modules/.bin/tsc -p tsconfig.json --noEmit",
+    "test": "../../node_modules/.bin/tsx --test src/index.test.ts",
+    "dev": "npx wrangler dev --port 8787",
+    "deploy": "npx wrangler deploy"
+  }
+}

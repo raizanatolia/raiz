@@ -56,10 +56,11 @@ export default function PoliticaPrivacidadPage({ onNavigate }: PoliticaPrivacida
             </h2>
             <p>
               El presente sitio web es titularidad y responsabilidad de <strong>Anatolia Zapata</strong> (en adelante, «RAÍZ»),
-              con correo electrónico oficial de contacto: <a href="mailto:raizanatolia@gmail.com" className="text-[#363D28] font-medium underline underline-offset-2">raizanatolia@gmail.com</a>.
+              con correo comercial oficial de contacto: <a href="mailto:raiz@anatoliazapata.com" className="text-[#363D28] font-medium underline underline-offset-2">raiz@anatoliazapata.com</a>{' '}
+              y canal formal para solicitudes de privacidad y reclamos: <a href="mailto:raizanatolia@gmail.com" className="text-[#363D28] font-medium underline underline-offset-2">raizanatolia@gmail.com</a>.
             </p>
             <div className="text-xs text-[#363D28]/70 bg-[#F2EBDD]/60 p-3.5 rounded-xl border border-[#363D28]/10 flex items-start gap-2.5">
-              <AlertCircle className="w-4 h-4 text-[#A18347] shrink-0 mt-0.5" />
+              <AlertCircle className="w-4 h-4 text-[#7A5F2B] shrink-0 mt-0.5" />
               <span>
                 <strong>Nota de transparencia:</strong> Los datos registrales complementarios (RUC y razón social formal) se encuentran sujetos a confirmación y validación final por la titular en el marco de sus actividades profesionales en Perú.
               </span>
@@ -72,13 +73,13 @@ export default function PoliticaPrivacidadPage({ onNavigate }: PoliticaPrivacida
               2. Datos Personales que se Recopilan
             </h2>
             <p>
-              A través de los formularios disponibles en este sitio web (páginas <em>Personas</em>, <em>Organizaciones</em>, <em>Contacto</em> y <em>Sesión de Claridad (/agenda/)</em>), únicamente se solicita y recopila la información estrictamente necesaria para atender tus consultas o evaluar tu solicitud de sesión:
+              A través de los formularios disponibles en este sitio web (páginas <em>Personas</em>, <em>Organizaciones</em>, <em>Viaje RAÍZ</em>, <em>Contacto</em> y <em>Sesión de Claridad (/agenda/)</em>), únicamente se solicita y recopila la información estrictamente necesaria para atender tus consultas o evaluar tu solicitud de sesión:
             </p>
             <ul className="list-disc pl-5 space-y-1.5 text-sm sm:text-base">
               <li><strong>Nombre y apellidos</strong>: para identificarte y dirigirnos a ti con cercanía y respeto.</li>
               <li><strong>Correo electrónico</strong>: para responder a tu inquietud, confirmar seguimiento o compartir información solicitada.</li>
               <li><strong>Número de WhatsApp (con prefijo internacional)</strong>: en la solicitud de Sesión de Claridad, para poder coordinar contigo la verificación manual de pago y el acceso a la agenda.</li>
-              <li><strong>Organización / Empresa</strong>: únicamente en el formulario de organizaciones, para comprender el contexto de tu equipo.</li>
+              <li><strong>Organización / Empresa</strong>: únicamente en los formularios de organizaciones, para comprender el contexto de tu equipo.</li>
               <li><strong>Motivo de consulta, respuestas de contexto y notas opcionales</strong>: para conocer brevemente qué te gustaría trabajar antes de conversar.</li>
             </ul>
             <p className="text-xs text-[#363D28]/70">
@@ -96,11 +97,11 @@ export default function PoliticaPrivacidadPage({ onNavigate }: PoliticaPrivacida
             </p>
             <ul className="list-disc pl-5 space-y-1.5 text-sm sm:text-base">
               <li>Responder a las consultas, dudas o solicitudes de acompañamiento recibidas.</li>
-              <li>Coordinar fechas y alcances para sesiones individuales de Viaje RAÍZ o propuestas a medida para organizaciones.</li>
-              <li>Enviar información directamente solicitada por el usuario respecto a las actividades de RAÍZ.</li>
+              <li>Coordinar fechas y alcances para sesiones individuales de Viaje RAÍZ, Sesiones de Claridad o propuestas a medida para organizaciones.</li>
+              <li>Enviar reflexiones, novedades y recursos de RAÍZ por correo <strong>únicamente</strong> si marcas de manera libre, opcional y separada la casilla correspondiente de comunicaciones.</li>
             </ul>
             <p>
-              La base legal que legitima el tratamiento es el <strong>consentimiento libre, previo, expreso e informado</strong> otorgado por la persona usuaria al marcar afirmativamente la casilla de aceptación y pulsar el botón de envío. En ningún caso se activan suscripciones comerciales no autorizadas ni se envían correos masivos no solicitados.
+              La base legal que legitima el tratamiento es el <strong>consentimiento libre, previo, expreso e informado</strong> otorgado por la persona usuaria al marcar afirmativamente la casilla de aceptación de esta Política y pulsar el botón de envío. La autorización de comunicaciones comerciales es completamente opcional y nunca condiciona la atención de tu consulta ni la coordinación de una sesión.
             </p>
           </section>
 
@@ -113,9 +114,10 @@ export default function PoliticaPrivacidadPage({ onNavigate }: PoliticaPrivacida
               Para operar este sitio web de manera segura y eficiente, se emplean servicios tecnológicos de terceros debidamente seleccionados:
             </p>
             <ul className="list-disc pl-5 space-y-1.5 text-sm sm:text-base">
-              <li><strong>FormSubmit.co</strong>: servicio tecnológico externo empleado como canal de transmisión de los formularios (incluyendo las solicitudes de Sesión de Claridad) hacia el correo oficial (<code className="text-xs bg-[#FAF7F2] px-1 py-0.5 rounded">raizanatolia@gmail.com</code>).</li>
-              <li><strong>WhatsApp (Meta Platforms)</strong>: canal externo de mensajería directa que solo se abre si tú pulsas voluntariamente el botón de coordinación tras enviar tu formulario, para verificar el medio de pago y enviarte posteriormente el enlace de horarios. No enviamos tus respuestas ni datos de formulario dentro del enlace de WhatsApp.</li>
-              <li><strong>GitHub Pages</strong>: plataforma de alojamiento web estático donde se publican las páginas del proyecto.</li>
+              <li><strong>Infraestructura de recepción de consultas (Cloudflare Workers y/o FormSubmit.co)</strong>: servicio encargado de validar y transmitir tus formularios al buzón oficial (<code className="text-xs bg-[#FAF7F2] px-1 py-0.5 rounded">raiz@anatoliazapata.com</code>).</li>
+              <li><strong>Brevo (gestión operativa de contactos y correo transaccional)</strong>: recibe únicamente datos operativos mínimos (nombre, correo, origen web, fecha de consulta, versión de política aceptada y preferencia de comunicaciones), aislando por completo tus notas libres, teléfono de WhatsApp y respuestas privadas de la Sesión de Claridad del perfil CRM, y respetando cualquier solicitud previa de baja.</li>
+              <li><strong>WhatsApp (Meta Platforms)</strong>: canal externo de mensajería directa que solo se abre si tú pulsas voluntariamente el botón de coordinación o respaldo, sin transferir automáticamente el contenido de tus formularios en la URL del enlace.</li>
+              <li><strong>GitHub Pages y Cloudflare</strong>: alojamiento estático del sitio y entrega segura con cabeceras de protección web.</li>
               <li><strong>Cloudinary</strong>: red de entrega de contenido (CDN) empleada exclusivamente para optimizar y servir imágenes estáticas oficiales.</li>
               <li><strong>Metricool y Meta Pixel (solo bajo consentimiento previo)</strong>: herramientas opcionales de analítica y medición publicitaria descritas en el apartado 7, que permanecen desactivadas hasta tu autorización expresa.</li>
             </ul>
@@ -220,7 +222,7 @@ export default function PoliticaPrivacidadPage({ onNavigate }: PoliticaPrivacida
           <button
             type="button"
             onClick={handleBack}
-            className="inline-flex items-center gap-2 text-xs font-sans uppercase tracking-widest text-[#363D28] font-semibold hover:text-[#A18347] transition-colors"
+            className="inline-flex items-center gap-2 text-xs font-sans uppercase tracking-widest text-[#363D28] font-semibold hover:text-[#7A5F2B] transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Regresar a la página principal</span>

@@ -27,7 +27,7 @@ export default function LibroReclamacionesPage({ onNavigate }: LibroReclamacione
         {/* Header */}
         <header className="border-b border-[#363D28]/15 pb-8 mb-10">
           <div className="inline-flex items-center gap-2 mb-3">
-            <span className="w-6 h-[1.5px] bg-[#A18347]" aria-hidden="true" />
+            <span className="w-6 h-[1.5px] bg-[#7A5F2B]" aria-hidden="true" />
             <span className="text-xs font-sans tracking-[0.24em] uppercase text-[#363D28]/90 font-semibold">
               CUMPLIMIENTO NORMATIVO PERUANO · LEY N.º 29571 Y LEY N.º 32495
             </span>
@@ -46,7 +46,7 @@ export default function LibroReclamacionesPage({ onNavigate }: LibroReclamacione
         {/* Technical Notice & Integration Status */}
         <div className="p-6 sm:p-8 rounded-2xl bg-[#FAF7F2] border border-[#363D28]/15 mb-10 space-y-4">
           <div className="flex items-start gap-3">
-            <AlertCircle className="w-5 h-5 text-[#A18347] shrink-0 mt-0.5" />
+            <AlertCircle className="w-5 h-5 text-[#7A5F2B] shrink-0 mt-0.5" />
             <div className="text-sm font-sans text-[#363D28]/85 leading-relaxed">
               <strong className="block text-[#363D28] font-semibold mb-1">
                 Aviso sobre la plataforma operativa y numeración correlativa:
@@ -65,7 +65,7 @@ export default function LibroReclamacionesPage({ onNavigate }: LibroReclamacione
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="p-6 rounded-2xl bg-[#FAF7F2] border border-[#363D28]/10">
-              <span className="text-xs font-sans tracking-widest uppercase text-[#A18347] font-semibold block mb-2">
+              <span className="text-xs font-sans tracking-widest uppercase text-[#7A5F2B] font-semibold block mb-2">
                 DISCONFORMIDAD DIRECTA
               </span>
               <h3 className="text-lg font-serif font-semibold text-[#363D28] mb-2">
@@ -77,7 +77,7 @@ export default function LibroReclamacionesPage({ onNavigate }: LibroReclamacione
             </div>
 
             <div className="p-6 rounded-2xl bg-[#FAF7F2] border border-[#363D28]/10">
-              <span className="text-xs font-sans tracking-widest uppercase text-[#A18347] font-semibold block mb-2">
+              <span className="text-xs font-sans tracking-widest uppercase text-[#7A5F2B] font-semibold block mb-2">
                 MALESTAR O ATENCIÓN
               </span>
               <h3 className="text-lg font-serif font-semibold text-[#363D28] mb-2">
@@ -94,7 +94,7 @@ export default function LibroReclamacionesPage({ onNavigate }: LibroReclamacione
         <section className="bg-white/80 p-6 sm:p-10 rounded-3xl border border-[#363D28]/15 shadow-xs mb-10 space-y-6">
           <div className="border-b border-[#363D28]/10 pb-4 flex items-center justify-between flex-wrap gap-2">
             <div>
-              <span className="text-xs font-sans tracking-widest uppercase text-[#A18347] font-semibold block">
+              <span className="text-xs font-sans tracking-widest uppercase text-[#7A5F2B] font-semibold block">
                 FORMATO OFICIAL
               </span>
               <h3 className="text-xl font-serif font-medium text-[#363D28]">
@@ -157,7 +157,7 @@ export default function LibroReclamacionesPage({ onNavigate }: LibroReclamacione
           <button
             type="button"
             onClick={handleBack}
-            className="inline-flex items-center gap-2 text-xs font-sans uppercase tracking-widest text-[#363D28] font-semibold hover:text-[#A18347] transition-colors"
+            className="inline-flex items-center gap-2 text-xs font-sans uppercase tracking-widest text-[#363D28] font-semibold hover:text-[#7A5F2B] transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Regresar a la página principal</span>

@@ -8,7 +8,7 @@ export default function JourneySection() {
       <div className="max-w-6xl mx-auto px-5 sm:px-8">
         {/* Header */}
         <div className="max-w-3xl mb-14 md:mb-18">
-          <span className="text-xs font-sans tracking-[0.2em] uppercase text-[#A18347] font-semibold block mb-3">
+          <span className="text-xs font-sans tracking-[0.2em] uppercase text-[#7A5F2B] font-semibold block mb-3">
             Programa de acompañamiento
           </span>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-serif font-normal text-[#363D28] leading-tight mb-6">
@@ -50,7 +50,7 @@ export default function JourneySection() {
           {/* Side Overview Card */}
           <div className="lg:col-span-4 bg-[#EAE2D2] border border-[#363D28]/12 rounded-2xl p-7 flex flex-col justify-between">
             <div>
-              <span className="text-[11px] font-sans uppercase tracking-widest text-[#A18347] font-semibold block mb-2">
+              <span className="text-[11px] font-sans uppercase tracking-widest text-[#7A5F2B] font-semibold block mb-2">
                 Resumen del formato
               </span>
               <h3 className="text-2xl font-serif text-[#363D28] mb-4">

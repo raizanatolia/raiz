@@ -12,7 +12,7 @@ export default function CloseCtaSection({ onNavigate }: CloseCtaSectionProps) {
       <div className="max-w-4xl mx-auto px-5 sm:px-8 text-center">
         <OrganicTrace variant="vertical" className="mb-4" />
 
-        <span className="text-xs font-sans tracking-[0.24em] uppercase text-[#A18347] font-semibold block mb-3">
+        <span className="text-xs font-sans tracking-[0.24em] uppercase text-[#7A5F2B] font-semibold block mb-3">
           EL MOMENTO DE EMPEZAR
         </span>
 

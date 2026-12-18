@@ -11,14 +11,14 @@ export default function Hero({ onNavigate }: HeroProps) {
   const photoUrl = BRAND_ASSETS.anatoliaHeroHorizontal;
 
   return (
-    <section className="relative bg-[#F5EFEB] pt-28 pb-12 sm:pt-36 sm:pb-16 overflow-hidden">
+    <section className="relative bg-[#F5EFEB] pt-24 pb-10 sm:pt-28 sm:pb-12 overflow-hidden">
       {/* Decorative subtle background ambiance */}
       <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] rounded-full bg-radial from-[#EBE3D3]/40 to-transparent blur-3xl pointer-events-none -z-0" />
 
       <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center z-10">
         {/* Main H1 Headline */}
         <ScrollReveal immediate delay={0.04} distance={18}>
-          <h1 className="font-sans font-black tracking-tight text-[#222918] text-3xl sm:text-5xl md:text-6xl lg:text-[4.15rem] leading-[1.08] uppercase mb-4 sm:mb-6">
+          <h1 className="font-sans font-black tracking-tight text-[#222918] text-3xl sm:text-5xl md:text-6xl lg:text-[4rem] leading-[1.06] uppercase mb-3 sm:mb-4">
             <span className="block">Tus Decisiones</span>
             <span className="inline-flex items-center justify-center flex-wrap gap-x-2 sm:gap-x-3.5 mt-1 sm:mt-2">
               <span>También tienen</span>
@@ -51,33 +51,34 @@ export default function Hero({ onNavigate }: HeroProps) {
         </ScrollReveal>
 
         {/* Central Anatolia Zapata Portrait Photo (Horizontal Cutout integrated with premium radiance & scroll depth) */}
-        <ScrollReveal immediate variant="scale" delay={0.14} duration={0.75}>
-          <ScrollParallax offset={16} className="relative my-3 sm:my-5 max-w-[420px] sm:max-w-[540px] md:max-w-[620px] lg:max-w-[680px] mx-auto">
-            {/* Subtle warm backlight radiance to give it a high-end luxury portrait feel */}
-            <div
-              className="absolute inset-x-8 -bottom-3 top-6 bg-radial from-[#D4DF86]/35 via-[#EAE2D2]/25 to-transparent blur-3xl pointer-events-none -z-10"
-              aria-hidden="true"
-            />
-            <img
-              src={photoUrl}
-              alt="Anatolia Zapata · Creadora del Método RAÍZ"
-              className="w-full h-auto object-contain mx-auto drop-shadow-[0_12px_28px_rgba(34,41,24,0.12)] select-none"
-              loading="eager"
-            />
-          </ScrollParallax>
-        </ScrollReveal>
+        <ScrollParallax
+          offset={14}
+          className="relative my-2 sm:my-4 max-w-[360px] sm:max-w-[470px] md:max-w-[540px] lg:max-w-[580px] mx-auto"
+        >
+          {/* Subtle warm backlight radiance to give it a high-end luxury portrait feel */}
+          <div
+            className="absolute inset-x-8 -bottom-3 top-6 bg-radial from-[#D4DF86]/35 via-[#EAE2D2]/25 to-transparent blur-3xl pointer-events-none -z-10"
+            aria-hidden="true"
+          />
+          <img
+            src={photoUrl}
+            alt="Anatolia Zapata · Creadora del Método RAÍZ"
+            className="max-h-[235px] sm:max-h-[275px] lg:max-h-[300px] w-auto object-contain mx-auto [mask-image:linear-gradient(to_bottom,black_84%,transparent_100%)] drop-shadow-[0_12px_28px_rgba(34,41,24,0.12)] select-none"
+            loading="eager"
+          />
+        </ScrollParallax>
 
         {/* Subtitle */}
-        <ScrollReveal immediate delay={0.22} distance={14}>
-          <p className="text-sm sm:text-base md:text-lg font-sans font-medium text-[#2E3622]/90 leading-relaxed max-w-xl mx-auto mb-6 sm:mb-8">
+        <ScrollReveal immediate delay={0.18} distance={14}>
+          <p className="text-sm sm:text-base md:text-lg font-sans font-medium text-[#2E3622]/90 leading-relaxed max-w-xl mx-auto mb-5 sm:mb-6">
             Descubre qué influye en tus decisiones<br className="hidden sm:inline" />
             {' '}y empieza a construir lo que sí quieres.
           </p>
         </ScrollReveal>
 
-        {/* CTA Button: MAPA RAÍZ → with 3 radiating accent sparks */}
-        <ScrollReveal immediate delay={0.28} distance={14}>
-          <div className="inline-flex items-center justify-center relative mb-14 sm:mb-16">
+        {/* CTA Button: QUIERO MI MAPA RAÍZ → with 3 radiating accent sparks */}
+        <ScrollReveal immediate delay={0.24} distance={14}>
+          <div className="inline-flex items-center justify-center relative mb-10 sm:mb-12">
             <button
               type="button"
               onClick={() => {
@@ -86,7 +87,7 @@ export default function Hero({ onNavigate }: HeroProps) {
               }}
               className="inline-flex items-center justify-center gap-2 px-8 sm:px-9 py-3.5 sm:py-4 rounded-full text-xs sm:text-sm font-bold tracking-wider uppercase bg-[#5A6836] hover:bg-[#4A572B] text-[#FAF7F2] transition-all duration-200 shadow-md hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5A6836] cursor-pointer"
             >
-              <span>MAPA RAÍZ</span>
+              <span>QUIERO MI MAPA RAÍZ</span>
               <span aria-hidden="true">→</span>
             </button>
 
@@ -152,8 +153,8 @@ export default function Hero({ onNavigate }: HeroProps) {
             </span>
           </div>
 
-          {/* Social Channels Row */}
-          <div className="flex items-center justify-center flex-wrap gap-4 sm:gap-6 text-xs sm:text-sm font-semibold text-[#222918]">
+          {/* Social Channels Row (2x2 symmetrical grid on mobile, inline row on sm+) */}
+          <div className="grid grid-cols-2 max-w-xs mx-auto gap-y-2.5 gap-x-4 justify-items-center sm:max-w-none sm:flex sm:items-center sm:justify-center sm:gap-6 text-xs sm:text-sm font-semibold text-[#222918]">
             {/* Instagram */}
             <a
               href={CONTACT.socials.instagram}
@@ -166,7 +167,7 @@ export default function Hero({ onNavigate }: HeroProps) {
               <span>Instagram</span>
             </a>
 
-            <span className="text-[#363D28]/25 font-light select-none" aria-hidden="true">|</span>
+            <span className="hidden sm:inline text-[#363D28]/25 font-light select-none" aria-hidden="true">|</span>
 
             {/* TikTok */}
             <a
@@ -187,7 +188,7 @@ export default function Hero({ onNavigate }: HeroProps) {
               <span>TikTok</span>
             </a>
 
-            <span className="text-[#363D28]/25 font-light select-none" aria-hidden="true">|</span>
+            <span className="hidden sm:inline text-[#363D28]/25 font-light select-none" aria-hidden="true">|</span>
 
             {/* YouTube */}
             <a
@@ -201,7 +202,7 @@ export default function Hero({ onNavigate }: HeroProps) {
               <span>YouTube</span>
             </a>
 
-            <span className="text-[#363D28]/25 font-light select-none" aria-hidden="true">|</span>
+            <span className="hidden sm:inline text-[#363D28]/25 font-light select-none" aria-hidden="true">|</span>
 
             {/* LinkedIn */}
             <a

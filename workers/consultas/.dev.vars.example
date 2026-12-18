@@ -1,0 +1,11 @@
+# Variables locales de desarrollo para `wrangler dev` (.dev.vars)
+# NO subir este archivo real ni credenciales al repositorio.
+
+# Clave API propia de este Worker (separada e independiente de la clave usada por Zite)
+BREVO_API_KEY="REPLACE_WITH_DEDICATED_WORKER_BREVO_API_KEY"
+
+# Clave secreta de Cloudflare Turnstile para validación en servidor
+TURNSTILE_SECRET_KEY="REPLACE_WITH_CLOUDFLARE_TURNSTILE_SECRET_KEY"
+
+# Token opcional de respaldo si se usa un canal de notificación distinto de Brevo SMTP API (p. ej. Resend o webhook privado)
+NOTIFICATION_WEBHOOK_SECRET=""

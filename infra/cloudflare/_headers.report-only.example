@@ -1,0 +1,10 @@
+# Fase 1: Report-Only (aplicar mediante Cloudflare Transform Rules -> Modify Response Header)
+# No bloquea recursos mientras validas reportes sin PII en /v1/csp-report.
+
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+  Content-Security-Policy-Report-Only: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; script-src 'self' 'unsafe-inline' https://connect.facebook.net https://tracker.metricool.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https://res.cloudinary.com https://images.unsplash.com https://i.ytimg.com https://img.youtube.com https://www.facebook.com https://tracker.metricool.com; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://challenges.cloudflare.com; connect-src 'self' https://raiz-formularios.raizanatolia.workers.dev https://formsubmit.co https://connect.facebook.net https://tracker.metricool.com https://challenges.cloudflare.com; form-action 'self' https://raiz-formularios.raizanatolia.workers.dev https://formsubmit.co
+

@@ -105,41 +105,36 @@ export default function PrivacyPreferences({
         <aside
           role="region"
           aria-label="Preferencias de privacidad y cookies"
-          className="fixed bottom-3 left-3 right-3 sm:left-auto sm:right-5 sm:bottom-5 sm:max-w-lg z-40 rounded-2xl bg-[#FBF8F2]/97 backdrop-blur-md border border-[#363D28]/20 shadow-[0_12px_36px_-10px_rgba(34,39,25,0.22)] p-4 sm:p-5 text-[#363D28]"
+          className="fixed bottom-3 left-3 right-3 sm:left-auto sm:right-5 sm:bottom-5 sm:max-w-md z-40 rounded-2xl bg-[#FBF8F2]/97 backdrop-blur-md border border-[#363D28]/20 shadow-[0_12px_36px_-10px_rgba(34,39,25,0.22)] p-4 text-[#363D28]"
         >
           <div className="flex items-start gap-3">
             <div className="w-8 h-8 rounded-full bg-[#78866A]/14 text-[#5A6836] flex items-center justify-center shrink-0 mt-0.5">
               <ShieldCheck className="w-4 h-4" aria-hidden="true" />
             </div>
-            <div className="space-y-3 flex-1 min-w-0">
-              <div className="space-y-1">
-                <p className="text-xs sm:text-sm font-sans font-bold text-[#222719]">
-                  Tu privacidad en RAÍZ
-                </p>
-                <p className="text-xs font-sans text-[#463F37] leading-relaxed">
-                  La analítica (Metricool) y los píxeles de publicidad (Meta) están desactivados por defecto. Puedes aceptarlos, rechazarlos o configurarlos por separado sin afectar tu acceso.{' '}
-                  <a
-                    href="/politica-de-privacidad/"
-                    onClick={handleOpenPolicy}
-                    className="font-semibold text-[#363D28] underline underline-offset-2 hover:text-[#222719]"
-                  >
-                    Ver política
-                  </a>
-                </p>
-              </div>
+            <div className="space-y-2.5 flex-1 min-w-0">
+              <p className="text-xs font-sans text-[#463F37] leading-relaxed">
+                Usamos cookies opcionales de analítica y publicidad (desactivadas por defecto).{' '}
+                <a
+                  href="/politica-de-privacidad/"
+                  onClick={handleOpenPolicy}
+                  className="font-semibold text-[#363D28] underline underline-offset-2 hover:text-[#222719]"
+                >
+                  Ver política
+                </a>
+              </p>
 
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={() => applyChoice({ analytics: true, advertising: true })}
-                  className="min-h-[40px] px-4 py-2 rounded-full text-xs font-sans font-bold tracking-wider uppercase bg-[#363D28] hover:bg-[#222719] text-[#F2EBDD] transition-colors cursor-pointer"
+                  className="min-h-[38px] px-4 py-1.5 rounded-full text-xs font-sans font-bold tracking-wider uppercase bg-[#363D28] hover:bg-[#222719] text-[#F2EBDD] transition-colors cursor-pointer"
                 >
                   Aceptar
                 </button>
                 <button
                   type="button"
                   onClick={() => applyChoice({ analytics: false, advertising: false })}
-                  className="min-h-[40px] px-4 py-2 rounded-full text-xs font-sans font-bold tracking-wider uppercase border border-[#363D28]/30 text-[#363D28] hover:bg-[#EAE2D2] transition-colors cursor-pointer"
+                  className="min-h-[38px] px-4 py-1.5 rounded-full text-xs font-sans font-bold tracking-wider uppercase border border-[#363D28]/30 text-[#363D28] hover:bg-[#EAE2D2] transition-colors cursor-pointer"
                 >
                   Rechazar
                 </button>
@@ -151,7 +146,7 @@ export default function PrivacyPreferences({
                     setDraftAdvertising(prefs.advertising);
                     setIsConfigOpen(true);
                   }}
-                  className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-sans font-semibold text-[#463F37] hover:text-[#222719] hover:bg-[#EAE2D2]/70 transition-colors cursor-pointer"
+                  className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-sans font-semibold text-[#463F37] hover:text-[#222719] hover:bg-[#EAE2D2]/70 transition-colors cursor-pointer"
                 >
                   <SlidersHorizontal className="w-3.5 h-3.5 text-[#A18347]" aria-hidden="true" />
                   <span>Configurar</span>
@@ -195,34 +190,42 @@ export default function PrivacyPreferences({
               </button>
             </div>
 
-            <div className="p-5 sm:p-6 space-y-5 max-h-[75dvh] overflow-y-auto">
+            <div className="p-5 sm:p-6 space-y-4 max-h-[75dvh] overflow-y-auto">
               <p className="text-xs sm:text-sm font-sans text-[#463F37] leading-relaxed">
-                Elige qué tecnologías opcionales deseas permitir. Tu acceso al sitio y a los formularios funciona igual incluso si decides rechazar ambas categorías.
+                Elige qué cookies opcionales permitir.{' '}
+                <a
+                  href="/politica-de-privacidad/"
+                  onClick={handleOpenPolicy}
+                  className="font-semibold text-[#363D28] underline underline-offset-2 hover:text-[#222719]"
+                >
+                  Política de Privacidad
+                </a>
+                .
               </p>
 
-              {/* Técnico necesario (informativo) */}
-              <div className="rounded-2xl bg-[#F2EBDD]/70 border border-[#363D28]/12 p-4 flex items-start justify-between gap-4">
-                <div className="space-y-1">
+              {/* Esenciales */}
+              <div className="rounded-2xl bg-[#F2EBDD]/70 border border-[#363D28]/12 p-3.5 sm:p-4 flex items-center justify-between gap-4">
+                <div className="space-y-0.5">
                   <p className="text-sm font-sans font-bold text-[#222719]">
-                    Almacenamiento técnico necesario
+                    Esenciales
                   </p>
-                  <p className="text-xs font-sans text-[#463F37] leading-relaxed">
-                    Guarda tu elección de privacidad y mantiene la estabilidad básica de navegación.
+                  <p className="text-xs font-sans text-[#463F37]">
+                    Necesarias para la navegación y guardar tu elección.
                   </p>
                 </div>
                 <span className="shrink-0 text-[11px] font-sans font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#363D28]/10 text-[#363D28]">
-                  Siempre activo
+                  Siempre activas
                 </span>
               </div>
 
-              {/* Analítica: Metricool */}
-              <div className="rounded-2xl bg-white border border-[#363D28]/15 p-4 flex items-start justify-between gap-4">
-                <div className="space-y-1">
+              {/* Analítica */}
+              <div className="rounded-2xl bg-white border border-[#363D28]/15 p-3.5 sm:p-4 flex items-center justify-between gap-4">
+                <div className="space-y-0.5">
                   <p id="consent-analytics-label" className="text-sm font-sans font-bold text-[#222719]">
-                    Analítica (Metricool)
+                    Analítica
                   </p>
-                  <p className="text-xs font-sans text-[#463F37] leading-relaxed">
-                    Permite conocer estadísticas agregadas de visitas y páginas consultadas. Permanece desactivada hasta tu aceptación.
+                  <p className="text-xs font-sans text-[#463F37]">
+                    Estadísticas básicas de visitas al sitio.
                   </p>
                 </div>
                 <button
@@ -244,14 +247,14 @@ export default function PrivacyPreferences({
                 </button>
               </div>
 
-              {/* Publicidad: Meta Pixel */}
-              <div className="rounded-2xl bg-white border border-[#363D28]/15 p-4 flex items-start justify-between gap-4">
-                <div className="space-y-1">
+              {/* Publicidad */}
+              <div className="rounded-2xl bg-white border border-[#363D28]/15 p-3.5 sm:p-4 flex items-center justify-between gap-4">
+                <div className="space-y-0.5">
                   <p id="consent-advertising-label" className="text-sm font-sans font-bold text-[#222719]">
-                    Publicidad (Meta Pixel)
+                    Publicidad
                   </p>
-                  <p className="text-xs font-sans text-[#463F37] leading-relaxed">
-                    Mide campañas, páginas visitadas, envíos aceptados del formulario de sesión y clics al botón de WhatsApp sin coincidencias avanzadas ni envío de tus respuestas.
+                  <p className="text-xs font-sans text-[#463F37]">
+                    Medición de campañas sin compartir tus respuestas.
                   </p>
                 </div>
                 <button
@@ -281,18 +284,6 @@ export default function PrivacyPreferences({
                   {revocationNotice}
                 </div>
               )}
-
-              <p className="text-xs font-sans text-[#463F37]">
-                Consulta más detalles en nuestra{' '}
-                <a
-                  href="/politica-de-privacidad/"
-                  onClick={handleOpenPolicy}
-                  className="font-semibold text-[#363D28] underline underline-offset-2 hover:text-[#222719]"
-                >
-                  Política de Privacidad
-                </a>
-                .
-              </p>
             </div>
 
             <div className="px-5 sm:px-6 py-4 border-t border-[#363D28]/12 bg-[#F2EBDD] flex flex-wrap items-center justify-between gap-2.5">

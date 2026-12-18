@@ -418,7 +418,7 @@ export default function ResourcesFanCarousel({ onNavigate }: ResourcesFanCarouse
       <div className="mt-2 sm:mt-4 flex flex-col sm:flex-row items-center justify-between gap-5 px-4 sm:px-6">
         {/* Active Resource Kicker */}
         <div className="flex items-center gap-2.5 text-[#363D28] text-center sm:text-left">
-          <span className="text-sm font-serif font-semibold text-[#A18347]">
+          <span className="text-sm font-serif font-semibold text-[#7A5F2B]">
             {activeResource.number}
           </span>
           <span className="w-1.5 h-1.5 rounded-full bg-[#363D28]/30 hidden sm:inline-block" aria-hidden="true" />

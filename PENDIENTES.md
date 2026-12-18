@@ -1,57 +1,26 @@
-# Registro de Pendientes y Activos por Confirmar · RAÍZ
-## Fase 1: Rediseño visual, experiencia de usuario y conversión
+# Registro de Pendientes y Operaciones Externas · RAÍZ
 
-*Este documento contiene los elementos pendientes de validación con Anatolia Zapata. Se mantiene fuera de la interfaz pública para preservar la honestidad, credibilidad y serenidad de la experiencia de la visitante.*
-
----
-
-## 1. Identidad Visual de Marca (Estado: Implementado)
-- [x] **Logotipo horizontal oficial:** Implementado en Header y Footer desde Cloudinary:
-  `https://res.cloudinary.com/rus3f4tb/image/upload/v1792767322/RAIZ_HorizontalLogoTransparente.png`
-- [x] **Isotipo oficial y Favicon:** Configurado en `index.html` y como acento visual:
-  `https://res.cloudinary.com/rus3f4tb/image/upload/v1792767407/favicon-raiz.png`
+*Este documento resume las acciones operativas externas y validaciones finales fuera del repositorio estático.*
 
 ---
 
-## 2. Background Atmosférico de Hero (Estado: Implementado)
-- [x] **Fondo oficial de Cloudinary:** Incorporado y activo en el Hero:
-  `https://res.cloudinary.com/rus3f4tb/image/upload/v1792767313/background-hero-raiz-anatoliazapata.png`
-  Configurado en `src/data/images.ts` con capa de protección editorial de legibilidad para preservar alto contraste en el texto.
+## 1. Despliegue del Worker aislado de consultas (`workers/consultas/`)
+- [ ] Crear un Worker dedicado en Cloudflare (`raiz-consultas-api`) con credenciales propias (sin reutilizar llaves de Zite).
+- [ ] Configurar `RATE_LIMIT_KV` y secretos vía `wrangler secret put`: `BREVO_API_KEY`, `TURNSTILE_SECRET_KEY`, `MAIL_TO` (`raiz@anatoliazapata.com`), `MAIL_FROM`, y listas operativas separadas de Brevo (`BREVO_LIST_*`).
+- [ ] Verificar la entrega real en la bandeja de entrada de `raiz@anatoliazapata.com` tras el despliegue del Worker o activación del endpoint de recepción.
+- [ ] Configurar en GitHub Actions / variables públicas de build únicamente: `VITE_CONSULTAS_API_URL` y `VITE_TURNSTILE_SITE_KEY` (nunca secretos en `VITE_*`).
 
----
+## 2. Brevo CRM (Aislamiento y listas operativas)
+- [ ] Confirmar en Brevo los IDs numéricos de listas operativas separadas (`LEAD_CLARIDAD`, `LEAD_VIAJE`, `LEAD_ORGANIZACION`, `LEAD_CONTACTO`, `MARKETING_OPT_IN`) sin tocar la Lista 3 (`Mapa RAÍZ`).
+- [ ] Verificar que existan los atributos operativos mínimos (`NOMBRE`, `ORIGEN_WEB`, `FECHA_CONSULTA`, `POLITICA_VERSION`, `MARKETING_OPT_IN`, `MODO_ORGANIZACION`, `TAMANO_EQUIPO`, `ESTADO_CONSULTA`), sin enviar notas libres, respuestas privadas de Sesión de Claridad ni teléfono WhatsApp al CRM.
 
-## 3. Fotografía Real de Marca
-- [x] **Retrato oficial de Anatolia Zapata (Estado: Implementado):** Incorporado en la sección Home (*Hola, soy Anatolia Zapata*), en la página *Sobre mí* y en los bloques biográficos:
-  `https://res.cloudinary.com/rus3f4tb/image/upload/f_auto,q_auto/v1792769718/Anatolia-Zapata-Coach-RAIZ.png`
-- [ ] **Fotografía de la Bitácora RAÍZ:** Sustituir la toma provisional de cuaderno de lino (`src/data/images.ts` -> `journal`) por la toma real de la bitácora física de acompañamiento.
-- [ ] **Fotografías complementarias de talleres/organizaciones:** Incorporar fotos reales de facilitación y dinámicas de equipo cuando se cuente con los archivos correspondientes.
+## 3. Seguridad y cabeceras HTTP en Cloudflare (`infra/cloudflare/`)
+- [ ] Aplicar la regla de transformación descrita en `infra/cloudflare/README.md` y desplegar primero en modo `Content-Security-Policy-Report-Only` antes de activar bloqueo estricto.
 
----
+## 4. Cumplimiento legal e identidad registral
+- [ ] Consignar razón social y RUC definitivos en `src/pages/PoliticaPrivacidadPage.tsx` y `src/pages/LibroReclamacionesPage.tsx` cuando la titular los confirme.
+- [ ] Enlazar el correlativo oficial del Libro de Reclamaciones virtual si se habilita backend certificado de expedientes.
 
-## 4. Validación Editorial de la Historia de Anatolia
-- [ ] **Revisión del párrafo familiar:** En la página *Sobre mí*, validar editorialmente con Anatolia la mención a la pérdida familiar de dos hijos de su madre antes de la difusión pública definitiva (dejado identificado con una nota discreta).
-
----
-
-## 5. Definiciones Comerciales y Operativas de Viaje RAÍZ
-- [ ] Duración exacta en minutos de cada una de las 12 sesiones.
-- [ ] Plataforma y modalidad (videollamada Zoom/Meet, presencial en Lima, híbrido).
-- [ ] Inversión económica, formas y facilidades de pago.
-- [ ] Protocolo de reagendamiento de sesiones.
-- [ ] Inclusión de envío físico de la Bitácora (nacional en Perú / internacional).
-
----
-
-## 6. Validación del Embudo y Cuestionario del Mapa RAÍZ
-- [ ] **Flujo del Mapa RAÍZ:** Actualmente enlaza a la versión externa `https://cjyyftsgcb.zite.so/`.
-- [ ] En una siguiente fase (cuando se apruebe el flujo nativo):
-  - Filtro de cualificación de entrada.
-  - Envío automatizado de informes por correo electrónico.
-  - Integración de calendario/agenda para la conversación de encaje.
-
----
-
-## 7. Canales de Comunicación y Redes Sociales
-- [ ] Confirmar URL del perfil de Instagram oficial de RAÍZ o Anatolia Zapata.
-- [ ] Confirmar URL de LinkedIn si aplica.
-  - *Nota:* En `src/data/content.ts` las redes sociales se mantienen ocultas hasta contar con las URLs comprobadas.
+## 5. Activos visuales y contenidos complementarios
+- [x] Logotipo horizontal oficial, isotipo, fondos oficiales, retrato de Anatolia y videos oficiales con miniatura real implementados.
+- [ ] Incorporar fotografías reales de talleres/organizaciones cuando se cuente con material definitivo para reemplazar imágenes complementarias.

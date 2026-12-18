@@ -19,8 +19,8 @@ export default function FaqSection() {
         {/* Compact Header / Toggle Block */}
         <ScrollReveal distance={20} className="text-center max-w-2xl mx-auto">
           <div className="inline-flex items-center justify-center gap-2 mb-2">
-            <HelpCircle className="w-4 h-4 text-[#A18347]" />
-            <span className="text-xs font-sans tracking-[0.2em] uppercase text-[#A18347] font-semibold">
+            <HelpCircle className="w-4 h-4 text-[#7A5F2B]" />
+            <span className="text-xs font-sans tracking-[0.2em] uppercase text-[#7A5F2B] font-semibold">
               PREGUNTAS FRECUENTES
             </span>
           </div>
@@ -76,7 +76,7 @@ export default function FaqSection() {
                       onClick={() => toggleItem(index)}
                       className="w-full flex items-center justify-between text-left gap-4 group focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#363D28] rounded-xs cursor-pointer"
                     >
-                      <span className="text-base sm:text-lg md:text-xl font-serif font-medium text-[#363D28] group-hover:text-[#A18347] transition-colors">
+                      <span className="text-base sm:text-lg md:text-xl font-serif font-medium text-[#363D28] group-hover:text-[#7A5F2B] transition-colors">
                         {item.question}
                       </span>
                       <span

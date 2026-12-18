@@ -2,11 +2,16 @@ import React, { useState } from 'react';
 import { PageId } from '../data/content';
 import { BRAND_ASSETS } from '../data/images';
 import {
-  submitToFormSubmit,
+  submitInquiry,
+  resolveFormTransport,
+  ORGANIZACION_EXPERIENCIA_OPTIONS,
   buildMailtoFallbackUrl,
   buildWhatsAppFallbackUrl,
   FORMSUBMIT_CONFIG,
 } from '../config/forms';
+import { useFormRequestId } from '../lib/useFormRequestId';
+import ConsentCheckboxes from '../components/ConsentCheckboxes';
+import TurnstileWidget from '../components/TurnstileWidget';
 import {
   Users,
   Sprout,
@@ -85,11 +90,34 @@ function SketchBurst() {
   );
 }
 
-export default function OrganizacionesPage({ onNavigate: _onNavigate }: OrganizacionesPageProps) {
+export default function OrganizacionesPage({ onNavigate }: OrganizacionesPageProps) {
+  const [name, setName] = useState('');
+  const [organization, setOrganization] = useState('');
+  const [email, setEmail] = useState('');
+  const [selection, setSelection] = useState('');
+  const [notes, setNotes] = useState('');
+  const [honey, setHoney] = useState('');
+  const [privacyConsent, setPrivacyConsent] = useState(false);
+  const [marketingConsent, setMarketingConsent] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [turnstileResetSignal, setTurnstileResetSignal] = useState(0);
+
   const [formSubmitted, setFormSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formError, setFormError] = useState('');
-  const [lastSubmissionLines, setLastSubmissionLines] = useState<Array<[string, string]>>([]);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+
+  const { getRequestId, rotateRequestId } = useFormRequestId(
+    JSON.stringify({
+      name: name.trim(),
+      organization: organization.trim(),
+      email: email.trim().toLowerCase(),
+      selection,
+      notes: notes.trim(),
+      privacyConsent,
+      marketingConsent,
+    })
+  );
 
   const scrollToForm = () => {
     const el = document.getElementById('formulario-organizaciones');
@@ -100,42 +128,97 @@ export default function OrganizacionesPage({ onNavigate: _onNavigate }: Organiza
 
   const handleFormSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (isSubmitting) return;
+
+    if (honey.trim().length > 0) {
+      setFormSubmitted(true);
+      return;
+    }
+
+    const nextErrors: Record<string, string> = {};
+    const trimmedName = name.trim();
+    const trimmedOrg = organization.trim();
+    const trimmedEmail = email.trim();
+
+    if (trimmedName.length < 2 || trimmedName.length > 100) {
+      nextErrors.name = 'Por favor, ingresa tu nombre y apellido (entre 2 y 100 caracteres).';
+    }
+    if (trimmedOrg.length < 2 || trimmedOrg.length > 150) {
+      nextErrors.organization = 'Por favor, ingresa el nombre de tu empresa u organización.';
+    }
+    if (!trimmedEmail || trimmedEmail.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(trimmedEmail)) {
+      nextErrors.email = 'Por favor, ingresa un correo corporativo o de contacto válido.';
+    }
+    if (!selection) {
+      nextErrors.selection = 'Selecciona el tipo de experiencia que están buscando.';
+    }
+    if (!privacyConsent) {
+      nextErrors.privacyConsent = 'Debes aceptar la Política de Privacidad para enviar la solicitud.';
+    }
+    if (resolveFormTransport('organizacion') !== 'legacy' && !turnstileToken) {
+      nextErrors.turnstile = 'Completa la verificación de seguridad antes de enviar la solicitud.';
+    }
+
+    if (Object.keys(nextErrors).length > 0) {
+      setFieldErrors(nextErrors);
+      const firstKey = Object.keys(nextErrors)[0];
+      if (firstKey !== 'turnstile') {
+        const focusId =
+          firstKey === 'privacyConsent'
+            ? 'org-page-privacy-consent'
+            : `org-page-${firstKey}`;
+        document.getElementById(focusId)?.focus();
+      }
+      return;
+    }
+
+    setFieldErrors({});
     setFormError('');
     setIsSubmitting(true);
 
-    const formData = new FormData(e.currentTarget);
-    const nombreVal = String(formData.get('nombre') || '').trim();
-    const orgVal = String(formData.get('organizacion') || '').trim();
-    const emailVal = String(formData.get('email') || '').trim();
-    const expVal = String(formData.get('experiencia') || '').trim();
-    const msgVal = String(formData.get('mensaje') || '').trim();
-
-    setLastSubmissionLines([
-      ['Nombre', nombreVal],
-      ['Organización', orgVal],
-      ['Correo', emailVal],
-      ['Experiencia', expVal],
-      ['Mensaje', msgVal],
-    ]);
-
-    const result = await submitToFormSubmit({
-      _subject: 'Nueva solicitud corporativa desde RAÍZ Organizaciones',
-      _template: FORMSUBMIT_CONFIG.template,
-      _captcha: FORMSUBMIT_CONFIG.captcha,
-      origen: 'Landing Organizaciones',
-      Nombre: nombreVal,
-      Organización: orgVal,
-      email: emailVal,
-      Experiencia: expVal,
-      Mensaje: msgVal || 'Sin notas adicionales',
-    });
+    const requestId = getRequestId();
+    const result = await submitInquiry(
+      {
+        variant: 'organizacion',
+        requestId,
+        name: trimmedName,
+        organizacion: trimmedOrg,
+        email: trimmedEmail.toLowerCase(),
+        experiencia: selection,
+        ...(notes.trim() ? { message: notes.trim() } : {}),
+        privacyConsent: true,
+        marketingConsent,
+        turnstileToken,
+        originPage: '/organizaciones/',
+        website: '',
+      },
+      { requestId }
+    );
 
     setIsSubmitting(false);
     if (result.ok) {
       setFormSubmitted(true);
+      setName('');
+      setOrganization('');
+      setEmail('');
+      setSelection('');
+      setNotes('');
+      setHoney('');
+      setPrivacyConsent(false);
+      setMarketingConsent(false);
+      setTurnstileToken('');
+      setTurnstileResetSignal((prev) => prev + 1);
+      rotateRequestId();
     } else {
+      if (result.needsNewRequestId) {
+        rotateRequestId();
+      }
+      if (result.needsTurnstileReset) {
+        setTurnstileToken('');
+        setTurnstileResetSignal((prev) => prev + 1);
+      }
       setFormError(
-        `${result.message || 'No se pudo enviar automáticamente.'} Usa cualquiera de estas opciones directas para enviarnos tu solicitud:`
+        `${result.message || 'No se pudo enviar automáticamente.'} Tus datos se mantienen en pantalla. También puedes contactarnos directamente:`
       );
     }
   };
@@ -430,9 +513,20 @@ export default function OrganizacionesPage({ onNavigate: _onNavigate }: Organiza
                   </p>
                 </div>
               ) : (
-                <form onSubmit={handleFormSubmit} className="space-y-4">
-                  <input type="hidden" name="_subject" value="Nueva solicitud corporativa desde RAÍZ Organizaciones" />
-                  <input type="hidden" name="origen" value="Landing Organizaciones" />
+                <form onSubmit={handleFormSubmit} noValidate className="space-y-4">
+                  {/* Honeypot antispam oculto */}
+                  <div className="hidden" aria-hidden="true">
+                    <label htmlFor="org-page-honey">No completar</label>
+                    <input
+                      id="org-page-honey"
+                      type="text"
+                      name="website"
+                      value={honey}
+                      onChange={(e) => setHoney(e.target.value)}
+                      tabIndex={-1}
+                      autoComplete="off"
+                    />
+                  </div>
 
                   {formError && (
                     <div
@@ -442,22 +536,25 @@ export default function OrganizacionesPage({ onNavigate: _onNavigate }: Organiza
                       <div className="flex items-start gap-2.5">
                         <AlertCircle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
                         <div>
-                          <p className="font-bold">El envío automático no respondió a tiempo</p>
+                          <p className="font-bold">No pudimos completar el envío</p>
                           <p className="text-[#363D28]/85 mt-0.5 leading-relaxed">{formError}</p>
                         </div>
                       </div>
                       <div className="flex flex-wrap gap-2 pl-6.5">
                         <a
-                          href={buildWhatsAppFallbackUrl('Hola Anatolia, te escribo desde RAÍZ Organizaciones:', lastSubmissionLines)}
+                          href={buildWhatsAppFallbackUrl('Hola Anatolia, te escribo desde RAÍZ Organizaciones para solicitar información para mi equipo.')}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold uppercase tracking-wider bg-[#363D28] text-[#FAF7F2] hover:bg-[#222719] transition-colors"
                         >
                           <MessageCircle className="w-3.5 h-3.5" />
-                          <span>Enviar por WhatsApp</span>
+                          <span>Escribir por WhatsApp</span>
                         </a>
                         <a
-                          href={buildMailtoFallbackUrl('Solicitud corporativa RAÍZ Organizaciones', lastSubmissionLines)}
+                          href={buildMailtoFallbackUrl(
+                            FORMSUBMIT_CONFIG.subjects.organizacion,
+                            'Hola Anatolia,\n\nTe escribo desde la página de Organizaciones de RAÍZ para consultar sobre una propuesta para nuestro equipo.\n'
+                          )}
                           className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold uppercase tracking-wider border border-[#363D28]/30 text-[#363D28] hover:bg-[#363D28]/10 transition-colors"
                         >
                           <Mail className="w-3.5 h-3.5" />
@@ -470,85 +567,197 @@ export default function OrganizacionesPage({ onNavigate: _onNavigate }: Organiza
                   {/* Fila 1: Nombre y Empresa */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-medium text-[#222918] mb-1.5">
-                        Nombre y apellido
+                      <label htmlFor="org-page-name" className="block text-xs font-medium text-[#222918] mb-1.5">
+                        Nombre y apellido *
                       </label>
                       <input
+                        id="org-page-name"
                         type="text"
-                        name="nombre"
+                        name="name"
                         required
-                        placeholder=""
-                        className="w-full px-3.5 py-2.5 rounded-lg bg-white border border-[#222918]/20 focus:outline-none focus:ring-2 focus:ring-[#52632C] text-sm text-[#222918]"
+                        maxLength={100}
+                        value={name}
+                        onChange={(e) => {
+                          setName(e.target.value);
+                          if (fieldErrors.name) setFieldErrors((p) => ({ ...p, name: '' }));
+                        }}
+                        disabled={isSubmitting}
+                        aria-invalid={Boolean(fieldErrors.name)}
+                        aria-describedby={fieldErrors.name ? 'org-page-name-error' : undefined}
+                        className={`w-full px-3.5 py-2.5 rounded-lg bg-white border focus:outline-none focus:ring-2 text-sm text-[#222918] ${
+                          fieldErrors.name
+                            ? 'border-red-500/80 focus:ring-red-400'
+                            : 'border-[#222918]/20 focus:ring-[#52632C]'
+                        }`}
                       />
+                      {fieldErrors.name && (
+                        <p id="org-page-name-error" role="alert" className="mt-1 text-xs text-red-700">
+                          {fieldErrors.name}
+                        </p>
+                      )}
                     </div>
 
                     <div>
-                      <label className="block text-xs font-medium text-[#222918] mb-1.5">
-                        Empresa u organización
+                      <label htmlFor="org-page-organization" className="block text-xs font-medium text-[#222918] mb-1.5">
+                        Empresa u organización *
                       </label>
                       <input
+                        id="org-page-organization"
                         type="text"
                         name="organizacion"
                         required
-                        placeholder=""
-                        className="w-full px-3.5 py-2.5 rounded-lg bg-white border border-[#222918]/20 focus:outline-none focus:ring-2 focus:ring-[#52632C] text-sm text-[#222918]"
+                        maxLength={150}
+                        value={organization}
+                        onChange={(e) => {
+                          setOrganization(e.target.value);
+                          if (fieldErrors.organization) setFieldErrors((p) => ({ ...p, organization: '' }));
+                        }}
+                        disabled={isSubmitting}
+                        aria-invalid={Boolean(fieldErrors.organization)}
+                        aria-describedby={fieldErrors.organization ? 'org-page-org-error' : undefined}
+                        className={`w-full px-3.5 py-2.5 rounded-lg bg-white border focus:outline-none focus:ring-2 text-sm text-[#222918] ${
+                          fieldErrors.organization
+                            ? 'border-red-500/80 focus:ring-red-400'
+                            : 'border-[#222918]/20 focus:ring-[#52632C]'
+                        }`}
                       />
+                      {fieldErrors.organization && (
+                        <p id="org-page-org-error" role="alert" className="mt-1 text-xs text-red-700">
+                          {fieldErrors.organization}
+                        </p>
+                      )}
                     </div>
                   </div>
 
                   {/* Fila 2: Correo y Experiencia */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-medium text-[#222918] mb-1.5">
-                        Correo corporativo
+                      <label htmlFor="org-page-email" className="block text-xs font-medium text-[#222918] mb-1.5">
+                        Correo corporativo *
                       </label>
                       <input
+                        id="org-page-email"
                         type="email"
                         name="email"
                         required
-                        placeholder=""
-                        className="w-full px-3.5 py-2.5 rounded-lg bg-white border border-[#222918]/20 focus:outline-none focus:ring-2 focus:ring-[#52632C] text-sm text-[#222918]"
+                        maxLength={254}
+                        value={email}
+                        onChange={(e) => {
+                          setEmail(e.target.value);
+                          if (fieldErrors.email) setFieldErrors((p) => ({ ...p, email: '' }));
+                        }}
+                        disabled={isSubmitting}
+                        aria-invalid={Boolean(fieldErrors.email)}
+                        aria-describedby={fieldErrors.email ? 'org-page-email-error' : undefined}
+                        className={`w-full px-3.5 py-2.5 rounded-lg bg-white border focus:outline-none focus:ring-2 text-sm text-[#222918] ${
+                          fieldErrors.email
+                            ? 'border-red-500/80 focus:ring-red-400'
+                            : 'border-[#222918]/20 focus:ring-[#52632C]'
+                        }`}
                       />
+                      {fieldErrors.email && (
+                        <p id="org-page-email-error" role="alert" className="mt-1 text-xs text-red-700">
+                          {fieldErrors.email}
+                        </p>
+                      )}
                     </div>
 
                     <div>
-                      <label className="block text-xs font-medium text-[#222918] mb-1.5">
-                        ¿Qué experiencia buscan?
+                      <label htmlFor="org-page-selection" className="block text-xs font-medium text-[#222918] mb-1.5">
+                        ¿Qué experiencia buscan? *
                       </label>
                       <select
+                        id="org-page-selection"
                         name="experiencia"
                         required
-                        defaultValue=""
-                        className="w-full px-3.5 py-2.5 rounded-lg bg-white border border-[#222918]/20 focus:outline-none focus:ring-2 focus:ring-[#52632C] text-sm text-[#222918]"
+                        value={selection}
+                        onChange={(e) => {
+                          setSelection(e.target.value);
+                          if (fieldErrors.selection) setFieldErrors((p) => ({ ...p, selection: '' }));
+                        }}
+                        disabled={isSubmitting}
+                        aria-invalid={Boolean(fieldErrors.selection)}
+                        aria-describedby={fieldErrors.selection ? 'org-page-selection-error' : undefined}
+                        className={`w-full px-3.5 py-2.5 rounded-lg bg-white border focus:outline-none focus:ring-2 text-sm text-[#222918] ${
+                          fieldErrors.selection
+                            ? 'border-red-500/80 focus:ring-red-400'
+                            : 'border-[#222918]/20 focus:ring-[#52632C]'
+                        }`}
                       >
                         <option value="" disabled>Selecciona una opción</option>
-                        <option value="Talleres prácticos">Talleres prácticos</option>
-                        <option value="Conferencias">Conferencias</option>
-                        <option value="Programas de acompañamiento">Programas de acompañamiento</option>
-                        <option value="Propuesta personalizada">Propuesta personalizada</option>
-                        <option value="Otro">Otro formato</option>
+                        {ORGANIZACION_EXPERIENCIA_OPTIONS.map((opt) => (
+                          <option key={opt} value={opt}>
+                            {opt === 'Otro' ? 'Otro formato' : opt}
+                          </option>
+                        ))}
                       </select>
+                      {fieldErrors.selection && (
+                        <p id="org-page-selection-error" role="alert" className="mt-1 text-xs text-red-700">
+                          {fieldErrors.selection}
+                        </p>
+                      )}
                     </div>
                   </div>
 
                   {/* Fila 3: ¿Qué necesitan? */}
                   <div>
-                    <label className="block text-xs font-medium text-[#222918] mb-1.5">
-                      ¿Qué necesitan? (opcional)
-                    </label>
+                    <div className="flex items-center justify-between mb-1.5">
+                      <label htmlFor="org-page-notes" className="block text-xs font-medium text-[#222918]">
+                        ¿Qué necesitan? (opcional)
+                      </label>
+                      <span className="text-[11px] text-[#4A533B]">
+                        {notes.length} / 2000
+                      </span>
+                    </div>
                     <textarea
-                      name="mensaje"
+                      id="org-page-notes"
+                      name="message"
                       rows={3}
-                      placeholder=""
+                      maxLength={2000}
+                      value={notes}
+                      onChange={(e) => setNotes(e.target.value)}
+                      disabled={isSubmitting}
                       className="w-full px-3.5 py-2.5 rounded-lg bg-white border border-[#222918]/20 focus:outline-none focus:ring-2 focus:ring-[#52632C] text-sm text-[#222918] resize-none"
                     />
                   </div>
+
+                  <ConsentCheckboxes
+                    idPrefix="org-page"
+                    privacyChecked={privacyConsent}
+                    onPrivacyChange={(checked) => {
+                      setPrivacyConsent(checked);
+                      if (fieldErrors.privacyConsent) {
+                        setFieldErrors((p) => ({ ...p, privacyConsent: '' }));
+                      }
+                    }}
+                    privacyError={fieldErrors.privacyConsent}
+                    marketingChecked={marketingConsent}
+                    onMarketingChange={setMarketingConsent}
+                    disabled={isSubmitting}
+                    onNavigate={onNavigate}
+                  />
+
+                  {resolveFormTransport('organizacion') !== 'legacy' && (
+                    <TurnstileWidget
+                      form="organizacion"
+                      token={turnstileToken}
+                      onTokenChange={(nextToken) => {
+                        setTurnstileToken(nextToken);
+                        if (fieldErrors.turnstile) {
+                          setFieldErrors((p) => ({ ...p, turnstile: '' }));
+                        }
+                      }}
+                      resetSignal={turnstileResetSignal}
+                      disabled={isSubmitting}
+                      error={fieldErrors.turnstile}
+                    />
+                  )}
 
                   {/* Botón Submit */}
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full bg-[#52632C] hover:bg-[#435224] text-white font-bold text-xs sm:text-sm uppercase tracking-wider py-3.5 px-6 rounded-full transition-all flex items-center justify-center gap-2 shadow-sm hover:shadow-md active:scale-[0.99]"
+                    className="w-full bg-[#52632C] hover:bg-[#435224] text-white font-bold text-xs sm:text-sm uppercase tracking-wider py-3.5 px-6 rounded-full transition-all flex items-center justify-center gap-2 shadow-sm hover:shadow-md active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
                   >
                     {isSubmitting ? (
                       <span>Enviando propuesta...</span>

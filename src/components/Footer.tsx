@@ -206,6 +206,13 @@ export default function Footer({ onNavigate, currentPage = 'home' }: FooterProps
                     Trabaja conmigo
                   </a>
                   <a
+                    href="/agenda/"
+                    onClick={(e) => handleLink('/agenda/', e)}
+                    className="text-[#F5EFEB]/75 hover:text-white transition-colors"
+                  >
+                    Sesión de claridad
+                  </a>
+                  <a
                     href="/organizaciones/"
                     onClick={(e) => handleLink('/organizaciones/', e)}
                     className="text-[#F5EFEB]/75 hover:text-white transition-colors"

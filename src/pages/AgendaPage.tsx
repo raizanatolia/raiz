@@ -26,14 +26,16 @@ import {
 import {
   buildWhatsAppUrl,
   formatWhatsAppNumber,
-  FORMSUBMIT_CONFIG,
-  submitToFormSubmit,
+  resolveFormTransport,
+  submitInquiry,
 } from '../config/forms';
+import { useFormRequestId } from '../lib/useFormRequestId';
 import {
   trackClaritySessionLead,
   trackClarityWhatsappContact,
 } from '../lib/analytics';
-import { extractHostUtmParams } from '../lib/utm';
+import ConsentCheckboxes from '../components/ConsentCheckboxes';
+import TurnstileWidget from '../components/TurnstileWidget';
 import OrganicTrace from '../components/OrganicTrace';
 import {
   BOTANICAL_EASE,
@@ -61,7 +63,7 @@ function isValidInternationalWhatsApp(raw: string): boolean {
   if (!trimmed) return false;
   const startsWithPrefix = trimmed.startsWith('+') || trimmed.startsWith('00');
   const digits = trimmed.replace(/\D/g, '');
-  return startsWithPrefix && digits.length >= 8 && digits.length <= 16;
+  return startsWithPrefix && digits.length >= 8 && digits.length <= 15;
 }
 
 export default function AgendaPage({ onNavigate }: AgendaPageProps) {
@@ -73,7 +75,10 @@ export default function AgendaPage({ onNavigate }: AgendaPageProps) {
   const [answers, setAnswers] = useState<QuestionAnswers>(INITIAL_ANSWERS);
   const [additionalNotes, setAdditionalNotes] = useState('');
   const [privacyAccepted, setPrivacyAccepted] = useState(false);
+  const [marketingAccepted, setMarketingAccepted] = useState(false);
   const [honeypot, setHoneypot] = useState('');
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [turnstileResetSignal, setTurnstileResetSignal] = useState(0);
 
   const [validationError, setValidationError] = useState('');
   const [submitError, setSubmitError] = useState('');
@@ -84,6 +89,18 @@ export default function AgendaPage({ onNavigate }: AgendaPageProps) {
   const formSectionRef = useRef<HTMLDivElement>(null);
   const nameInputRef = useRef<HTMLInputElement>(null);
   const confirmationRef = useRef<HTMLDivElement>(null);
+
+  const { getRequestId, rotateRequestId } = useFormRequestId(
+    JSON.stringify({
+      nombre: nombre.trim(),
+      email: email.trim().toLowerCase(),
+      whatsapp: whatsapp.trim(),
+      answers,
+      additionalNotes: additionalNotes.trim(),
+      privacyAccepted,
+      marketingAccepted,
+    })
+  );
 
   const whatsappUrl = buildWhatsAppUrl(
     CLARITY_SESSION_CONFIG.whatsappConfirmationMessage
@@ -129,13 +146,6 @@ export default function AgendaPage({ onNavigate }: AgendaPageProps) {
     if (validationError) setValidationError('');
   };
 
-  const handleOpenPolicy = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    if (!onNavigate) return;
-    e.preventDefault();
-    onNavigate('politica-de-privacidad');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
   const handleCopyMessage = async () => {
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -162,13 +172,13 @@ export default function AgendaPage({ onNavigate }: AgendaPageProps) {
     const cleanWhatsapp = whatsapp.trim();
     const cleanNotes = additionalNotes.trim();
 
-    if (!cleanName) {
-      setValidationError('Por favor, escribe tu nombre para poder dirigirnos a ti.');
+    if (cleanName.length < 2 || cleanName.length > 100) {
+      setValidationError('Por favor, escribe tu nombre para poder dirigirnos a ti (mínimo 2 caracteres).');
       nameInputRef.current?.focus();
       return;
     }
 
-    if (!EMAIL_REGEX.test(cleanEmail)) {
+    if (!cleanEmail || cleanEmail.length > 254 || !EMAIL_REGEX.test(cleanEmail)) {
       setValidationError('Por favor, ingresa un correo electrónico válido.');
       document.getElementById('clarity-email')?.focus();
       return;
@@ -176,7 +186,7 @@ export default function AgendaPage({ onNavigate }: AgendaPageProps) {
 
     if (!isValidInternationalWhatsApp(cleanWhatsapp)) {
       setValidationError(
-        'Ingresa tu número de WhatsApp con prefijo internacional (por ejemplo, +51 949 465 083).'
+        'Ingresa tu número de WhatsApp con prefijo internacional y entre 8 y 15 dígitos (por ejemplo, +51 949 465 083).'
       );
       document.getElementById('clarity-whatsapp')?.focus();
       return;
@@ -203,47 +213,60 @@ export default function AgendaPage({ onNavigate }: AgendaPageProps) {
       return;
     }
 
-    setIsSubmitting(true);
-
-    const utms = extractHostUtmParams();
-    const payload: Record<string, string> = {
-      _subject: FORMSUBMIT_CONFIG.subjects.claridad,
-      _template: FORMSUBMIT_CONFIG.template,
-      _captcha: FORMSUBMIT_CONFIG.captcha,
-      [FORMSUBMIT_CONFIG.honeypotField]: honeypot,
-      Servicio: CLARITY_SESSION_CONFIG.summaryLine,
-      Inversion_sesion: CLARITY_SESSION_CONFIG.investmentLine,
-      Descuento_Viaje_RAIZ: CLARITY_SESSION_CONFIG.viajeRaizDiscountNote,
-      Nombre: cleanName,
-      email: cleanEmail,
-      WhatsApp: cleanWhatsapp,
-      [`1. ${CLARITY_QUESTIONS[0].label}`]: answers.focusArea,
-      [`2. ${CLARITY_QUESTIONS[1].label}`]: answers.changeStage,
-      [`3. ${CLARITY_QUESTIONS[2].label}`]: answers.startTimeline,
-      [`4. ${CLARITY_QUESTIONS[3].label}`]: answers.viajeInvestmentRange,
-      [`5. ${CLARITY_OPTIONAL_QUESTION.label}`]:
-        cleanNotes || 'Sin comentarios adicionales',
-      Politica_de_Privacidad: 'Aceptada expresamente',
-    };
-
-    if (utms.utm_source) payload.utm_source = utms.utm_source;
-    if (utms.utm_medium) payload.utm_medium = utms.utm_medium;
-    if (utms.utm_campaign) payload.utm_campaign = utms.utm_campaign;
-    if (utms.utm_content) payload.utm_content = utms.utm_content;
-    if (utms.utm_term) payload.utm_term = utms.utm_term;
-
-    const result = await submitToFormSubmit(payload);
-    setIsSubmitting(false);
-
-    if (result.ok) {
-      void trackClaritySessionLead();
+    if (honeypot.trim().length > 0) {
       setIsSubmitted(true);
       return;
     }
 
+    if (resolveFormTransport('claridad') !== 'legacy' && !turnstileToken) {
+      setValidationError(
+        'Completa la verificación de seguridad antes de enviar tus respuestas.'
+      );
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    const requestId = getRequestId();
+    const result = await submitInquiry(
+      {
+        variant: 'claridad',
+        requestId,
+        name: cleanName,
+        email: cleanEmail.toLowerCase(),
+        whatsapp: cleanWhatsapp,
+        clarityAnswers: answers,
+        ...(cleanNotes ? { additionalNotes: cleanNotes } : {}),
+        privacyConsent: true,
+        marketingConsent: marketingAccepted,
+        turnstileToken,
+        originPage: '/agenda/',
+        website: '',
+      },
+      { requestId }
+    );
+    setIsSubmitting(false);
+
+    if (result.ok) {
+      void trackClaritySessionLead();
+      setTurnstileToken('');
+      setTurnstileResetSignal((prev) => prev + 1);
+      rotateRequestId();
+      setIsSubmitted(true);
+      return;
+    }
+
+    if (result.needsNewRequestId) {
+      rotateRequestId();
+    }
+    if (result.needsTurnstileReset) {
+      setTurnstileToken('');
+      setTurnstileResetSignal((prev) => prev + 1);
+    }
+
     if (result.activationPending) {
       setSubmitError(
-        'El buzón de recepción de formularios aún requiere confirmación única de activación. Tus respuestas se conservan aquí abajo: intenta nuevamente en unos momentos o escribe a raizanatolia@gmail.com.'
+        `El buzón de recepción de formularios aún requiere confirmación única de activación. Tus respuestas se conservan aquí abajo: intenta nuevamente en unos momentos o escribe a ${CONTACT.email}.`
       );
       return;
     }
@@ -267,7 +290,7 @@ export default function AgendaPage({ onNavigate }: AgendaPageProps) {
             <div className="lg:col-span-5 flex flex-col space-y-5 sm:space-y-6 lg:sticky lg:top-24">
               <ScrollReveal immediate delay={0.04} distance={12}>
                 <div className="flex items-center gap-2.5">
-                  <span className="w-6 h-[1.5px] bg-[#A18347] shrink-0" aria-hidden="true" />
+                  <span className="w-6 h-[1.5px] bg-[#7A5F2B] shrink-0" aria-hidden="true" />
                   <p className="text-[11px] sm:text-xs font-sans font-semibold tracking-[0.2em] uppercase text-[#463F37]">
                     SESIÓN DE CLARIDAD · ANATOLIA ZAPATA
                   </p>
@@ -303,14 +326,14 @@ export default function AgendaPage({ onNavigate }: AgendaPageProps) {
               <ScrollReveal immediate delay={0.2} distance={12}>
                 <div className="rounded-2xl bg-[#FBF8F2] border border-[#363D28]/14 p-4 sm:p-5 space-y-3 shadow-[0_6px_22px_-12px_rgba(54,61,40,0.08)]">
                   <div className="flex items-start gap-3">
-                    <span className="w-8 h-8 rounded-full bg-[#78866A]/14 text-[#5A6836] flex items-center justify-center shrink-0 mt-0.5">
+                    <span className="w-8 h-8 rounded-full bg-[#78866A]/14 text-[#4E5A38] flex items-center justify-center shrink-0 mt-0.5">
                       <Clock className="w-4 h-4 stroke-[1.75]" aria-hidden="true" />
                     </span>
                     <div className="space-y-0.5">
                       <p className="text-sm sm:text-[15px] font-sans font-bold text-[#222719]">
                         {CLARITY_SESSION_CONFIG.summaryLine}
                       </p>
-                      <p className="text-sm font-sans font-semibold text-[#5A6836]">
+                      <p className="text-sm font-sans font-semibold text-[#4E5A38]">
                         {CLARITY_SESSION_CONFIG.investmentLine}
                       </p>
                     </div>
@@ -336,12 +359,12 @@ export default function AgendaPage({ onNavigate }: AgendaPageProps) {
               {/* Los 3 pasos breves */}
               <ScrollReveal immediate delay={0.24} distance={12}>
                 <div className="space-y-3 py-3 border-y border-[#363D28]/12">
-                  <p className="text-[11px] font-sans font-bold tracking-[0.18em] uppercase text-[#78866A]">
+                  <p className="text-[11px] font-sans font-bold tracking-[0.18em] uppercase text-[#4E5A38]">
                     Cómo funciona en 3 pasos
                   </p>
                   <ol className="space-y-3">
                     <li className="flex items-start gap-3 text-sm font-sans text-[#363D28]">
-                      <span className="w-8 h-8 rounded-full bg-[#FBF8F2] border border-[#363D28]/15 text-[#5A6836] flex items-center justify-center shrink-0">
+                      <span className="w-8 h-8 rounded-full bg-[#FBF8F2] border border-[#363D28]/15 text-[#4E5A38] flex items-center justify-center shrink-0">
                         <MessageCircle className="w-4 h-4 stroke-[1.75]" aria-hidden="true" />
                       </span>
                       <span className="pt-1 leading-snug">
@@ -349,7 +372,7 @@ export default function AgendaPage({ onNavigate }: AgendaPageProps) {
                       </span>
                     </li>
                     <li className="flex items-start gap-3 text-sm font-sans text-[#363D28]">
-                      <span className="w-8 h-8 rounded-full bg-[#FBF8F2] border border-[#363D28]/15 text-[#A18347] flex items-center justify-center shrink-0">
+                      <span className="w-8 h-8 rounded-full bg-[#FBF8F2] border border-[#363D28]/15 text-[#7A5F2B] flex items-center justify-center shrink-0">
                         <Clock className="w-4 h-4 stroke-[1.75]" aria-hidden="true" />
                       </span>
                       <span className="pt-1 leading-snug">
@@ -357,7 +380,7 @@ export default function AgendaPage({ onNavigate }: AgendaPageProps) {
                       </span>
                     </li>
                     <li className="flex items-start gap-3 text-sm font-sans text-[#363D28]">
-                      <span className="w-8 h-8 rounded-full bg-[#FBF8F2] border border-[#363D28]/15 text-[#5A6836] flex items-center justify-center shrink-0">
+                      <span className="w-8 h-8 rounded-full bg-[#FBF8F2] border border-[#363D28]/15 text-[#4E5A38] flex items-center justify-center shrink-0">
                         <Calendar className="w-4 h-4 stroke-[1.75]" aria-hidden="true" />
                       </span>
                       <span className="pt-1 leading-snug">
@@ -404,7 +427,7 @@ export default function AgendaPage({ onNavigate }: AgendaPageProps) {
                       <p className="font-serif italic text-2xl text-[#222719] leading-tight">
                         Anatolia Zapata
                       </p>
-                      <p className="text-xs font-sans uppercase tracking-[0.14em] text-[#78866A] font-semibold">
+                      <p className="text-xs font-sans uppercase tracking-[0.14em] text-[#4E5A38] font-semibold">
                         Creadora del Método RAÍZ
                       </p>
                       <p className="text-xs font-sans text-[#463F37]/85 leading-relaxed pt-1">
@@ -440,7 +463,7 @@ export default function AgendaPage({ onNavigate }: AgendaPageProps) {
                       <CheckCircle2 className="w-6 h-6" aria-hidden="true" />
                     </div>
                     <div className="space-y-2.5">
-                      <span className="text-[11px] font-sans font-bold uppercase tracking-[0.18em] text-[#A18347]">
+                      <span className="text-[11px] font-sans font-bold uppercase tracking-[0.18em] text-[#7A5F2B]">
                         PASO 2 · COORDINACIÓN DE PAGO
                       </span>
                       <h2 className="font-serif italic text-2xl sm:text-3xl font-semibold text-[#222719] leading-tight">
@@ -517,7 +540,7 @@ export default function AgendaPage({ onNavigate }: AgendaPageProps) {
               ) : (
                 <div className="rounded-2xl sm:rounded-3xl border border-[#363D28]/14 bg-[#FBF8F2] p-5 sm:p-8 shadow-[0_8px_28px_-14px_rgba(54,61,40,0.08)] space-y-6">
                   <div className="space-y-1.5 border-b border-[#363D28]/12 pb-4">
-                    <span className="text-[11px] font-sans font-bold uppercase tracking-[0.18em] text-[#A18347]">
+                    <span className="text-[11px] font-sans font-bold uppercase tracking-[0.18em] text-[#7A5F2B]">
                       PASO 1 · CUÉNTAME SOBRE TU MOMENTO
                     </span>
                     <h2 className="text-2xl sm:text-[1.75rem] font-sans font-bold text-[#222719] tracking-tight">
@@ -535,7 +558,7 @@ export default function AgendaPage({ onNavigate }: AgendaPageProps) {
                       <input
                         id="clarity-honey"
                         type="text"
-                        name={FORMSUBMIT_CONFIG.honeypotField}
+                        name="website"
                         tabIndex={-1}
                         autoComplete="off"
                         value={honeypot}
@@ -555,9 +578,10 @@ export default function AgendaPage({ onNavigate }: AgendaPageProps) {
                         <input
                           ref={nameInputRef}
                           id="clarity-name"
-                          name="nombre"
+                          name="name"
                           type="text"
                           required
+                          maxLength={100}
                           autoComplete="name"
                           value={nombre}
                           onChange={(e) => {
@@ -581,6 +605,7 @@ export default function AgendaPage({ onNavigate }: AgendaPageProps) {
                           name="email"
                           type="email"
                           required
+                          maxLength={254}
                           autoComplete="email"
                           value={email}
                           onChange={(e) => {
@@ -605,6 +630,7 @@ export default function AgendaPage({ onNavigate }: AgendaPageProps) {
                           name="whatsapp"
                           type="tel"
                           required
+                          maxLength={24}
                           autoComplete="tel"
                           value={whatsapp}
                           onChange={(e) => {
@@ -690,35 +716,33 @@ export default function AgendaPage({ onNavigate }: AgendaPageProps) {
                       </div>
                     </div>
 
-                    {/* Consentimiento explícito de Política de Privacidad (desmarcado por defecto) */}
-                    <div className="rounded-xl bg-[#F2EBDD]/65 border border-[#363D28]/14 p-3.5 sm:p-4">
-                      <label
-                        htmlFor="clarity-privacy-consent"
-                        className="flex items-start gap-3 cursor-pointer"
-                      >
-                        <input
-                          id="clarity-privacy-consent"
-                          type="checkbox"
-                          checked={privacyAccepted}
-                          onChange={(e) => {
-                            setPrivacyAccepted(e.target.checked);
-                            if (validationError) setValidationError('');
-                          }}
-                          className="mt-0.5 h-5 w-5 accent-[#5A6836] rounded shrink-0 cursor-pointer"
-                        />
-                        <span className="text-xs sm:text-sm font-sans text-[#363D28] leading-relaxed">
-                          He leído y acepto la{' '}
-                          <a
-                            href="/politica-de-privacidad/"
-                            onClick={handleOpenPolicy}
-                            className="font-semibold text-[#222719] underline underline-offset-2 hover:text-[#5A6836]"
-                          >
-                            Política de Privacidad
-                          </a>{' '}
-                          para que Anatolia Zapata revise mi solicitud y me contacte respecto a esta sesión.
-                        </span>
-                      </label>
-                    </div>
+                    {/* Consentimiento explícito de Política de Privacidad + marketing opcional */}
+                    <ConsentCheckboxes
+                      idPrefix="clarity"
+                      variant="boxed"
+                      privacyChecked={privacyAccepted}
+                      onPrivacyChange={(checked) => {
+                        setPrivacyAccepted(checked);
+                        if (validationError) setValidationError('');
+                      }}
+                      marketingChecked={marketingAccepted}
+                      onMarketingChange={setMarketingAccepted}
+                      disabled={isSubmitting}
+                      onNavigate={onNavigate}
+                    />
+
+                    {resolveFormTransport('claridad') !== 'legacy' && (
+                      <TurnstileWidget
+                        form="claridad"
+                        token={turnstileToken}
+                        onTokenChange={(nextToken) => {
+                          setTurnstileToken(nextToken);
+                          if (validationError) setValidationError('');
+                        }}
+                        resetSignal={turnstileResetSignal}
+                        disabled={isSubmitting}
+                      />
+                    )}
 
                     {/* Mensajes de validación o error de envío */}
                     {(validationError || submitError) && (

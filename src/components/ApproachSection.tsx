@@ -77,7 +77,7 @@ export default function ApproachSection({ onNavigate }: ApproachSectionProps) {
       <div className="max-w-6xl mx-auto px-5 sm:px-8">
         {/* 05. El Método RAÍZ */}
         <div className="max-w-3xl mb-16">
-          <span className="text-xs font-sans tracking-[0.24em] uppercase text-[#A18347] font-semibold block mb-3">
+          <span className="text-xs font-sans tracking-[0.24em] uppercase text-[#7A5F2B] font-semibold block mb-3">
             EL MÉTODO RAÍZ
           </span>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-serif font-normal text-[#363D28] leading-tight mb-6">
@@ -92,7 +92,7 @@ export default function ApproachSection({ onNavigate }: ApproachSectionProps) {
           <button
             type="button"
             onClick={handleNavigateToMap}
-            className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold tracking-wider uppercase text-[#363D28] hover:text-[#A18347] transition-colors py-1.5 border-b border-[#363D28]/40 hover:border-[#A18347]"
+            className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold tracking-wider uppercase text-[#363D28] hover:text-[#7A5F2B] transition-colors py-1.5 border-b border-[#363D28]/40 hover:border-[#7A5F2B]"
           >
             <span>Conoce el Método RAÍZ</span>
             <ArrowRight className="w-4 h-4" />

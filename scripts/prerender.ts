@@ -66,9 +66,8 @@ const SHARED_NAV_LINKS: Array<{ label: string; href: string }> = [
   { label: 'Cursos y Retos', href: '/cursos-retos/' },
   { label: 'Organizaciones', href: '/organizaciones/' },
   { label: 'Viaje RAÍZ', href: '/viaje-raiz/' },
+  { label: 'Sesión de claridad', href: '/agenda/' },
   { label: 'Mapa RAÍZ', href: '/mapa-raiz/' },
-  { label: 'Bitácora RAÍZ', href: '/bitacora-raiz/' },
-  { label: 'Personas', href: '/personas/' },
   { label: 'Sobre mí', href: '/sobre-mi/' },
   { label: 'Contacto', href: '/contacto/' },
 ];
@@ -246,7 +245,7 @@ const ROUTES: RouteConfig[] = [
     () =>
       renderStaticShell(`
         <section class="space-y-6">
-          <p class="text-xs uppercase tracking-widest text-[#A18347] font-semibold">RAÍZ · ANATOLIA ZAPATA</p>
+          <p class="text-xs uppercase tracking-widest text-[#7A5F2B] font-semibold">RAÍZ · ANATOLIA ZAPATA</p>
           <h1 class="text-4xl md:text-5xl font-black text-[#222918] leading-tight">${escapeHtml(PAGE_METADATA.home.h1)}</h1>
           <p class="text-lg text-[#363D28]/90 leading-relaxed max-w-2xl">
             Descubre qué influye en tus decisiones y empieza a construir lo que sí quieres con el acompañamiento de Anatolia Zapata.
@@ -338,7 +337,7 @@ const ROUTES: RouteConfig[] = [
     () =>
       renderStaticShell(`
         <section class="space-y-6">
-          <p class="text-xs uppercase tracking-widest text-[#A18347] font-semibold">CURSOS Y RETOS · RAÍZ</p>
+          <p class="text-xs uppercase tracking-widest text-[#7A5F2B] font-semibold">CURSOS Y RETOS · RAÍZ</p>
           <h1 class="text-4xl md:text-5xl font-serif text-[#363D28] leading-tight">${escapeHtml(PAGE_METADATA['cursos-retos'].h1)}</h1>
           <p class="text-lg text-[#363D28]/85 leading-relaxed max-w-2xl">
             Talleres, retos prácticos y espacios de autoexploración guiados por Anatolia Zapata para fortalecer tus cinco recursos internos y elegir con serenidad a tu propio ritmo.
@@ -363,7 +362,7 @@ const ROUTES: RouteConfig[] = [
     () =>
       renderStaticShell(`
         <section class="space-y-6">
-          <p class="text-xs uppercase tracking-widest text-[#A18347] font-semibold">PARA ORGANIZACIONES</p>
+          <p class="text-xs uppercase tracking-widest text-[#7A5F2B] font-semibold">PARA ORGANIZACIONES</p>
           <h1 class="text-4xl md:text-5xl font-serif text-[#363D28] leading-tight">${escapeHtml(PAGE_METADATA.organizaciones.h1)}</h1>
           <p class="text-lg text-[#363D28]/85 leading-relaxed max-w-2xl">
             Programas y experiencias que fortalecen el liderazgo consciente, el desarrollo de equipos y el bienestar y cultura de cuidado laboral.
@@ -408,7 +407,7 @@ const ROUTES: RouteConfig[] = [
     () =>
       renderStaticShell(`
         <section class="space-y-6">
-          <p class="text-xs uppercase tracking-widest text-[#A18347] font-semibold">ACOMPAÑAMIENTO PERSONALIZADO</p>
+          <p class="text-xs uppercase tracking-widest text-[#7A5F2B] font-semibold">ACOMPAÑAMIENTO PERSONALIZADO</p>
           <h1 class="text-4xl md:text-5xl font-black text-[#222918] leading-tight">${escapeHtml(PAGE_METADATA['viaje-raiz'].h1)}</h1>
           <p class="text-lg text-[#363D28]/90 leading-relaxed max-w-2xl">
             Un proceso personalizado de 12 sesiones individuales durante 3 meses con Anatolia Zapata para comprender tu historia, reconocer tus recursos y diseñar un camino que puedas sostener.
@@ -597,7 +596,7 @@ const ROUTES: RouteConfig[] = [
     () =>
       renderStaticShell(`
         <section class="space-y-6">
-          <p class="text-xs uppercase tracking-widest text-[#A18347] font-semibold">CONOCE MI HISTORIA</p>
+          <p class="text-xs uppercase tracking-widest text-[#7A5F2B] font-semibold">CONOCE MI HISTORIA</p>
           <h1 class="text-4xl md:text-5xl font-black text-[#222918] leading-tight">${escapeHtml(PAGE_METADATA['sobre-mi'].h1)}</h1>
           <p class="text-lg text-[#363D28]/90 leading-relaxed max-w-2xl">
             Mamá de dos, ingeniera industrial, coach y creadora del Método RAÍZ. Aprendí que cuidar a quienes amas no debería significar dejar de elegirte a ti misma.
@@ -630,7 +629,7 @@ const ROUTES: RouteConfig[] = [
         </header>
         <main id="main-content" class="max-w-5xl mx-auto px-5 py-12 space-y-10">
           <section class="space-y-5">
-            <p class="text-xs uppercase tracking-widest text-[#A18347] font-semibold">SESIÓN DE CLARIDAD · ANATOLIA ZAPATA</p>
+            <p class="text-xs uppercase tracking-widest text-[#7A5F2B] font-semibold">SESIÓN DE CLARIDAD · ANATOLIA ZAPATA</p>
             <h1 class="text-4xl md:text-5xl font-bold text-[#222719] leading-tight">${escapeHtml(PAGE_METADATA.agenda.h1)}</h1>
             <p class="text-lg text-[#363D28]/90 leading-relaxed max-w-2xl">
               En esta sesión individual vamos a conversar sobre lo que estás viviendo, qué te gustaría cambiar y cuál podría ser tu siguiente paso.
@@ -710,7 +709,7 @@ const ROUTES: RouteConfig[] = [
     () =>
       renderStaticShell(`
         <section class="space-y-6">
-          <p class="text-xs uppercase tracking-widest text-[#A18347] font-semibold">CONTACTO DIRECTO</p>
+          <p class="text-xs uppercase tracking-widest text-[#7A5F2B] font-semibold">CONTACTO DIRECTO</p>
           <h1 class="text-4xl md:text-5xl font-serif text-[#363D28] leading-tight">${escapeHtml(PAGE_METADATA.contacto.h1)}</h1>
           <p class="text-lg text-[#363D28]/85 leading-relaxed max-w-2xl">
             Si quieres explorar cómo puedo acompañarte de manera individual en Viaje RAÍZ o diseñar una experiencia para tu organización, será un gusto leerte.
@@ -738,7 +737,7 @@ const ROUTES: RouteConfig[] = [
     () =>
       renderStaticShell(`
         <section class="space-y-6">
-          <p class="text-xs uppercase tracking-widest text-[#A18347] font-semibold">RAÍZ PARA PERSONAS</p>
+          <p class="text-xs uppercase tracking-widest text-[#7A5F2B] font-semibold">RAÍZ PARA PERSONAS</p>
           <h1 class="text-4xl md:text-5xl font-serif text-[#363D28] leading-tight">${escapeHtml(PAGE_METADATA.personas.h1)}</h1>
           <p class="text-lg text-[#363D28]/85 leading-relaxed max-w-2xl">
             Acompaño a mujeres que desean comprender qué influye en sus decisiones, reconocer sus recursos y avanzar hacia lo que consideran importante.
@@ -773,12 +772,12 @@ const ROUTES: RouteConfig[] = [
     () =>
       renderStaticShell(`
         <section class="space-y-4 max-w-3xl">
-          <p class="text-xs uppercase tracking-widest text-[#A18347] font-semibold">TRANSPARENCIA Y PROTECCIÓN DE DATOS</p>
+          <p class="text-xs uppercase tracking-widest text-[#7A5F2B] font-semibold">TRANSPARENCIA Y PROTECCIÓN DE DATOS</p>
           <h1 class="text-3xl md:text-4xl font-serif text-[#363D28] leading-tight">${escapeHtml(PAGE_METADATA['politica-de-privacidad'].h1)}</h1>
           <p class="text-base text-[#363D28]/85">
-            Información sobre el tratamiento de datos personales en formularios (incluyendo Sesión de Claridad), envío mediante FormSubmit.co, coordinación voluntaria por WhatsApp, y controles opt-in de Analítica (Metricool) y Publicidad (Meta Pixel) conforme a la Ley N.º 29733 de Perú y su Reglamento D.S. N.º 016-2024-JUS.
+            Información sobre el tratamiento de datos personales en formularios (incluyendo Sesión de Claridad), envío mediante infraestructura segura de recepción (Cloudflare Workers y/o FormSubmit.co), gestión operativa mínima en Brevo sin mezclar notas ni respuestas privadas, consentimiento libre y separado para comunicaciones, coordinación voluntaria por WhatsApp y controles opt-in de analítica y publicidad conforme a la Ley N.º 29733 de Perú y su Reglamento D.S. N.º 016-2024-JUS.
           </p>
-          <p class="text-sm text-[#363D28]">Contacto para derechos ARCO: <a href="mailto:${escapeHtml(CONTACT.email)}" class="underline">${escapeHtml(CONTACT.email)}</a></p>
+          <p class="text-sm text-[#363D28]">Contacto comercial: <a href="mailto:${escapeHtml(CONTACT.commercialEmail)}" class="underline">${escapeHtml(CONTACT.commercialEmail)}</a> · Derechos ARCO: <a href="mailto:${escapeHtml(CONTACT.legalEmail)}" class="underline">${escapeHtml(CONTACT.legalEmail)}</a></p>
         </section>
       `),
     () => [
@@ -795,12 +794,12 @@ const ROUTES: RouteConfig[] = [
     () =>
       renderStaticShell(`
         <section class="space-y-4 max-w-3xl">
-          <p class="text-xs uppercase tracking-widest text-[#A18347] font-semibold">CUMPLIMIENTO NORMATIVO PERUANO</p>
+          <p class="text-xs uppercase tracking-widest text-[#7A5F2B] font-semibold">CUMPLIMIENTO NORMATIVO PERUANO</p>
           <h1 class="text-3xl md:text-4xl font-serif text-[#363D28] leading-tight">${escapeHtml(PAGE_METADATA['libro-de-reclamaciones'].h1)}</h1>
           <p class="text-base text-[#363D28]/85">
             Canal oficial para la atención de disconformidades, reclamos y quejas conforme a la Ley N.º 29571 (Código de Protección y Defensa del Consumidor) y directivas de INDECOPI.
           </p>
-          <p class="text-sm text-[#363D28]">Correo de atención: <a href="mailto:${escapeHtml(CONTACT.email)}" class="underline">${escapeHtml(CONTACT.email)}</a></p>
+          <p class="text-sm text-[#363D28]">Correo de atención: <a href="mailto:${escapeHtml(CONTACT.legalEmail)}" class="underline">${escapeHtml(CONTACT.legalEmail)}</a></p>
         </section>
       `),
     () => [
@@ -924,7 +923,7 @@ async function runPrerender() {
     schemas: [SHARED_ORG_SCHEMA],
     staticBody: renderStaticShell(`
       <section class="py-12 max-w-2xl space-y-6">
-        <p class="text-xs uppercase tracking-widest text-[#A18347] font-semibold">ERROR 404</p>
+        <p class="text-xs uppercase tracking-widest text-[#7A5F2B] font-semibold">ERROR 404</p>
         <h1 class="text-4xl md:text-5xl font-serif text-[#363D28] leading-tight">${escapeHtml(NOT_FOUND_METADATA.h1)}</h1>
         <p class="text-lg text-[#363D28]/85 leading-relaxed">
           Puede que el enlace haya cambiado o que la dirección tenga un error de escritura. Puedes volver al inicio o explorar alguno de los espacios principales de RAÍZ.
@@ -933,6 +932,7 @@ async function runPrerender() {
           <a href="/" class="inline-block bg-[#5A6836] text-[#FAF7F2] font-bold text-sm uppercase px-6 py-3 rounded-full">Volver al inicio</a>
           <a href="/mapa-raiz/" class="inline-block border border-[#363D28] text-[#363D28] font-semibold text-sm px-6 py-3 rounded-full">Explorar Mapa RAÍZ</a>
           <a href="/viaje-raiz/" class="inline-block border border-[#363D28] text-[#363D28] font-semibold text-sm px-6 py-3 rounded-full">Viaje RAÍZ</a>
+          <a href="/agenda/" class="inline-block border border-[#363D28] text-[#363D28] font-semibold text-sm px-6 py-3 rounded-full">Sesión de claridad</a>
         </div>
       </section>
     `),

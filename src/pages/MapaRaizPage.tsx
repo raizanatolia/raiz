@@ -182,12 +182,7 @@ export default function MapaRaizPage({ onNavigate }: MapaRaizPageProps) {
                     loading="lazy"
                   />
 
-                  {/* Dark pill top-right badge con el número */}
-                  <div className="absolute top-3.5 right-3.5 bg-black/70 backdrop-blur-md text-white text-xs font-mono font-bold px-3 py-1 rounded-full shadow-xs">
-                    {item.number}
-                  </div>
-
-                  {/* Firma de corte notch con botón circular en esquina inferior derecha (como en imagen 2) */}
+                  {/* Firma de corte notch con botón circular en esquina inferior derecha */}
                   <div className="absolute -bottom-1 -right-1 bg-white pt-2.5 pl-2.5 rounded-tl-2xl">
                     <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#FAF5EE] group-hover:bg-[#363D28] text-[#222918] group-hover:text-white border border-[#222918]/10 flex items-center justify-center transition-all duration-300 shadow-2xs">
                       <ArrowUpRight className="w-5 h-5 stroke-[2] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -196,26 +191,21 @@ export default function MapaRaizPage({ onNavigate }: MapaRaizPageProps) {
                 </div>
 
                 {/* Título de la tarjeta */}
-                <h3 className="font-sans font-black text-xl text-[#222918] mb-2 leading-snug group-hover:text-[#5A6836] transition-colors">
+                <h3 className="font-sans font-black text-xl text-[#222918] mb-2 leading-snug group-hover:text-[#4E5A38] transition-colors">
                   {item.number}. {item.name}
                 </h3>
 
                 {/* Descripción detallada del recurso */}
-                <p className="text-xs sm:text-sm text-[#363D28]/85 font-normal leading-relaxed mb-5">
+                <p className="text-xs sm:text-sm text-[#363D28]/90 font-normal leading-relaxed mb-5">
                   {item.description}
                 </p>
               </div>
 
-              {/* Tags / Pills inferiores (Inspirados en [COPY-PASTE] [SPEEDRUN] de imagen 2) */}
-              <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-[#222918]/8">
-                {item.tags.map((tag) => (
-                  <span
-                    key={tag}
-                    className="text-[10px] sm:text-[11px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-md bg-[#FAF5EE] text-[#5A6836] border border-[#363D28]/10"
-                  >
-                    {tag}
-                  </span>
-                ))}
+              {/* Metadato tipográfico sereno */}
+              <div className="pt-3 border-t border-[#222918]/8">
+                <span className="text-[11px] font-semibold tracking-[0.14em] uppercase text-[#4E5A38]">
+                  {item.tags.join(' · ')}
+                </span>
               </div>
             </a>
             </ScrollStaggerItem>
@@ -253,25 +243,22 @@ export default function MapaRaizPage({ onNavigate }: MapaRaizPageProps) {
               </div>
 
               {/* Título */}
-              <h3 className="font-sans font-black text-xl text-[#222918] mb-2 leading-snug group-hover:text-[#5A6836] transition-colors">
+              <h3 className="font-sans font-black text-xl text-[#222918] mb-2 leading-snug group-hover:text-[#4E5A38] transition-colors">
                 Tu Mapa RAÍZ Integrado
               </h3>
 
               {/* Descripción */}
-              <p className="text-xs sm:text-sm text-[#363D28]/85 font-normal leading-relaxed mb-5">
+              <p className="text-xs sm:text-sm text-[#363D28]/90 font-normal leading-relaxed mb-5">
                 Al completar la exploración recibirás una lectura holística de tus 5 recursos para reconocer tus fortalezas e identificar qué puedes seguir desarrollando.
               </p>
             </div>
 
-            {/* Tags inferiores */}
-            <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-[#222918]/12">
-              <span className="text-[10px] sm:text-[11px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-md bg-white text-[#363D28] border border-[#363D28]/15">
-                DIAGNÓSTICO
+            {/* Metadato de síntesis + único distintivo GRATUITO */}
+            <div className="flex items-center justify-between gap-2 pt-3 border-t border-[#222918]/12">
+              <span className="text-[11px] font-semibold tracking-[0.14em] uppercase text-[#4E5A38]">
+                Diagnóstico · Resultados
               </span>
-              <span className="text-[10px] sm:text-[11px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-md bg-white text-[#363D28] border border-[#363D28]/15">
-                RESULTADOS
-              </span>
-              <span className="text-[10px] sm:text-[11px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-md bg-[#D3E07C] text-[#222918] border border-[#363D28]/15">
+              <span className="text-[11px] font-bold tracking-wider uppercase px-2.5 py-0.5 rounded-md bg-[#D3E07C] text-[#222918] border border-[#363D28]/15">
                 GRATUITO
               </span>
             </div>

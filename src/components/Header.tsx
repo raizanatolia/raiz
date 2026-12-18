@@ -94,7 +94,7 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
             className="inline-flex items-center gap-1.5 min-h-[44px] px-2 text-xs sm:text-sm font-sans font-medium text-[#363D28]/80 hover:text-[#363D28] transition-colors group whitespace-nowrap shrink-0"
           >
             <ArrowLeft
-              className="w-4 h-4 text-[#A18347] group-hover:-translate-x-0.5 transition-transform duration-200"
+              className="w-4 h-4 text-[#7A5F2B] group-hover:-translate-x-0.5 transition-transform duration-200"
               aria-hidden="true"
             />
             <span>Volver al inicio</span>
@@ -113,9 +113,9 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
             : 'bg-[#F2EBDD]/90 backdrop-blur-xs py-4 md:py-5 border-b border-transparent'
         }`}
       >
-        <div className="max-w-6xl mx-auto px-5 sm:px-8 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
           {/* Brand Horizontal Logo */}
-          <div className="flex items-center">
+          <div className="flex items-center shrink-0">
             <Logo
               variant="horizontal"
               size="md"
@@ -130,7 +130,7 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
 
           {/* Desktop Navigation */}
           <nav
-            className="hidden lg:flex items-center gap-3.5 xl:gap-6"
+            className="hidden lg:flex items-center gap-2.5 xl:gap-4.5"
             aria-label="Navegación principal"
           >
             {NAV_LINKS.map((link) => {
@@ -142,8 +142,8 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
                   key={link.href}
                   href={link.href}
                   onClick={(e) => handleLinkClick(link.href, e)}
-                  className={`text-xs xl:text-sm font-sans font-medium transition-colors relative py-1 group whitespace-nowrap min-h-[36px] inline-flex items-center ${
-                    isActive ? 'text-[#363D28] font-bold' : 'text-[#363D28]/80 hover:text-[#363D28]'
+                  className={`text-[12px] xl:text-[13px] font-sans font-medium transition-colors relative py-1 group whitespace-nowrap min-h-[36px] inline-flex items-center ${
+                    isActive ? 'text-[#363D28] font-bold' : 'text-[#363D28]/85 hover:text-[#363D28]'
                   }`}
                 >
                   <span>{link.label}</span>
@@ -158,11 +158,11 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
           </nav>
 
           {/* CTA Destacado: Mapa RAÍZ → */}
-          <div className="hidden sm:flex items-center">
+          <div className="hidden sm:flex items-center shrink-0">
             <a
               href="/mapa-raiz/"
               onClick={(e) => handleLinkClick('/mapa-raiz/', e)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold tracking-wider uppercase bg-[#363D28] text-[#F2EBDD] hover:bg-[#222719] transition-all duration-200 shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#363D28] whitespace-nowrap min-h-[40px]"
+              className="inline-flex items-center gap-1.5 px-3.5 xl:px-4 py-2 rounded-full text-[11px] xl:text-xs font-bold tracking-wider uppercase bg-[#363D28] text-[#F2EBDD] hover:bg-[#222719] transition-all duration-200 shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#363D28] whitespace-nowrap min-h-[40px]"
             >
               <span>Mapa RAÍZ</span>
               <span aria-hidden="true" className="font-sans text-sm">→</span>
@@ -246,19 +246,27 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
             })}
           </nav>
 
-          {/* Pinned Bottom Container: CTA and Brand Slogan */}
-          <div className="p-5 sm:p-6 border-t border-[#363D28]/10 shrink-0 bg-[#EAE2D2]/60 space-y-3">
+          {/* Pinned Bottom Container: Primary CTAs and Brand Slogan */}
+          <div className="p-5 sm:p-6 border-t border-[#363D28]/10 shrink-0 bg-[#EAE2D2]/60 space-y-2.5">
             <a
               href="/mapa-raiz/"
               onClick={(e) => handleLinkClick('/mapa-raiz/', e)}
-              className="w-full min-h-[48px] flex items-center justify-center gap-2 py-3.5 px-6 rounded-full text-xs font-bold tracking-wider uppercase bg-[#363D28] text-[#F2EBDD] hover:bg-[#222719] active:scale-[0.99] transition-all text-center shadow-xs"
+              className="w-full min-h-[48px] flex items-center justify-center gap-2 py-3 px-6 rounded-full text-xs font-bold tracking-wider uppercase bg-[#363D28] text-[#F2EBDD] hover:bg-[#222719] active:scale-[0.99] transition-all text-center shadow-xs"
             >
               <span>Descubre tu Mapa RAÍZ</span>
               <ArrowUpRight className="w-4 h-4" />
             </a>
 
-            <div className="text-center">
-              <p className="text-xs text-[#363D28]/70 font-sans italic">
+            <a
+              href="/agenda/"
+              onClick={(e) => handleLinkClick('/agenda/', e)}
+              className="w-full min-h-[44px] flex items-center justify-center gap-2 py-2.5 px-6 rounded-full text-xs font-semibold tracking-wider uppercase border border-[#363D28]/25 bg-[#FBF8F2]/80 text-[#363D28] hover:bg-[#FBF8F2] transition-all text-center"
+            >
+              <span>Sesión de claridad</span>
+            </a>
+
+            <div className="text-center pt-1">
+              <p className="text-xs text-[#363D28]/75 font-sans italic">
                 «Cada decisión deja una huella.»
               </p>
             </div>

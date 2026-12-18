@@ -96,8 +96,8 @@ export default function SobreMiPage({ onNavigate }: SobreMiPageProps) {
         <div className="pt-12 border-t border-[#363D28]/10 max-w-3xl mx-auto">
           <ScrollReveal distance={18}>
             <div className="flex items-center gap-2 mb-2">
-              <span className="w-4 h-[1px] bg-[#A18347]" aria-hidden="true" />
-              <span className="text-xs font-sans uppercase tracking-widest text-[#A18347] font-semibold block">
+              <span className="w-4 h-[1px] bg-[#7A5F2B]" aria-hidden="true" />
+              <span className="text-xs font-sans uppercase tracking-widest text-[#7A5F2B] font-semibold block">
                 INTEGRACIÓN Y PROPÓSITO
               </span>
             </div>
@@ -158,7 +158,7 @@ export default function SobreMiPage({ onNavigate }: SobreMiPageProps) {
             </p>
           </blockquote>
 
-          <p className="text-base sm:text-lg font-serif italic text-[#A18347]">
+          <p className="text-base sm:text-lg font-serif italic text-[#D4DF86]">
             Por eso existe RAÍZ.
           </p>
         </ScrollReveal>
@@ -204,7 +204,7 @@ export default function SobreMiPage({ onNavigate }: SobreMiPageProps) {
 
           {/* Enlaces a Redes Sociales al pie de la historia */}
           <div className="pt-8 border-t border-[#363D28]/10 flex flex-col items-center justify-center gap-3">
-            <span className="text-xs font-sans uppercase tracking-[0.2em] text-[#A18347] font-semibold">
+            <span className="text-xs font-sans uppercase tracking-[0.2em] text-[#7A5F2B] font-semibold">
               Conecta con Anatolia
             </span>
             <div className="flex items-center gap-3">
@@ -216,9 +216,9 @@ export default function SobreMiPage({ onNavigate }: SobreMiPageProps) {
                     href={social.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-sans font-medium text-[#363D28] bg-white border border-[#363D28]/15 hover:border-[#A18347] hover:bg-[#F2EBDD] transition-all shadow-2xs"
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-sans font-medium text-[#363D28] bg-white border border-[#363D28]/15 hover:border-[#7A5F2B] hover:bg-[#F2EBDD] transition-all shadow-2xs"
                   >
-                    <Icon className="w-3.5 h-3.5 text-[#A18347]" />
+                    <Icon className="w-3.5 h-3.5 text-[#7A5F2B]" />
                     <span>{social.handle}</span>
                   </a>
                 );

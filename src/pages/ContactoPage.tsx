@@ -2,11 +2,15 @@ import React, { useState } from 'react';
 import { PageId, CONTACT } from '../data/content';
 import {
   FORMSUBMIT_CONFIG,
-  submitToFormSubmit,
+  submitInquiry,
+  resolveFormTransport,
   buildMailtoFallbackUrl,
   buildWhatsAppFallbackUrl,
 } from '../config/forms';
-import { Mail, Send, CheckCircle2, User, Building2, Loader2, AlertCircle, ArrowLeft, RefreshCw, Clock, ArrowRight, MessageCircle } from 'lucide-react';
+import { useFormRequestId } from '../lib/useFormRequestId';
+import ConsentCheckboxes from '../components/ConsentCheckboxes';
+import TurnstileWidget from '../components/TurnstileWidget';
+import { Mail, Send, CheckCircle2, User, Building2, Loader2, AlertCircle, ArrowLeft, RefreshCw, Clock, MessageCircle } from 'lucide-react';
 import {
   ScrollReveal,
   ScrollStaggerGroup,
@@ -26,6 +30,19 @@ export default function ContactoPage({ onNavigate }: ContactoPageProps) {
   const [message, setMessage] = useState('');
   const [honey, setHoney] = useState('');
   const [privacyConsent, setPrivacyConsent] = useState(false);
+  const [marketingConsent, setMarketingConsent] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [turnstileResetSignal, setTurnstileResetSignal] = useState(0);
+
+  const { getRequestId, rotateRequestId } = useFormRequestId(
+    JSON.stringify({
+      name: name.trim(),
+      email: email.trim().toLowerCase(),
+      message: message.trim(),
+      privacyConsent,
+      marketingConsent,
+    })
+  );
 
   const [status, setStatus] = useState<SubmissionStatus>('idle');
   const [errorMessage, setErrorMessage] = useState('');
@@ -33,24 +50,31 @@ export default function ContactoPage({ onNavigate }: ContactoPageProps) {
   const [touched, setTouched] = useState<Record<string, boolean>>({});
 
   const validateEmail = (val: string) => {
-    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val.trim());
+    return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val.trim());
   };
 
   const validate = () => {
     const newErrors: Record<string, string> = {};
-    if (!name.trim()) {
-      newErrors.name = 'Por favor, indícanos tu nombre completo.';
+    const trimmedName = name.trim();
+    const trimmedEmail = email.trim();
+    const trimmedMessage = message.trim();
+
+    if (trimmedName.length < 2 || trimmedName.length > 100) {
+      newErrors.name = 'Por favor, indícanos tu nombre completo (mínimo 2 caracteres).';
     }
-    if (!email.trim()) {
+    if (!trimmedEmail || trimmedEmail.length > 254) {
       newErrors.email = 'Por favor, ingresa tu correo electrónico.';
-    } else if (!validateEmail(email)) {
+    } else if (!validateEmail(trimmedEmail)) {
       newErrors.email = 'Por favor, ingresa un correo electrónico válido.';
     }
-    if (!message.trim()) {
+    if (trimmedMessage.length < 2 || trimmedMessage.length > 2000) {
       newErrors.message = 'Por favor, cuéntanos brevemente cómo podemos acompañarte.';
     }
     if (!privacyConsent) {
       newErrors.privacyConsent = 'Es necesario aceptar la política de privacidad para enviar tu mensaje.';
+    }
+    if (resolveFormTransport('contacto') !== 'legacy' && !turnstileToken) {
+      newErrors.turnstile = 'Completa la verificación de seguridad antes de enviar tu mensaje.';
     }
     return newErrors;
   };
@@ -76,6 +100,7 @@ export default function ContactoPage({ onNavigate }: ContactoPageProps) {
 
   const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (status === 'submitting') return;
 
     // Spam honeypot trap
     if (honey.trim().length > 0) {
@@ -88,8 +113,13 @@ export default function ContactoPage({ onNavigate }: ContactoPageProps) {
       setErrors(validationErrors);
       setTouched({ name: true, email: true, message: true });
       const firstError = Object.keys(validationErrors)[0];
-      const el = document.getElementById(`contacto-${firstError}`);
-      if (el) el.focus();
+      if (firstError !== 'turnstile') {
+        const focusId =
+          firstError === 'privacyConsent'
+            ? 'contacto-privacy-consent'
+            : `contacto-${firstError}`;
+        document.getElementById(focusId)?.focus();
+      }
       return;
     }
 
@@ -97,52 +127,59 @@ export default function ContactoPage({ onNavigate }: ContactoPageProps) {
     setStatus('submitting');
     setErrorMessage('');
 
-    const formattedType = inquiryType === 'persona' ? 'Proceso Personal' : 'Organización / Equipo';
-
-    const payload: Record<string, string> = {
-      _subject: FORMSUBMIT_CONFIG.subjects.contacto,
-      _template: FORMSUBMIT_CONFIG.template,
-      _captcha: FORMSUBMIT_CONFIG.captcha,
-      _honey: '',
-      email: email.trim(),
-      Nombre: name.trim(),
-      'Correo electrónico': email.trim(),
-      'Tipo de consulta': formattedType,
-      Mensaje: message.trim(),
-    };
-
-    const result = await submitToFormSubmit(payload);
+    const requestId = getRequestId();
+    const result = await submitInquiry(
+      {
+        variant: 'contacto',
+        requestId,
+        name: name.trim(),
+        email: email.trim().toLowerCase(),
+        message: message.trim(),
+        privacyConsent: true,
+        marketingConsent,
+        turnstileToken,
+        originPage: '/contacto/',
+        website: '',
+      },
+      { requestId }
+    );
 
     if (result.ok) {
       setStatus('success');
-      // Clear fields strictly on confirmed success
       setName('');
       setEmail('');
       setMessage('');
       setHoney('');
       setPrivacyConsent(false);
+      setMarketingConsent(false);
+      setTurnstileToken('');
+      setTurnstileResetSignal((prev) => prev + 1);
       setTouched({});
       setErrors({});
+      rotateRequestId();
     } else if (result.activationPending) {
       setStatus('activation_pending');
     } else {
+      if (result.needsNewRequestId) {
+        rotateRequestId();
+      }
+      if (result.needsTurnstileReset) {
+        setTurnstileToken('');
+        setTurnstileResetSignal((prev) => prev + 1);
+      }
       setStatus('error');
       setErrorMessage(
-        `${result.message || 'No se pudo completar el envío automático.'} Puedes enviar tu mensaje directamente en un clic aquí abajo:`
+        `${result.message || 'No se pudo completar el envío automático.'} Tu mensaje permanece guardado arriba. También puedes escribirnos directamente por WhatsApp o correo:`
       );
     }
   };
 
-  const fallbackLines: Array<[string, string]> = [
-    ['Nombre', name],
-    ['Correo', email],
-    ['Tipo de consulta', inquiryType === 'persona' ? 'Proceso Personal' : 'Organización / Equipo'],
-    ['Mensaje', message],
-  ];
-  const fallbackMailto = buildMailtoFallbackUrl(FORMSUBMIT_CONFIG.subjects.contacto, fallbackLines);
+  const fallbackMailto = buildMailtoFallbackUrl(
+    FORMSUBMIT_CONFIG.subjects.contacto,
+    'Hola Anatolia,\n\nTe escribo desde la página de Contacto de RAÍZ.\n'
+  );
   const fallbackWhatsApp = buildWhatsAppFallbackUrl(
-    'Hola Anatolia, te escribo desde la web de RAÍZ:',
-    fallbackLines
+    'Hola Anatolia, te escribo desde la página de Contacto de RAÍZ para hacerte una consulta.'
   );
 
   const handleReset = () => {
@@ -150,10 +187,15 @@ export default function ContactoPage({ onNavigate }: ContactoPageProps) {
     setEmail('');
     setMessage('');
     setHoney('');
+    setPrivacyConsent(false);
+    setMarketingConsent(false);
+    setTurnstileToken('');
+    setTurnstileResetSignal((prev) => prev + 1);
     setErrors({});
     setTouched({});
     setStatus('idle');
     setErrorMessage('');
+    rotateRequestId();
   };
 
   const handleGoHome = () => {
@@ -200,7 +242,7 @@ export default function ContactoPage({ onNavigate }: ContactoPageProps) {
             <div className="w-10 h-10 rounded-full bg-[#363D28]/5 flex items-center justify-center text-[#363D28] mb-4">
               <User className="w-5 h-5 stroke-[1.6]" />
             </div>
-            <span className="text-xs font-sans uppercase tracking-widest text-[#A18347] font-semibold block mb-1">
+            <span className="text-xs font-sans uppercase tracking-widest text-[#7A5F2B] font-semibold block mb-1">
               Opción A
             </span>
             <h3 className="text-2xl font-serif font-semibold text-[#363D28] mb-2">
@@ -215,7 +257,7 @@ export default function ContactoPage({ onNavigate }: ContactoPageProps) {
                 e.stopPropagation();
                 scrollToForm('persona');
               }}
-              className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#363D28] hover:text-[#A18347] py-2 border-b border-[#363D28]/30"
+              className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#363D28] hover:text-[#7A5F2B] py-2 border-b border-[#363D28]/30"
             >
               <Mail className="w-4 h-4" />
               <span>Escribir por proceso personal</span>
@@ -236,7 +278,7 @@ export default function ContactoPage({ onNavigate }: ContactoPageProps) {
             <div className="w-10 h-10 rounded-full bg-[#363D28]/5 flex items-center justify-center text-[#363D28] mb-4">
               <Building2 className="w-5 h-5 stroke-[1.6]" />
             </div>
-            <span className="text-xs font-sans uppercase tracking-widest text-[#A18347] font-semibold block mb-1">
+            <span className="text-xs font-sans uppercase tracking-widest text-[#7A5F2B] font-semibold block mb-1">
               Opción B
             </span>
             <h3 className="text-2xl font-serif font-semibold text-[#363D28] mb-2">
@@ -251,7 +293,7 @@ export default function ContactoPage({ onNavigate }: ContactoPageProps) {
                 e.stopPropagation();
                 scrollToForm('organizacion');
               }}
-              className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#363D28] hover:text-[#A18347] py-2 border-b border-[#363D28]/30"
+              className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#363D28] hover:text-[#7A5F2B] py-2 border-b border-[#363D28]/30"
             >
               <Mail className="w-4 h-4" />
               <span>Solicitar propuesta de equipo</span>
@@ -261,12 +303,12 @@ export default function ContactoPage({ onNavigate }: ContactoPageProps) {
         </ScrollStaggerGroup>
       </section>
 
-      {/* Formulario de Mensaje Directo con FormSubmit.co */}
+      {/* Formulario de Mensaje Directo */}
       <section id="formulario-mensaje" className="scroll-mt-28 max-w-3xl mx-auto px-5 sm:px-8 mb-20 md:mb-28">
         <ScrollReveal distance={22}>
         <div className="bg-[#FAF7F2] p-8 sm:p-12 rounded-3xl border border-[#363D28]/15">
           <div className="mb-8">
-            <span className="text-xs font-sans uppercase tracking-widest text-[#A18347] font-semibold block mb-2">
+            <span className="text-xs font-sans uppercase tracking-widest text-[#7A5F2B] font-semibold block mb-2">
               ENVÍO DE MENSAJE
             </span>
             <h2 className="text-2xl sm:text-3xl font-serif text-[#363D28]">
@@ -314,8 +356,8 @@ export default function ContactoPage({ onNavigate }: ContactoPageProps) {
             </div>
           ) : status === 'activation_pending' ? (
             /* Notificación de activación de FormSubmit para primer envío */
-            <div className="p-7 sm:p-9 rounded-2xl bg-[#F2EBDD] border border-[#A18347]/40 text-left animate-in fade-in duration-300">
-              <div className="w-12 h-12 rounded-full bg-[#A18347]/15 text-[#A18347] flex items-center justify-center mb-4">
+            <div className="p-7 sm:p-9 rounded-2xl bg-[#F2EBDD] border border-[#7A5F2B]/40 text-left animate-in fade-in duration-300">
+              <div className="w-12 h-12 rounded-full bg-[#7A5F2B]/15 text-[#7A5F2B] flex items-center justify-center mb-4">
                 <Clock className="w-6 h-6 stroke-[2]" />
               </div>
 
@@ -349,7 +391,7 @@ export default function ContactoPage({ onNavigate }: ContactoPageProps) {
                 <input
                   id="contacto-honey"
                   type="text"
-                  name="_honey"
+                  name="website"
                   value={honey}
                   onChange={(e) => setHoney(e.target.value)}
                   tabIndex={-1}
@@ -366,7 +408,7 @@ export default function ContactoPage({ onNavigate }: ContactoPageProps) {
                   <div className="flex items-start gap-3">
                     <AlertCircle className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
                     <div>
-                      <p className="font-semibold mb-0.5">El envío automático no respondió a tiempo</p>
+                      <p className="font-semibold mb-0.5">No pudimos completar el envío</p>
                       <p className="text-[#363D28]/85 font-light text-xs leading-relaxed">{errorMessage}</p>
                     </div>
                   </div>
@@ -435,6 +477,7 @@ export default function ContactoPage({ onNavigate }: ContactoPageProps) {
                   name="name"
                   type="text"
                   required
+                  maxLength={100}
                   value={name}
                   onChange={(e) => {
                     setName(e.target.value);
@@ -469,6 +512,7 @@ export default function ContactoPage({ onNavigate }: ContactoPageProps) {
                   name="email"
                   type="email"
                   required
+                  maxLength={254}
                   value={email}
                   onChange={(e) => {
                     setEmail(e.target.value);
@@ -492,24 +536,34 @@ export default function ContactoPage({ onNavigate }: ContactoPageProps) {
 
               {/* Mensaje */}
               <div>
-                <label
-                  htmlFor="contacto-message"
-                  className="block text-xs font-sans uppercase tracking-wider text-[#363D28] font-semibold mb-2"
-                >
-                  ¿Cómo puedo acompañarte? *
-                </label>
+                <div className="flex items-center justify-between mb-2">
+                  <label
+                    htmlFor="contacto-message"
+                    className="block text-xs font-sans uppercase tracking-wider text-[#363D28] font-semibold"
+                  >
+                    ¿Cómo puedo acompañarte? *
+                  </label>
+                  <span className="text-[11px] font-sans text-[#363D28]/60">
+                    {message.length} / 2000
+                  </span>
+                </div>
                 <textarea
                   id="contacto-message"
                   name="message"
                   required
                   rows={4}
+                  maxLength={2000}
                   value={message}
                   onChange={(e) => {
                     setMessage(e.target.value);
                     if (errors.message) setErrors((prev) => ({ ...prev, message: '' }));
                   }}
                   onBlur={() => handleBlur('message')}
-                  placeholder="Cuéntame brevemente sobre tu momento o el desafío de tu equipo..."
+                  placeholder={
+                    inquiryType === 'organizacion'
+                      ? 'Cuéntame sobre el desafío de tu equipo u organización...'
+                      : 'Cuéntame brevemente sobre tu momento actual...'
+                  }
                   disabled={status === 'submitting'}
                   aria-invalid={Boolean(errors.message)}
                   aria-describedby={errors.message ? 'contacto-message-error' : undefined}
@@ -524,48 +578,40 @@ export default function ContactoPage({ onNavigate }: ContactoPageProps) {
                 )}
               </div>
 
-              {/* Consentimiento Afirmativo de Privacidad */}
-              <div className="pt-1">
-                <label className="flex items-start gap-2.5 cursor-pointer select-none">
-                  <input
-                    type="checkbox"
-                    id="contacto-privacy"
-                    checked={privacyConsent}
-                    onChange={(e) => {
-                      setPrivacyConsent(e.target.checked);
-                      if (errors.privacyConsent) setErrors((prev) => ({ ...prev, privacyConsent: '' }));
-                    }}
-                    disabled={status === 'submitting'}
-                    className="mt-0.5 w-4 h-4 rounded border-[#363D28]/30 text-[#363D28] focus:ring-[#363D28] accent-[#363D28] cursor-pointer shrink-0"
-                  />
-                  <span className="text-xs font-sans text-[#363D28]/80 leading-snug">
-                    He leído y acepto la{' '}
-                    <a
-                      href="/politica-de-privacidad/"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        onNavigate('politica-de-privacidad');
-                        window.scrollTo({ top: 0, behavior: 'smooth' });
-                      }}
-                      className="text-[#363D28] font-semibold underline underline-offset-2 hover:text-[#A18347] transition-colors"
-                    >
-                      Política de Privacidad
-                    </a>{' '}
-                    para el tratamiento de mis datos con el fin exclusivo de atender mi consulta. *
-                  </span>
-                </label>
-                {errors.privacyConsent && (
-                  <p role="alert" className="mt-1 text-xs text-red-700 font-sans pl-6.5">
-                    {errors.privacyConsent}
-                  </p>
-                )}
-              </div>
+              {/* Consentimiento Afirmativo de Privacidad y Marketing Opcional */}
+              <ConsentCheckboxes
+                idPrefix="contacto"
+                privacyChecked={privacyConsent}
+                onPrivacyChange={(checked) => {
+                  setPrivacyConsent(checked);
+                  if (errors.privacyConsent) setErrors((prev) => ({ ...prev, privacyConsent: '' }));
+                }}
+                privacyError={errors.privacyConsent}
+                marketingChecked={marketingConsent}
+                onMarketingChange={setMarketingConsent}
+                disabled={status === 'submitting'}
+                onNavigate={onNavigate}
+              />
+
+              {resolveFormTransport('contacto') !== 'legacy' && (
+                <TurnstileWidget
+                  form="contacto"
+                  token={turnstileToken}
+                  onTokenChange={(nextToken) => {
+                    setTurnstileToken(nextToken);
+                    if (errors.turnstile) setErrors((prev) => ({ ...prev, turnstile: '' }));
+                  }}
+                  resetSignal={turnstileResetSignal}
+                  disabled={status === 'submitting'}
+                  error={errors.turnstile}
+                />
+              )}
 
               {/* Botón de Enviar */}
               <button
                 type="submit"
                 disabled={status === 'submitting'}
-                className="w-full py-4 rounded-full text-xs sm:text-sm font-semibold tracking-wider uppercase bg-[#363D28] text-[#F2EBDD] hover:bg-[#222719] transition-all flex items-center justify-center gap-2 shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#363D28] disabled:opacity-60 disabled:cursor-not-allowed"
+                className="w-full py-4 rounded-full text-xs sm:text-sm font-semibold tracking-wider uppercase bg-[#363D28] text-[#F2EBDD] hover:bg-[#222719] transition-all flex items-center justify-center gap-2 shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#363D28] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
               >
                 {status === 'submitting' ? (
                   <>
@@ -581,7 +627,7 @@ export default function ContactoPage({ onNavigate }: ContactoPageProps) {
               </button>
 
               {/* Nota de Privacidad */}
-              <p className="text-[11px] font-sans text-[#363D28]/70 text-center leading-relaxed">
+              <p className="text-[11px] font-sans text-[#363D28]/75 text-center leading-relaxed">
                 {FORMSUBMIT_CONFIG.privacyNotice}
               </p>
             </form>
@@ -598,11 +644,11 @@ export default function ContactoPage({ onNavigate }: ContactoPageProps) {
             href={`mailto:${CONTACT.email}`}
             className="p-6 rounded-2xl bg-[#FAF7F2] border border-[#363D28]/10 hover:bg-[#EAE2D2] transition-colors flex items-center justify-center gap-3 group"
           >
-            <div className="w-10 h-10 rounded-full bg-[#363D28]/5 flex items-center justify-center text-[#A18347] group-hover:bg-[#363D28] group-hover:text-[#F2EBDD] transition-colors">
+            <div className="w-10 h-10 rounded-full bg-[#363D28]/5 flex items-center justify-center text-[#7A5F2B] group-hover:bg-[#363D28] group-hover:text-[#F2EBDD] transition-colors">
               <Mail className="w-4 h-4" />
             </div>
             <div className="text-left">
-              <span className="text-[11px] font-sans uppercase tracking-wider text-[#A18347] font-semibold block">
+              <span className="text-[11px] font-sans uppercase tracking-wider text-[#7A5F2B] font-semibold block">
                 Correo oficial
               </span>
               <span className="text-sm font-sans font-medium text-[#363D28]">
@@ -612,11 +658,11 @@ export default function ContactoPage({ onNavigate }: ContactoPageProps) {
           </a>
 
           <div className="p-6 rounded-2xl bg-[#FAF7F2] border border-[#363D28]/10 flex items-center justify-center gap-3 text-left">
-            <div className="w-10 h-10 rounded-full bg-[#363D28]/5 flex items-center justify-center text-[#A18347]">
+            <div className="w-10 h-10 rounded-full bg-[#363D28]/5 flex items-center justify-center text-[#7A5F2B]">
               <Clock className="w-4 h-4" />
             </div>
             <div>
-              <span className="text-[11px] font-sans uppercase tracking-wider text-[#A18347] font-semibold block">
+              <span className="text-[11px] font-sans uppercase tracking-wider text-[#7A5F2B] font-semibold block">
                 Tiempo de respuesta
               </span>
               <span className="text-sm font-sans font-medium text-[#363D28]">

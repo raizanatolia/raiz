@@ -1,0 +1,47 @@
+# Ejemplo de configuración para Cloudflare Workers (`workers/consultas/wrangler.toml`)
+# Copia este archivo como `wrangler.toml` antes de desplegar y completa los IDs reales.
+# NUNCA coloques claves ni tokens secretos en este archivo; usa `wrangler secret put`.
+
+name = "raiz-consultas-worker"
+main = "src/index.ts"
+compatibility_date = "2026-10-01"
+
+[vars]
+# Lista separada por comas de orígenes web permitidos (sin barra final)
+ALLOWED_ORIGINS = "https://anatoliazapata.com,https://www.anatoliazapata.com"
+
+# Versión vigente de la Política de Privacidad registrada en cada envío
+PRIVACY_POLICY_VERSION = "2026-10-26"
+
+# Buzón operativo de notificaciones comerciales (validar entrega antes de activar en producción)
+COMMERCIAL_TO_EMAIL = "raiz@anatoliazapata.com"
+NOTIFICATION_FROM_EMAIL = "raiz@anatoliazapata.com"
+NOTIFICATION_FROM_NAME = "RAÍZ · Formularios Web"
+
+# Listas prohibidas que este Worker JAMÁS debe añadir ni quitar (Lista 3 reservada exclusivamente a Zite)
+BREVO_FORBIDDEN_LIST_IDS = "3"
+
+# IDs de listas operativas en Brevo por variante de formulario (configurar con IDs numéricos reales distintos de 3)
+# Dejar vacío para sincronizar el contacto sin añadirlo a una lista hasta confirmarlos en Brevo.
+BREVO_LIST_PERSONAS = ""
+BREVO_LIST_ORGANIZACIONES = ""
+BREVO_LIST_VIAJE = ""
+BREVO_LIST_CONTACTO = ""
+BREVO_LIST_CLARIDAD = ""
+
+# Lista opcional de marketing: solo se asigna cuando marketingConsent === true y el contacto no está bloqueado
+BREVO_LIST_MARKETING = ""
+
+# Verificación Turnstile: activar en "true" tras configurar TURNSTILE_SECRET_KEY y VITE_TURNSTILE_SITE_KEY
+REQUIRE_TURNSTILE = "true"
+TURNSTILE_EXPECTED_HOSTNAME = "anatoliazapata.com"
+
+# Límites de frecuencia por ventana (segundos)
+RATE_LIMIT_WINDOW_SECONDS = "900"
+RATE_LIMIT_MAX_PER_IP = "8"
+RATE_LIMIT_MAX_PER_EMAIL = "4"
+
+# Bindings obligatorios en producción (descomentar y reemplazar con IDs reales):
+# [[kv_namespaces]]
+# binding = "CONSULTAS_KV"
+# id = "REEMPLAZAR_CON_KV_NAMESPACE_ID"

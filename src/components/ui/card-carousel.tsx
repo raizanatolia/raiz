@@ -89,7 +89,7 @@ export const CardCarousel: React.FC<CardCarouselProps> = ({
             variant="secondary"
             className="mb-3 px-3.5 py-1 text-[11px] font-sans tracking-[0.2em] uppercase bg-[#EAE2D2] text-[#363D28] border border-[#363D28]/15 font-semibold inline-flex items-center gap-1.5 shadow-2xs"
           >
-            <SparklesIcon className="w-3 h-3 text-[#A18347]" />
+            <SparklesIcon className="w-3 h-3 text-[#7A5F2B]" />
             {badgeText}
           </Badge>
 
@@ -245,7 +245,7 @@ export const CardCarousel: React.FC<CardCarouselProps> = ({
       <div className="mt-6 sm:mt-8 pt-5 border-t border-[#363D28]/10 flex flex-col sm:flex-row items-center justify-between gap-4">
         {/* Active resource description kicker */}
         <div className="flex items-center gap-2 text-center sm:text-left">
-          <span className="text-xs sm:text-sm font-serif font-semibold text-[#A18347]">
+          <span className="text-xs sm:text-sm font-serif font-semibold text-[#7A5F2B]">
             {slides[activeIndex]?.number || '01'}
           </span>
           <span className="w-1.5 h-1.5 rounded-full bg-[#363D28]/30 hidden sm:inline-block" />

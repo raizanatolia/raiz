@@ -1,11 +1,17 @@
 import React, { useState } from 'react';
 import {
   FORMSUBMIT_CONFIG,
-  submitToFormSubmit,
+  ORGANIZACION_EXPERIENCIA_OPTIONS,
+  PERSONA_SELECTION_OPTIONS,
+  submitInquiry,
+  resolveFormTransport,
   buildMailtoFallbackUrl,
   buildWhatsAppFallbackUrl,
 } from '../config/forms';
+import { useFormRequestId } from '../lib/useFormRequestId';
 import { PageId } from '../data/content';
+import ConsentCheckboxes from './ConsentCheckboxes';
+import TurnstileWidget from './TurnstileWidget';
 import { CheckCircle2, ShieldCheck, Clock, UserCheck, ChevronDown, Loader2, AlertCircle, ArrowLeft, RefreshCw, Send, Mail, MessageCircle } from 'lucide-react';
 
 export type LeadFormVariant = 'persona' | 'organizacion';
@@ -33,15 +39,31 @@ export default function LeadContactForm({
   const [notes, setNotes] = useState('');
   const [honey, setHoney] = useState('');
   const [privacyConsent, setPrivacyConsent] = useState(false);
+  const [marketingConsent, setMarketingConsent] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [turnstileResetSignal, setTurnstileResetSignal] = useState(0);
+
+  const isPersona = variant === 'persona';
+  const maxNotesLength = isPersona ? 1000 : 2000;
+
+  const { getRequestId, rotateRequestId } = useFormRequestId(
+    JSON.stringify({
+      variant,
+      name: name.trim(),
+      email: email.trim().toLowerCase(),
+      organization: isPersona ? '' : organization.trim(),
+      selection,
+      notes: notes.trim(),
+      privacyConsent,
+      marketingConsent,
+    })
+  );
 
   // Status & errors
   const [status, setStatus] = useState<SubmissionStatus>('idle');
   const [errorMessage, setErrorMessage] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [touched, setTouched] = useState<Record<string, boolean>>({});
-
-  const isPersona = variant === 'persona';
-  const maxNotesLength = isPersona ? 500 : 700;
 
   // Configuration per variant
   const config = isPersona
@@ -53,12 +75,7 @@ export default function LeadContactForm({
         ctaText: 'Enviar consulta',
         selectLabel: '¿Qué te gustaría explorar?',
         selectPlaceholder: 'Selecciona lo que resuena hoy contigo...',
-        selectOptions: [
-          'Comprender mejor mis decisiones',
-          'Conocer Viaje RAÍZ',
-          'Explorar mi Mapa RAÍZ',
-          'Todavía no estoy segura',
-        ],
+        selectOptions: [...PERSONA_SELECTION_OPTIONS],
         notesLabel: '¿Hay algo que quieras contarme? (Opcional)',
         notesPlaceholder: 'Puedes contarme brevemente qué te gustaría cambiar o comprender...',
         trustItems: [
@@ -87,12 +104,7 @@ export default function LeadContactForm({
         ctaText: 'Enviar solicitud',
         selectLabel: '¿Qué tipo de experiencia buscan?',
         selectPlaceholder: 'Selecciona una modalidad o formato...',
-        selectOptions: [
-          'Taller',
-          'Conferencia',
-          'Programa de acompañamiento',
-          'Necesitamos orientación',
-        ],
+        selectOptions: [...ORGANIZACION_EXPERIENCIA_OPTIONS],
         notesLabel: 'Cuéntame brevemente qué necesitan (Opcional)',
         notesPlaceholder: 'Objetivo del equipo, cantidad aproximada de participantes, tiempos previstos...',
         trustItems: [
@@ -121,20 +133,23 @@ export default function LeadContactForm({
 
   const validate = () => {
     const newErrors: Record<string, string> = {};
+    const trimmedName = name.trim();
+    const trimmedEmail = email.trim();
+    const trimmedOrg = organization.trim();
 
-    if (!name.trim()) {
+    if (trimmedName.length < 2 || trimmedName.length > 100) {
       newErrors.name = isPersona
-        ? 'Por favor, indícame cómo te llamas.'
-        : 'Por favor, ingresa tu nombre y apellido.';
+        ? 'Por favor, indícame cómo te llamas (mínimo 2 caracteres).'
+        : 'Por favor, ingresa tu nombre y apellido (mínimo 2 caracteres).';
     }
 
-    if (!isPersona && !organization.trim()) {
+    if (!isPersona && (trimmedOrg.length < 2 || trimmedOrg.length > 150)) {
       newErrors.organization = 'Por favor, ingresa el nombre de la empresa u organización.';
     }
 
-    if (!email.trim()) {
+    if (!trimmedEmail || trimmedEmail.length > 254) {
       newErrors.email = 'Por favor, ingresa un correo electrónico de contacto.';
-    } else if (!validateEmail(email)) {
+    } else if (!validateEmail(trimmedEmail)) {
       newErrors.email = 'Por favor, ingresa un correo electrónico válido (ej. nombre@dominio.com).';
     }
 
@@ -146,6 +161,10 @@ export default function LeadContactForm({
 
     if (!privacyConsent) {
       newErrors.privacyConsent = 'Es necesario aceptar la política de privacidad para enviar tu mensaje.';
+    }
+
+    if (resolveFormTransport(variant) !== 'legacy' && !turnstileToken) {
+      newErrors.turnstile = 'Completa la verificación de seguridad antes de enviar tu mensaje.';
     }
 
     return newErrors;
@@ -162,6 +181,7 @@ export default function LeadContactForm({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (status === 'submitting') return;
 
     // Spam honeypot trap: silently succeed without hitting the API
     if (honey.trim().length > 0) {
@@ -181,9 +201,12 @@ export default function LeadContactForm({
       });
 
       const firstErrorField = Object.keys(validationErrors)[0];
-      const el = document.getElementById(`${variant}-${firstErrorField}`);
-      if (el) {
-        el.focus();
+      if (firstErrorField !== 'turnstile') {
+        const targetId =
+          firstErrorField === 'privacyConsent'
+            ? `${variant}-privacy-consent`
+            : `${variant}-${firstErrorField}`;
+        document.getElementById(targetId)?.focus();
       }
       return;
     }
@@ -192,35 +215,34 @@ export default function LeadContactForm({
     setStatus('submitting');
     setErrorMessage('');
 
-    const subject = FORMSUBMIT_CONFIG.subjects[variant];
-
-    const payload: Record<string, string> = {
-      _subject: subject,
-      _template: FORMSUBMIT_CONFIG.template,
-      _captcha: FORMSUBMIT_CONFIG.captcha,
-      _honey: '',
-      email: email.trim(), // FormSubmit uses this for Reply-To
-      Nombre: name.trim(),
-      'Correo electrónico': email.trim(),
-      ...(isPersona
-        ? {
-            'Tipo de formulario': 'Acompañamiento individual (Personas)',
-            'Interés principal': selection,
-            'Mensaje o notas': notes.trim() || 'Sin notas adicionales',
-          }
-        : {
-            'Tipo de formulario': 'Consultas comerciales (Organizaciones)',
-            'Empresa u organización': organization.trim(),
-            'Tipo de experiencia': selection,
-            'Contexto o necesidad': notes.trim() || 'Sin notas adicionales',
-          }),
-    };
-
-    const result = await submitToFormSubmit(payload);
+    const requestId = getRequestId();
+    const result = await submitInquiry(
+      {
+        variant,
+        requestId,
+        name: name.trim(),
+        email: email.trim().toLowerCase(),
+        ...(isPersona
+          ? {
+              selection,
+              ...(notes.trim() ? { notes: notes.trim() } : {}),
+            }
+          : {
+              organizacion: organization.trim(),
+              experiencia: selection,
+              ...(notes.trim() ? { message: notes.trim() } : {}),
+            }),
+        privacyConsent: true,
+        marketingConsent,
+        turnstileToken,
+        originPage: isPersona ? '/personas/' : '/organizaciones/',
+        website: '',
+      },
+      { requestId }
+    );
 
     if (result.ok) {
       setStatus('success');
-      // Clear fields exclusively on confirmed success
       setName('');
       setEmail('');
       setOrganization('');
@@ -228,30 +250,35 @@ export default function LeadContactForm({
       setNotes('');
       setHoney('');
       setPrivacyConsent(false);
+      setMarketingConsent(false);
+      setTurnstileToken('');
+      setTurnstileResetSignal((prev) => prev + 1);
       setTouched({});
       setErrors({});
+      rotateRequestId();
     } else if (result.activationPending) {
-      // FormSubmit requires email activation for first-time use
       setStatus('activation_pending');
     } else {
+      if (result.needsNewRequestId) {
+        rotateRequestId();
+      }
+      if (result.needsTurnstileReset) {
+        setTurnstileToken('');
+        setTurnstileResetSignal((prev) => prev + 1);
+      }
       setStatus('error');
       setErrorMessage(
-        `${result.message || 'No se pudo completar el envío automático.'} Puedes enviarnos tu consulta directamente en un clic aquí abajo:`
+        `${result.message || 'No se pudo completar el envío automático.'} Tus datos permanecen en el formulario. También puedes escribirnos directamente por WhatsApp o correo:`
       );
     }
   };
 
-  const fallbackLines: Array<[string, string]> = [
-    ['Nombre', name],
-    ...(isPersona ? [] : ([['Empresa u organización', organization]] as Array<[string, string]>)),
-    ['Correo', email],
-    [isPersona ? 'Interés principal' : 'Tipo de experiencia', selection],
-    ['Notas', notes],
-  ];
-  const fallbackMailto = buildMailtoFallbackUrl(FORMSUBMIT_CONFIG.subjects[variant], fallbackLines);
+  const fallbackMailto = buildMailtoFallbackUrl(
+    FORMSUBMIT_CONFIG.subjects[variant],
+    `Hola Anatolia,\n\nTe escribo desde la sección ${isPersona ? 'Personas' : 'Organizaciones'} de RAÍZ para realizar una consulta.\n`
+  );
   const fallbackWhatsApp = buildWhatsAppFallbackUrl(
-    `Hola Anatolia, te escribo desde RAÍZ (${isPersona ? 'Personas' : 'Organizaciones'}):`,
-    fallbackLines
+    `Hola Anatolia, te escribo desde RAÍZ (${isPersona ? 'Personas' : 'Organizaciones'}) para hacerte una consulta.`
   );
 
   const handleReset = () => {
@@ -261,10 +288,15 @@ export default function LeadContactForm({
     setSelection('');
     setNotes('');
     setHoney('');
+    setPrivacyConsent(false);
+    setMarketingConsent(false);
+    setTurnstileToken('');
+    setTurnstileResetSignal((prev) => prev + 1);
     setErrors({});
     setTouched({});
     setStatus('idle');
     setErrorMessage('');
+    rotateRequestId();
   };
 
   const handleGoHome = () => {
@@ -286,8 +318,8 @@ export default function LeadContactForm({
             <div className="lg:col-span-5 flex flex-col justify-between">
               <div>
                 <div className="flex items-center gap-2.5 mb-3.5">
-                  <span className="w-6 h-[1.5px] bg-[#A18347]" aria-hidden="true" />
-                  <span className="text-xs font-sans tracking-[0.24em] uppercase text-[#A18347] font-semibold">
+                  <span className="w-6 h-[1.5px] bg-[#7A5F2B]" aria-hidden="true" />
+                  <span className="text-xs font-sans tracking-[0.24em] uppercase text-[#7A5F2B] font-semibold">
                     {config.eyebrow}
                   </span>
                 </div>
@@ -363,8 +395,8 @@ export default function LeadContactForm({
                 </div>
               ) : status === 'activation_pending' ? (
                 /* FormSubmit Activation Notice */
-                <div className="bg-[#FAF7F2] rounded-2xl border border-[#A18347]/40 p-7 sm:p-9 text-left animate-in fade-in duration-300">
-                  <div className="w-12 h-12 rounded-full bg-[#A18347]/15 text-[#A18347] flex items-center justify-center mb-4">
+                <div className="bg-[#FAF7F2] rounded-2xl border border-[#7A5F2B]/40 p-7 sm:p-9 text-left animate-in fade-in duration-300">
+                  <div className="w-12 h-12 rounded-full bg-[#7A5F2B]/15 text-[#7A5F2B] flex items-center justify-center mb-4">
                     <Clock className="w-6 h-6 stroke-[2]" />
                   </div>
 
@@ -404,7 +436,7 @@ export default function LeadContactForm({
                     <input
                       id={`${variant}-honey`}
                       type="text"
-                      name="_honey"
+                      name="website"
                       value={honey}
                       onChange={(e) => setHoney(e.target.value)}
                       tabIndex={-1}
@@ -421,7 +453,7 @@ export default function LeadContactForm({
                       <div className="flex items-start gap-3">
                         <AlertCircle className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
                         <div>
-                          <p className="font-semibold mb-0.5">El envío automático no respondió a tiempo</p>
+                          <p className="font-semibold mb-0.5">No pudimos completar el envío</p>
                           <p className="text-[#363D28]/85 font-light text-xs leading-relaxed">{errorMessage}</p>
                         </div>
                       </div>
@@ -459,6 +491,7 @@ export default function LeadContactForm({
                       name="name"
                       type="text"
                       required
+                      maxLength={100}
                       value={name}
                       onChange={(e) => {
                         setName(e.target.value);
@@ -497,9 +530,10 @@ export default function LeadContactForm({
                       </label>
                       <input
                         id={`${variant}-organization`}
-                        name="organization"
+                        name="organizacion"
                         type="text"
                         required
+                        maxLength={150}
                         value={organization}
                         onChange={(e) => {
                           setOrganization(e.target.value);
@@ -541,6 +575,7 @@ export default function LeadContactForm({
                       name="email"
                       type="email"
                       required
+                      maxLength={254}
                       value={email}
                       onChange={(e) => {
                         setEmail(e.target.value);
@@ -650,47 +685,34 @@ export default function LeadContactForm({
                     />
                   </div>
 
-                  {/* Consentimiento Afirmativo de Privacidad */}
-                  <div className="pt-1">
-                    <label className="flex items-start gap-2.5 cursor-pointer select-none">
-                      <input
-                        type="checkbox"
-                        id={`${variant}-privacy`}
-                        checked={privacyConsent}
-                        onChange={(e) => {
-                          setPrivacyConsent(e.target.checked);
-                          if (errors.privacyConsent) setErrors((prev) => ({ ...prev, privacyConsent: '' }));
-                        }}
-                        disabled={status === 'submitting'}
-                        className="mt-0.5 w-4 h-4 rounded border-[#363D28]/30 text-[#363D28] focus:ring-[#363D28] accent-[#363D28] cursor-pointer shrink-0"
-                      />
-                      <span className="text-xs font-sans text-[#363D28]/80 leading-snug">
-                        He leído y acepto la{' '}
-                        <a
-                          href="/politica-de-privacidad/"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            if (onNavigate) {
-                              onNavigate('politica-de-privacidad');
-                            } else {
-                              window.history.pushState(null, '', '/politica-de-privacidad/');
-                              window.dispatchEvent(new PopStateEvent('popstate'));
-                            }
-                            window.scrollTo({ top: 0, behavior: 'smooth' });
-                          }}
-                          className="text-[#363D28] font-semibold underline underline-offset-2 hover:text-[#A18347] transition-colors"
-                        >
-                          Política de Privacidad
-                        </a>{' '}
-                        para el tratamiento de mis datos con el fin exclusivo de atender mi consulta. *
-                      </span>
-                    </label>
-                    {errors.privacyConsent && (
-                      <p role="alert" className="mt-1 text-xs text-red-700 font-sans pl-6.5">
-                        {errors.privacyConsent}
-                      </p>
-                    )}
-                  </div>
+                  {/* Consentimiento Afirmativo de Privacidad y Marketing Opcional */}
+                  <ConsentCheckboxes
+                    idPrefix={variant}
+                    privacyChecked={privacyConsent}
+                    onPrivacyChange={(checked) => {
+                      setPrivacyConsent(checked);
+                      if (errors.privacyConsent) setErrors((prev) => ({ ...prev, privacyConsent: '' }));
+                    }}
+                    privacyError={errors.privacyConsent}
+                    marketingChecked={marketingConsent}
+                    onMarketingChange={setMarketingConsent}
+                    disabled={status === 'submitting'}
+                    onNavigate={onNavigate}
+                  />
+
+                  {resolveFormTransport(variant) !== 'legacy' && (
+                    <TurnstileWidget
+                      form={variant}
+                      token={turnstileToken}
+                      onTokenChange={(nextToken) => {
+                        setTurnstileToken(nextToken);
+                        if (errors.turnstile) setErrors((prev) => ({ ...prev, turnstile: '' }));
+                      }}
+                      resetSignal={turnstileResetSignal}
+                      disabled={status === 'submitting'}
+                      error={errors.turnstile}
+                    />
+                  )}
 
                   {/* CTA Submit Button */}
                   <div className="pt-2">

@@ -32,7 +32,7 @@ export default function AboutSection() {
                 ) : (
                   <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-[#DCD4C4]">
                     <span className="font-serif text-2xl text-[#363D28]">Anatolia Zapata</span>
-                    <span className="text-xs font-sans tracking-widest uppercase text-[#A18347] mt-1">
+                    <span className="text-xs font-sans tracking-widest uppercase text-[#7A5F2B] mt-1">
                       Creadora de RAÍZ
                     </span>
                   </div>
@@ -49,7 +49,7 @@ export default function AboutSection() {
 
           {/* Copy and Bio */}
           <div className="lg:col-span-7 flex flex-col items-start">
-            <span className="text-xs font-sans tracking-[0.2em] uppercase text-[#A18347] font-semibold block mb-3">
+            <span className="text-xs font-sans tracking-[0.2em] uppercase text-[#7A5F2B] font-semibold block mb-3">
               Sobre Anatolia
             </span>
 
@@ -87,7 +87,7 @@ export default function AboutSection() {
               </a>
 
               <span className="text-xs font-sans text-[#363D28]/70 flex items-center gap-1.5 pt-1 sm:pt-0">
-                <Sparkles className="w-3.5 h-3.5 text-[#A18347]" />
+                <Sparkles className="w-3.5 h-3.5 text-[#7A5F2B]" />
                 Atención directa y personalizada
               </span>
             </div>

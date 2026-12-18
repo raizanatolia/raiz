@@ -46,7 +46,9 @@ export const BRAND = {
 };
 
 export const CONTACT = {
-  email: 'raizanatolia@gmail.com',
+  email: 'raiz@anatoliazapata.com',
+  commercialEmail: 'raiz@anatoliazapata.com',
+  legalEmail: 'raizanatolia@gmail.com',
   mapUrl: 'https://cjyyftsgcb.zite.so/',
   socials: {
     instagram: 'https://www.instagram.com/anatoliazapata/',
@@ -62,7 +64,8 @@ export const NAV_LINKS: NavLink[] = [
   { label: 'Cursos & Retos', href: '/cursos-retos/' },
   { label: 'Organizaciones', href: '/organizaciones/' },
   { label: 'Viaje Raíz', href: '/viaje-raiz/' },
-  { label: 'Sobre mi', href: '/sobre-mi/' },
+  { label: 'Sesión de claridad', href: '/agenda/' },
+  { label: 'Sobre mí', href: '/sobre-mi/' },
   { label: 'Contacto', href: '/contacto/' },
 ];
 
